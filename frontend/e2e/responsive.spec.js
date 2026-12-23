@@ -52,3 +52,30 @@ for (const size of SIZES) {
     })
   }
 }
+
+test.describe('on a touch screen', () => {
+  test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true })
+
+  test('every box to fill in has letters of 16 px or more, so an iPhone does not zoom in on it', async ({ page }) => {
+    const check = async (path) => {
+      const sizes = await page
+        .locator('input, select, textarea')
+        .evaluateAll((boxes) => boxes.map((box) => parseFloat(getComputedStyle(box).fontSize)))
+      expect(sizes.length, path).toBeGreaterThan(0)
+      expect(Math.min(...sizes), path).toBeGreaterThanOrEqual(16)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.body.clientWidth)
+      expect(overflow, path).toBeLessThanOrEqual(0)
+    }
+    for (const path of ['/login', '/register', '/forgot-password']) {
+      await page.goto(path)
+      await expect(page.getByRole('textbox').first()).toBeVisible()
+      await check(path)
+    }
+    await logIn(page, ACCOUNTS.registrar)
+    for (const path of ['/farmers', '/farmers/new', '/account']) {
+      await page.goto(path)
+      await expect(page.getByRole('main').locator('input').first()).toBeVisible()
+      await check(path)
+    }
+  })
+})
