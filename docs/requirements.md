@@ -34,7 +34,7 @@ repository.
 
 | Code | Area | What the system does |
 |---|---|---|
-| FR-AUTH | Accounts and login | Register, verify the email address, log in, change the one-time password, log out |
+| FR-AUTH | Accounts and login | Register, verify the email address, log in, change the one-time password, reset a forgotten password by email, log out |
 | FR-NAV | Navigation | Show each user only the pages and buttons their permissions allow |
 | FR-REF | Reference data | Provinces, districts, cooperatives, trainings, crop programmes and their prerequisites, grading scale |
 | FR-FAR | Farmers | Register, search, edit, change status, record trainings, check missing prerequisites |
@@ -62,6 +62,7 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 | BR-01 | The first person to register becomes System Administrator. Everyone who registers after that is a Farmer. | `FirstUserRegistrationTest` |
 | BR-02 | A new account must verify its email and replace its one-time password before it can do anything else. | `RegistrationFlowTest` |
 | BR-03 | Field Officers and District Agronomists belong to exactly one district. A farmer record has at most one login. | No direct test yet |
+| BR-24 | A forgotten password is reset with an emailed link that works once, for 30 minutes. At most one link per account every 2 minutes. The answer never says whether the address has an account. | `PasswordResetTest` |
 
 **Farmers**
 
@@ -141,7 +142,7 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 
 | Need | Today |
 |---|---|
-| Users reset a forgotten password themselves | Only the System Administrator can reset it |
+| A web page for a forgotten password | The API sends the reset link and accepts the new password; the page that the link opens comes with the frontend step |
 | Repeated wrong passwords are slowed down or blocked | Failed logins are recorded but not limited |
 | Dates follow Kigali time on every server | Dates follow the server's own time zone, which is UTC in Docker |
 | Tests run automatically on every pull request | Tests are run by hand |

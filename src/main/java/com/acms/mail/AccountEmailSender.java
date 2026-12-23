@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -43,6 +44,33 @@ public class AccountEmailSender {
             // POST /api/users/{id}/reset-password. Only the error message is logged, never the email body.
                log.error("Could not send the account email to user '{}': {}", event.username(),
                        ex.getMostSpecificCause().getMessage());        }
+    }
+
+    /**
+     * @Async: sent on a background thread. Otherwise the answer to "forgot password" would take longer for an
+     * address that has an account, and that difference would give the account away.
+     */
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onPasswordResetRequested(PasswordResetRequestedEvent event) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(event.email());
+        message.setSubject("Reset your ACMS password");
+        message.setText("Hello " + event.username() + ",\n\n"
+                + "Someone asked to reset the password of your ACMS account.\n"
+                + "To choose a new password, open this link (it works once, for " + event.validMinutes()
+                + " minutes):\n"
+                + baseUrl + "/reset-password?token=" + event.resetToken() + "\n\n"
+                + "If you did not ask for this, ignore this email: your password stays the same.\n");
+        try {
+            mailSender.send(message);
+            log.info("Password reset email sent to user '{}'.", event.username());
+        } catch (MailException ex) {
+            // The user can ask again after 2 minutes. The link itself is never logged.
+            log.error("Could not send the password reset email to user '{}': {}", event.username(),
+                    ex.getMostSpecificCause().getMessage());
+        }
     }
 
     private String body(CredentialsIssuedEvent event) {

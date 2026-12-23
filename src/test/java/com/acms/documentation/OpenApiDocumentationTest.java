@@ -88,9 +88,10 @@ class OpenApiDocumentationTest extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("Login, register and verify-email need no token; the rest inherit the Bearer requirement")
+    @DisplayName("The public auth endpoints need no token; the rest inherit the Bearer requirement")
     void publicEndpointsHaveNoSecurityRequirement() {
-        for (String endpoint : List.of("POST /api/auth/login", "POST /api/auth/register", "GET /api/auth/verify-email")) {
+        for (String endpoint : List.of("POST /api/auth/login", "POST /api/auth/register", "GET /api/auth/verify-email",
+                "POST /api/auth/forgot-password", "POST /api/auth/reset-password")) {
             assertThat(operations.get(endpoint)).as(endpoint).containsKey("security");
             assertThat((List<?>) operations.get(endpoint).get("security")).as(endpoint).isEmpty();
         }

@@ -5,11 +5,14 @@ import com.acms.common.BaseController;
 import com.acms.config.ApiTags;
 import com.acms.dto.ChangePasswordRequest;
 import com.acms.dto.CurrentUserResponse;
+import com.acms.dto.ForgotPasswordRequest;
 import com.acms.dto.LoginRequest;
 import com.acms.dto.LoginResponse;
 import com.acms.dto.RegisterRequest;
+import com.acms.dto.ResetPasswordRequest;
 import com.acms.service.AccountOnboardingService;
 import com.acms.service.AuthenticationService;
+import com.acms.service.PasswordResetService;
 import com.acms.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
@@ -34,6 +37,7 @@ public class AuthController extends BaseController {
 
     private final AuthenticationService authenticationService;
     private final AccountOnboardingService onboardingService;
+    private final PasswordResetService passwordResetService;
     private final UserService userService;
 
     @Operation(
@@ -82,6 +86,40 @@ public class AuthController extends BaseController {
     @GetMapping("/verify-email")
     public ApiResponse<Void> verifyEmail(@RequestParam String token) {
         return message(onboardingService.verifyEmail(token));
+    }
+
+    /** Always the same answer, whether or not the address has an account. */
+    @Operation(
+            summary = "Ask for a password reset link",
+            description = """
+                    Forgot password: emails a link to choose a new password. The answer never says whether the
+                    address has an account. The link works once, for 30 minutes; at most one email per account
+                    every 2 minutes.
+
+                    - **Access:** public, no token needed
+                    - **Success:** 200
+                    - **Errors** (besides 401/403): 400 invalid email address
+                    """)
+    @SecurityRequirements
+    @PostMapping("/forgot-password")
+    public ApiResponse<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        return message(passwordResetService.requestLink(request));
+    }
+
+    @Operation(
+            summary = "Choose a new password with the emailed link",
+            description = """
+                    Sets a new password with the token from the reset link. Every earlier access token of the
+                    account stops working, and the email address counts as verified.
+
+                    - **Access:** public, no token needed
+                    - **Success:** 200
+                    - **Errors** (besides 401/403): 400 invalid/used/expired link, weak or unchanged password
+                    """)
+    @SecurityRequirements
+    @PostMapping("/reset-password")
+    public ApiResponse<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        return message(passwordResetService.resetPassword(request));
     }
 
     /** Who does this token belong to? Works even while the password must still be changed. */
