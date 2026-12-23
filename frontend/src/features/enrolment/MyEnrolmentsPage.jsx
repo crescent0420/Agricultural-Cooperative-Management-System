@@ -97,7 +97,7 @@ export function MyEnrolmentsPage() {
   return (
     <>
       <PageHeader
-        photo="maize"
+        photo="wheat"
         title={t('My enrolments')}
         description={t('The crop programmes you are enrolled in, season by season.')}
       />
