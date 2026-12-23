@@ -144,5 +144,4 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 | Users reset a forgotten password themselves | Only the System Administrator can reset it |
 | Repeated wrong passwords are slowed down or blocked | Failed logins are recorded but not limited |
 | Dates follow Kigali time on every server | Dates follow the server's own time zone, which is UTC in Docker |
-| Demo data shows a full season | Demo data has accounts, cooperatives and farmers only |
 | Tests run automatically on every pull request | Tests are run by hand |

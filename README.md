@@ -159,8 +159,8 @@ Lists are paginated and sortable: `?page=0&size=20&sortBy=<field>&direction=asc|
 creates every other account (`POST /api/users`); each new user receives a one-time password by email and must change
 it at the first login.
 
-**Demo accounts (seeded).** For a demonstration or a first look, ACMS can create one account per role, plus two
-cooperatives and four farmers, at start-up. This happens **only on an empty system**, so real data is never touched,
+**Demo accounts (seeded).** For a demonstration or a first look, ACMS can create accounts for every role, two
+cooperatives, four farmers and two seasons at start-up. This happens **only on an empty system**, so real data is never touched,
 and the next start does nothing.
 
 ```powershell
@@ -180,9 +180,23 @@ the API. Every demo account has the password `DEMO_SEED_PASSWORD`, a verified em
 | `demo.officer.musanze` | Field Officer | Musanze | shows that districts are kept apart |
 | `demo.farmer` | Farmer | Huye | linked to the farmer *Aline Uwase* |
 | `demo.farmer.musanze` | Farmer | Musanze | linked to the farmer *Eric Niyonzima* |
+| `demo.farmer.jean` | Farmer | Huye | linked to the farmer *Jean Habimana* |
+| `demo.farmer.claudine` | Farmer | Huye | linked to the farmer *Claudine Mukamana* |
 
 Seeded data: *Huye Maize Growers Cooperative* (Aline Uwase, Jean Habimana, Claudine Mukamana) and
-*Musanze Potato Growers Cooperative* (Eric Niyonzima). The 5 provinces and 30 districts of Rwanda are always present
+*Musanze Potato Growers Cooperative* (Eric Niyonzima), and two seasons whose dates are counted from the day the
+data is created:
+
+| Season | State | What it shows |
+|---|---|---|
+| *Demo season 1 (harvest)* | Enrolment closed, everyone paid | Results in every stage: Aline published (87.50, A), Jean published and corrected (65.25 C to 70.25 B), Claudine waiting for approval, two drafts; one adjusted contribution |
+| *Demo season 2 (enrolling now)* | Enrolment open | Aline 100% paid with a permit; Jean 40% paid with a payment to confirm and a cancelled enrolment; Claudine 20% paid with a failed payment, so she cannot enrol; Eric in a full offering |
+
+To try it: log in as `demo.farmer` and enrol in *Climbing beans*, confirm Jean's payment as `demo.finance`, or approve
+Claudine's result as `demo.agronomist`. The data is created through the normal services, so it follows every business
+rule. An existing demo database does not get the seasons: create a new empty one.
+
+The 5 provinces and 30 districts of Rwanda are always present
 (read from `src/main/resources/seed/rwanda-districts.csv` at every start-up). Put `DB_NAME` back to your own database after the demonstration.
 
 ---
@@ -220,7 +234,7 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `CollectionPermitTest` | Permits only when fully paid, active and before distribution; one permit per enrolment even with five requests at once; every attempt recorded; verification |
 | `ReportTest` | The four reports' numbers, totals and rounding, and that district staff see only their own district |
 | `ReportMathTest` | (unit) the rounding rules of the reports, which match a farmer's own balance |
-| `DemoDataSeederTest` | The demo accounts: only on an empty system, the admin first, all usable at once, never twice |
+| `DemoDataSeederTest` | The demo data: only on an empty system, the admin first, accounts usable at once, never twice; the two seasons give the expected grades, balances, capacity and a valid permit |
 | `ReferenceDataSeederTest` | At start-up a missing district is added back from the data file, a district without a province gets its province, and a second run changes nothing |
 | `ReferenceDataFileTest` | (unit) the data file lists the 30 districts in 5 provinces; a broken file stops the start-up with the line number |
 | `EntityTimestampsTest` | `created_at` and `updated_at` are set on create, only `updated_at` moves on update, and every entity table has both |
