@@ -1,5 +1,6 @@
 package com.acms.security;
 
+import com.acms.common.Messages;
 import com.acms.entity.AppUser;
 import com.acms.enums.AuditEventType;
 import com.acms.exception.GlobalExceptionHandler;
@@ -10,8 +11,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
@@ -22,23 +23,13 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
+@RequiredArgsConstructor
+@Slf4j
 public class SecurityErrorHandlers {
-
-    private static final Logger log =
-            LoggerFactory.getLogger(SecurityErrorHandlers.class);
 
     private final ObjectMapper objectMapper;
     private final AuditLogService auditLogService;
     private final AppUserRepository appUserRepository;
-
-    public SecurityErrorHandlers(
-            ObjectMapper objectMapper,
-            AuditLogService auditLogService,
-            AppUserRepository appUserRepository) {
-        this.objectMapper = objectMapper;
-        this.auditLogService = auditLogService;
-        this.appUserRepository = appUserRepository;
-    }
 
     public AuthenticationEntryPoint authenticationEntryPoint() {
         return (request, response, exception) ->
@@ -46,7 +37,7 @@ public class SecurityErrorHandlers {
                         request,
                         response,
                         HttpStatus.UNAUTHORIZED,
-                        "Authentication is required or the access token is invalid."
+                        Messages.say("Authentication is required or the access token is invalid.")
                 );
     }
 
@@ -58,7 +49,7 @@ public class SecurityErrorHandlers {
                     request,
                     response,
                     HttpStatus.FORBIDDEN,
-                    "You do not have permission to perform this action."
+                    Messages.say("You do not have permission to perform this action.")
             );
         };
     }

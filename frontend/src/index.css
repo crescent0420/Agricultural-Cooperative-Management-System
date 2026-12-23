@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+
+/*
+ * ACMS design tokens, defined once; components use them as Tailwind classes (bg-brand-700, text-ink ...).
+ *
+ * The look: white cards with thin edges, a grey sidebar, one green,
+ * the Plus Jakarta Sans letters, and photos under a green fade. Here the photos show Rwandan farming.
+ *
+ * Two kinds of green:
+ *   - brand-700 / brand-800 stay the same in light and dark mode: they go BEHIND white words (5.4:1);
+ *   - link is for green words, icons and edges ON the page, so it gets lighter in dark mode.
+ * Contrast is WCAG AA (URD NFR-08). Colour is never the only signal: every badge also carries its text.
+ */
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  --color-brand-700: #0a7a4f; /* the ACMS green, behind white words */
+  --color-brand-800: #075c3b; /* the same, when pointed at */
+
+  --color-page: #fff;
+  --color-card: #fff; /* cards, tables and popups */
+  --color-field: #fafafa; /* boxes to fill in */
+  --color-surface: #f5f5f5; /* quiet backgrounds inside a card, e.g. a table's head */
+  --color-side: #f5f5f5; /* the sidebar */
+  --color-active: #dedede; /* where you are in the menu */
+
+  --color-ink: #0d0d0d; /* text */
+  --color-muted: #575757; /* quieter text, 7.2:1 on white */
+  --color-link: #0a7a4f; /* green words, icons and edges, 5.4:1 on white */
+  --color-line: #e3e3e4; /* edges */
+  --color-edge: #8c8c8c; /* edges of boxes to fill in, 3.4:1 on white */
+  --color-wash: #e6f4ec; /* light green behind good news */
+  --color-wash-edge: #b5dcc8;
+
+  --color-accent-500: #f5a623; /* amber signs and edges, never words */
+  --color-success: #0a7a4f;
+  --color-warning: #6b5a04; /* 6.7:1 on white */
+  --color-danger: #b3261e; /* 6.5:1 on white */
+}
+
+/* Dark mode: ACMS's green stays, everything around it goes dark. */
+@utility night {
+  color-scheme: dark;
+  --color-page: #0d0d0d;
+  --color-card: #1c1c1c;
+  --color-field: #262626;
+  --color-surface: #262626;
+  --color-side: #000;
+  --color-active: #2e2e2e;
+  --color-ink: #fff;
+  --color-muted: #b8b8b8;
+  --color-link: #4fc995;
+  --color-line: #333;
+  --color-edge: #7a7a7a;
+  --color-wash: #0d3323;
+  --color-wash-edge: #1f5a40;
+  --color-success: #4fc995;
+  --color-warning: #ffec8e;
+  --color-danger: #ff9f96;
+  --chart-blue: #3987e5;
+  --chart-orange: #d95926;
+  --chart-aqua: #199e70;
+  --chart-yellow: #c98500;
+  --chart-rest: #5c5c5c;
+  --chart-grid: #333;
+  --chart-axis: #5c5c5c;
+  --chart-point: rgb(255 255 255 / 0.06);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --chart-blue: #2a78d6;
+    --chart-orange: #eb6834;
+    --chart-aqua: #1baf7a;
+    --chart-yellow: #eda100;
+    --chart-rest: #c3c2b7;
+    --chart-grid: #e1e0d9;
+    --chart-axis: #c3c2b7;
+    --chart-point: rgb(11 11 11 / 0.04);
+  }
+  /* Dark follows the computer or phone until the user chooses with the menu's button. Never on paper. */
+  @media screen {
+    :root[data-theme='dark'] {
+      @apply night;
+    }
+  }
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      @apply night;
+    }
+  }
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* White words on a photo. The green fade under them keeps them readable on any photo. */
+  .banner-fade {
+    background: rgb(8 108 70 / 0.85);
+  }
+  @media (width >= 48rem) {
+    .banner-fade {
+      background: linear-gradient(
+        90deg,
+        rgb(8 108 70 / 0.95),
+        rgb(8 108 70 / 0.85) max(50%, 32rem),
+        transparent max(92%, 44rem)
+      );
+    }
+  }
+}

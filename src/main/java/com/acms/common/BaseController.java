@@ -18,7 +18,7 @@ public abstract class BaseController {
     }
 
     protected static ApiResponse<Void> message(MessageResponse response) {
-        return ApiResponse.message(response.message());
+        return ApiResponse.message(Messages.say(response.message()));
     }
 
     /** The logged-in user's id: the token's subject, set by DatabaseBackedJwtConverter. */

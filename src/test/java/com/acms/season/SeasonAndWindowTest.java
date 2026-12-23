@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.acms.config.TimeConfig;
 import com.acms.entity.AppUser;
 import com.acms.enums.Role;
 import com.acms.exception.ConflictException;
@@ -51,7 +52,7 @@ class SeasonAndWindowTest extends IntegrationTestBase {
 
     /** A season that runs from today for 90 days. */
     private String seasonJson(String name) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         return json("name", name, "startsOn", today.toString(), "endsOn", today.plusDays(90).toString(),
                 "maxLandHectares", 2.5, "distributionDate", today.plusDays(30).toString());
     }
@@ -75,9 +76,49 @@ class SeasonAndWindowTest extends IntegrationTestBase {
     }
 
     @Test
+    @DisplayName("List filters: part of the name in any case, % taken literally, with or without an open window")
+    void listFilters() throws Exception {
+        String tag = unique("Find");                    // unique per run, so older test seasons never match
+        long open = createSeason(tag + " Open");
+        long closed = createSeason(tag + " Closed");
+        mockMvc.perform(post("/api/seasons/" + open + "/windows/open").header("Authorization", bearer(registrarToken)))
+                .andExpect(status().isCreated());
+
+        // name: part of it, other letter case; both seasons match
+        mockMvc.perform(get("/api/seasons").param("name", tag.toUpperCase())
+                        .header("Authorization", bearer(farmerToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(2));
+
+        // enrolmentOpen=true: only the season with an open window
+        mockMvc.perform(get("/api/seasons").param("name", tag).param("enrolmentOpen", "true")
+                        .header("Authorization", bearer(farmerToken)))
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].id").value(open))
+                .andExpect(jsonPath("$.data.content[0].enrolmentOpen").value(true));
+
+        // enrolmentOpen=false: only the season without one
+        mockMvc.perform(get("/api/seasons").param("name", tag).param("enrolmentOpen", "false")
+                        .header("Authorization", bearer(farmerToken)))
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].id").value(closed))
+                .andExpect(jsonPath("$.data.content[0].enrolmentOpen").value(false));
+
+        // a typed % is a literal character, not "anything"
+        mockMvc.perform(get("/api/seasons").param("name", tag + "%")
+                        .header("Authorization", bearer(farmerToken)))
+                .andExpect(jsonPath("$.data.totalElements").value(0));
+
+        // no filters: the list still works as before
+        mockMvc.perform(get("/api/seasons").header("Authorization", bearer(farmerToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content").isArray());
+    }
+
+    @Test
     @DisplayName("Invalid seasons are refused: bad dates (400), duplicate name (409), non-registrar (403)")
     void validation() throws Exception {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         String endsBeforeStart = json("name", unique("bad1"), "startsOn", today.toString(),
                 "endsOn", today.minusDays(1).toString(), "maxLandHectares", 1, "distributionDate", today.toString());
         String distributionOutside = json("name", unique("bad2"), "startsOn", today.toString(),
@@ -154,7 +195,7 @@ class SeasonAndWindowTest extends IntegrationTestBase {
     @Test
     @DisplayName("A window cannot be opened for a season that has already ended (422)")
     void endedSeason() throws Exception {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         long id = postForId("/api/seasons", registrarToken, json("name", unique("Old season"),
                 "startsOn", today.minusDays(100).toString(), "endsOn", today.minusDays(10).toString(),
                 "maxLandHectares", 1, "distributionDate", today.minusDays(50).toString()));

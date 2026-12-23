@@ -1,0 +1,9 @@
+# Java's settings for a server with 512 MB of memory. The start-up cache only works with the same settings it was
+# made with, so the Dockerfile and start.sh both read this file.
+-Xms256m
+-Xmx256m
+-Xss512k
+-XX:+UseSerialGC
+# Quick translation of Java code only. The thorough one costs much work in the first minutes, and the free server has a
+# tenth of a processor: without this line, starting took twice as long.
+-XX:TieredStopAtLevel=1

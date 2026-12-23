@@ -10,7 +10,7 @@ public abstract class BaseService {
 
     /** "Farmer with id 7 was not found." */
     protected static ResourceNotFoundException notFound(String what, Object id) {
-        return new ResourceNotFoundException(what + " with id " + id + " was not found.");
+        return new ResourceNotFoundException(what + " with id {0} was not found.", id);
     }
 
     /** The value, or a 404 naming what was missing. */

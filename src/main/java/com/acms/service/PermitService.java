@@ -2,6 +2,7 @@ package com.acms.service;
 
 import com.acms.common.ApiException;
 import com.acms.common.BaseService;
+import com.acms.common.Messages;
 import com.acms.common.PagedResponse;
 import com.acms.dto.CollectionPermitResponse;
 import com.acms.dto.PermitAttemptResponse;
@@ -22,6 +23,7 @@ import com.acms.repository.ContributionObligationRepository;
 import com.acms.repository.EnrolmentRepository;
 import com.acms.repository.PermitAttemptRepository;
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +63,7 @@ public class PermitService extends BaseService {
     private final ContributionPolicy contributionPolicy;
     private final PermitAttemptRecorder recorder;
     private final FarmerAccessService farmerAccessService;
+    private final Clock clock;   // Kigali time, see TimeConfig
 
     public record PermitResult(CollectionPermitResponse permit, boolean created) {
     }
@@ -117,12 +120,12 @@ public class PermitService extends BaseService {
             throw new BusinessRuleException("This enrolment was cancelled, so no permit can be issued.");
         }
         if (farmer.getStatus() != FarmerStatus.ACTIVE) {
-            throw new BusinessRuleException("Only Active farmers may collect inputs; this farmer is "
-                    + farmer.getStatus() + ".");
+            throw new BusinessRuleException(
+                    "Only Active farmers may collect inputs; this farmer is {0}.", farmer.getStatus());
         }
-        if (!LocalDate.now().isBefore(season.getDistributionDate())) {
-            throw new BusinessRuleException("Permits are issued only before the distribution day ("
-                    + season.getDistributionDate() + ").");
+        if (!LocalDate.now(clock).isBefore(season.getDistributionDate())) {
+            throw new BusinessRuleException(
+                    "Permits are issued only before the distribution day ({0}).", season.getDistributionDate());
         }
         contributionPolicy.requireFullyPaid(farmer, season);
 
@@ -142,29 +145,29 @@ public class PermitService extends BaseService {
     public PermitVerificationResponse verify(String permitNumber) {
         String number = permitNumber.trim().toUpperCase(Locale.ROOT);
         CollectionPermit permit = permitRepository.findWithDetailsByPermitNumber(number)
-                .orElseThrow(() -> new ResourceNotFoundException("No collection permit has the number " + number + "."));
+                .orElseThrow(() -> new ResourceNotFoundException("No collection permit has the number {0}.", number));
         Enrolment enrolment = permit.getEnrolment();
         Farmer farmer = permit.getFarmer();
         Season season = enrolment.getOffering().getSeason();
 
         List<String> problems = new ArrayList<>();
         if (!enrolment.isActive()) {
-            problems.add("The enrolment has been cancelled.");
+            problems.add(Messages.say("The enrolment has been cancelled."));
         }
         if (farmer.getStatus() != FarmerStatus.ACTIVE) {
-            problems.add("The farmer is " + farmer.getStatus() + ", not Active.");
+            problems.add(Messages.say("The farmer is {0}, not Active.", farmer.getStatus()));
         }
-        if (LocalDate.now().isAfter(season.getDistributionDate())) {
-            problems.add("The distribution day (" + season.getDistributionDate() + ") has passed.");
+        if (LocalDate.now(clock).isAfter(season.getDistributionDate())) {
+            problems.add(Messages.say("The distribution day ({0}) has passed.", season.getDistributionDate()));
         }
         var obligationId = obligationRepository.findIdByFarmerAndSeason(farmer.getId(), season.getId());
         if (obligationId.isEmpty()) {
-            problems.add("No input contribution is recorded for this season.");
+            problems.add(Messages.say("No input contribution is recorded for this season."));
         } else {
             ContributionObligation obligation = obligationRepository.findById(obligationId.get()).orElseThrow();
             ContributionBalance balance = contributionService.balanceOf(obligation);
             if (!balance.meets(ContributionPolicy.COLLECTION_MIN_PERCENT)) {
-                problems.add("The contribution is not fully paid (" + balance.paidPercent() + "%).");
+                problems.add(Messages.say("The contribution is not fully paid ({0}%).", balance.paidPercent()));
             }
         }
         return new PermitVerificationResponse(problems.isEmpty(), problems, CollectionPermitResponse.from(permit));

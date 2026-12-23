@@ -1,18 +1,21 @@
 # ACMS: Agricultural Cooperative Management System
 
-A REST API for the Rwanda Cooperative Union. It follows a farmer from registration to the publication of the season's
+A web application for the Rwanda Cooperative Union: a React app on top of a Spring Boot REST API. It follows a farmer from registration to the publication of the season's
 quality grades, and keeps reliable agricultural and financial records on the way: crop programmes and enrolment,
 input contributions and payments, field inspections and results, collection permits, and management reports.
-There is no graphical interface; every function is an HTTP endpoint (Swagger UI and Postman collections included).
+Every function is also an HTTP endpoint that can be tried in Swagger UI or Postman.
+
+What the system must do, and the business rules it enforces, are in [`docs/requirements.md`](docs/requirements.md).
 
 | | |
 |---|---|
-| Language and framework | Java 25, Spring Boot 4.1 (Web MVC, Data JPA, Security, Validation, Mail) |
+| Web app (`frontend/`) | React 19, Vite, Tailwind CSS, TanStack Query, React Router |
+| Backend | Java 25, Spring Boot 4.1 (Web MVC, Data JPA, Security, Validation, Mail) |
 | Database | PostgreSQL 18, schema managed by Flyway (timestamped migrations); Hibernate only validates it |
 | Security | JWT bearer tokens (Spring Security resource server), BCrypt passwords, a role-to-permission matrix |
-| Tests | JUnit 5, Spring Boot Test with MockMvc, against a separate PostgreSQL test database |
+| Tests | Backend: JUnit 5, Spring Boot Test with MockMvc, against a separate PostgreSQL test database. Web app: Vitest and Testing Library, plus Playwright end-to-end tests |
 | API documentation | OpenAPI / Swagger UI, Postman collections |
-| Optional | Docker (the application and a Mailpit test mail server) |
+| Optional | Docker: the API and a Mailpit test mail server for development, or the complete system for production ([`docs/deployment.md`](docs/deployment.md)) |
 
 ---
 
@@ -37,6 +40,7 @@ Field Officers and District Agronomists only see their own district. The full ma
 * **Java 25** (for example Eclipse Temurin). Maven is not needed: the project includes the Maven wrapper (`mvnw`).
 * **PostgreSQL 18** on your computer. The scripts expect `C:\Program Files\PostgreSQL\18\bin`; another folder can
   be given with `-PgBin "<folder>"`.
+* **Node.js 22.22 or newer** and npm, for the web app.
 * Optional: **Docker Desktop** (see [`README.Docker.md`](README.Docker.md)) and **Postman**.
 
 All commands below are for Windows PowerShell, run from the project folder (the folder that contains `pom.xml`).
@@ -63,7 +67,9 @@ Copy-Item .env.example .env      # then edit .env
 | `ACMS_JWT_ISSUER` | no (`acms-api`) | Issuer written into the tokens |
 | `ACMS_JWT_TTL_MINUTES` | no (30) | How long a login token stays valid |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM` | no | Outgoing email. Without them, mail goes to Mailpit on `localhost:1025`. For Gmail, use an app password. |
-| `APP_BASE_URL` | no | Start of the links inside emails (email verification), default `http://localhost:8081` |
+| `BREVO_API_KEY` | no | Sends emails through Brevo over HTTPS instead of the `MAIL_*` server (`docs/deployment.md`, section 11). `MAIL_FROM` is still used. |
+| `DB_OPTIONS`, `DB_POOL_SIZE` | no (none, 10) | For a hosted database: extra connection settings, and the most connections open at once |
+| `APP_BASE_URL` | no | Address of the web app; the email verification link opens its `/verify-email` page. Default `http://localhost:5173` (`npm run dev`) |
 | `APP_DEMO_SEED` | no (`false`) | `true` = add the demo accounts and data at start-up, **only on an empty system** (section 6) |
 | `DEMO_SEED_PASSWORD` | only with `APP_DEMO_SEED=true` | Password of every demo account, at least 12 characters. Never written to the log. |
 
@@ -103,6 +109,17 @@ docker compose logs app --tail 30        # expect "Started AcmsApplication"
 
 Details in [`README.Docker.md`](README.Docker.md).
 
+**The web app.** With the API running, open a second PowerShell window:
+
+```powershell
+Set-Location frontend
+npm install          # once, and again after package.json changes
+npm run dev
+```
+
+Then open `http://localhost:5173`. The web app passes its `/api` calls to `http://localhost:8081`, so keep
+`SERVER_PORT=8081` (or change the address in `frontend/vite.config.js`). More in [`frontend/README.md`](frontend/README.md).
+
 ---
 
 ## 5. Using the API
@@ -112,6 +129,13 @@ Details in [`README.Docker.md`](README.Docker.md).
 2. Send it with every other request: `Authorization: Bearer <accessToken>`.
 3. A new account must first replace its emailed one-time password: `POST /api/auth/change-password`. Until then the
    token holds no permission at all.
+
+After 5 wrong passwords, login for that username is refused for 15 minutes from the same internet address
+(`429`, with a `Retry-After` header).
+
+Forgot your password? `POST /api/auth/forgot-password` with your email address sends a link that works once, for
+30 minutes. `POST /api/auth/reset-password` with the token from that link sets the new password. In the web app, press
+**Forgot your password?** on the login page; the link in the email opens the page to choose the new one.
 
 **Every answer has the same envelope**, success or error:
 
@@ -144,8 +168,8 @@ Lists are paginated and sortable: `?page=0&size=20&sortBy=<field>&direction=asc|
 creates every other account (`POST /api/users`); each new user receives a one-time password by email and must change
 it at the first login.
 
-**Demo accounts (seeded).** For a demonstration or a first look, ACMS can create one account per role, plus two
-cooperatives and four farmers, at start-up. This happens **only on an empty system**, so real data is never touched,
+**Demo accounts (seeded).** For a demonstration or a first look, ACMS can create accounts for every role, two
+cooperatives, four farmers and two seasons at start-up. This happens **only on an empty system**, so real data is never touched,
 and the next start does nothing.
 
 ```powershell
@@ -165,14 +189,33 @@ the API. Every demo account has the password `DEMO_SEED_PASSWORD`, a verified em
 | `demo.officer.musanze` | Field Officer | Musanze | shows that districts are kept apart |
 | `demo.farmer` | Farmer | Huye | linked to the farmer *Aline Uwase* |
 | `demo.farmer.musanze` | Farmer | Musanze | linked to the farmer *Eric Niyonzima* |
+| `demo.farmer.jean` | Farmer | Huye | linked to the farmer *Jean Habimana* |
+| `demo.farmer.claudine` | Farmer | Huye | linked to the farmer *Claudine Mukamana* |
 
 Seeded data: *Huye Maize Growers Cooperative* (Aline Uwase, Jean Habimana, Claudine Mukamana) and
-*Musanze Potato Growers Cooperative* (Eric Niyonzima). The 5 provinces and 30 districts of Rwanda are always present
+*Musanze Potato Growers Cooperative* (Eric Niyonzima), and two seasons whose dates are counted from the day the
+data is created:
+
+| Season | State | What it shows |
+|---|---|---|
+| *Demo season 1 (harvest)* | Enrolment closed, everyone paid | Results in every stage: Aline published (87.50, A), Jean published and corrected (65.25 C to 70.25 B), Claudine waiting for approval, two drafts; one adjusted contribution |
+| *Demo season 2 (enrolling now)* | Enrolment open | Aline 100% paid with a permit; Jean 40% paid with a payment to confirm and a cancelled enrolment; Claudine 20% paid with a failed payment, so she cannot enrol; Eric in a full offering |
+
+To try it: log in as `demo.farmer` and enrol in *Climbing beans*, confirm Jean's payment as `demo.finance`, or approve
+Claudine's result as `demo.agronomist`. The data is created through the normal services, so it follows every business
+rule. An existing demo database does not get the seasons: create a new empty one.
+
+The 5 provinces and 30 districts of Rwanda are always present
 (read from `src/main/resources/seed/rwanda-districts.csv` at every start-up). Put `DB_NAME` back to your own database after the demonstration.
 
 ---
 
 ## 7. Automated tests
+
+Every pull request runs all the tests below by itself on GitHub (`.github/workflows/tests.yml`): backend, web app and
+end-to-end, each in its own job with its own empty database. The result is at the bottom of the pull request.
+
+### Backend (178 tests)
 
 ```powershell
 .\mvnw clean test
@@ -186,26 +229,45 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 |---|---|
 | `LoginAndTokenTest` | Login gives a token; a wrong password and an unknown user get the same 401; tampered and expired tokens are refused; unverified emails cannot log in |
 | `RegistrationFlowTest` | Registration, email verification and forced password change; duplicates (409) and bad input (400); admin-created accounts and password resets |
+| `PasswordResetTest` | Forgot password: the link works once and expires; same answer for unknown addresses; one email per 2 minutes even for six requests at the same moment (concurrency); old password and old token stop working |
+| `LoginLimitTest`, `LoginAttemptLimiterTest` | After 5 wrong passwords from one address, or 20 from all addresses, login waits 15 minutes (429), even for the right password; twelve guesses at the same moment: only 5 are checked (concurrency); a password reset unblocks |
+| `KigaliTimeTest` | "Today" is today in Kigali, whatever the time zone of the server |
+| `AccountScopeTest` | Field Officers and District Agronomists have exactly one district; a farmer has at most one login, even with five requests at the same moment (concurrency); the database refuses both too |
 | `FirstUserRegistrationTest` | Five people registering at the same moment on an empty system: exactly one becomes administrator (concurrency) |
 | `AuthorizationRulesTest` | Function-level security: each role can only call its own endpoints |
 | `PermissionMatrixTest` | The permission matrix itself: every permission has a role; separation of duties (money only for Finance, field data never for Finance) |
 | `ResponseEnvelopeTest` | Successes and errors use the same envelope; the matrix and `/api/auth/me` endpoints |
+| `OpenApiDocumentationTest` | Swagger documentation is complete: every endpoint has one of the 13 tags, a summary and a description; the public auth endpoints need no token; `docs/endpoints.md` lists every endpoint in both tables |
 | `FarmerTest` | Registration with a unique membership number; duplicate national id (409) and validation (400); search by name, number, cooperative and status with paging and sorting; district scope; status changes (a retired farmer can never be reactivated, 422) and their audit |
 | `FarmerStatusTest` | (unit) all 16 possible status changes: which are allowed and which are refused |
 | `RwandaReferenceDataTest` | The 5 provinces and 30 districts are seeded, and districts cannot be created through the API |
 | `SeasonAndWindowTest` | Seasons and enrolment windows: validation, open/close history, and two registrars opening the same window at once (concurrency) |
 | `ProgrammeOfferingTest` | Offerings: business rules, validation, district scope, and what can no longer change once farmers are enrolled |
+| `FieldOfficerLookupTest` | The Registrar's Field Officer list: enabled officers only, one district or all, sorted by username, no email; every other role 403 |
 | `EnrolmentTest` | Every enrolment rule (window, status, prerequisites, land limit, district), and eight farmers competing for the last place: exactly one gets it (concurrency) |
 | `ContributionPaymentTest` | Only confirmed payments count; a repeated payment request creates nothing new, even six at the same moment (idempotency, concurrency); no overpayment; history cannot be rewritten |
 | `InspectionResultTest` | Weights total 100%; score limits; Draft → Submitted → Published with the grade; return for rework; authorised corrections keep the original; the database refuses direct changes; IDOR (403) |
 | `CollectionPermitTest` | Permits only when fully paid, active and before distribution; one permit per enrolment even with five requests at once; every attempt recorded; verification |
 | `ReportTest` | The four reports' numbers, totals and rounding, and that district staff see only their own district |
 | `ReportMathTest` | (unit) the rounding rules of the reports, which match a farmer's own balance |
-| `DemoDataSeederTest` | The demo accounts: only on an empty system, the admin first, all usable at once, never twice |
+| `DemoDataSeederTest` | The demo data: only on an empty system, the admin first, accounts usable at once, never twice; the two seasons give the expected grades, balances, capacity and a valid permit |
 | `ReferenceDataSeederTest` | At start-up a missing district is added back from the data file, a district without a province gets its province, and a second run changes nothing |
 | `ReferenceDataFileTest` | (unit) the data file lists the 30 districts in 5 provinces; a broken file stops the start-up with the line number |
+| `TranslationListsTest` | (unit) every sentence the backend says to people has a French and a Kinyarwanda translation with the same values in it, and none is left over |
+| `ResponseLanguageTest` | The `Accept-Language` header decides the language of errors (400, 401, 403, 409) and of the password reset email; an unknown language gets English |
 | `EntityTimestampsTest` | `created_at` and `updated_at` are set on create, only `updated_at` moves on update, and every entity table has both |
 | `ProjectStructureTest` | (unit) every entity extends `BaseEntity`, and every status or type enum is in `com.acms.enums` |
+
+### Web app (291 component tests)
+
+```powershell
+Set-Location frontend
+npm run test:run     # component tests; no backend needed
+npm run lint
+```
+
+The 47 end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
+set-up is in [`frontend/e2e/README.md`](frontend/e2e/README.md).
 
 ---
 
@@ -244,6 +306,11 @@ Environment variables (keep the passwords as type **secret**; the environment fi
 
 ## 9. Database
 
+* **Languages:** English, French and Kinyarwanda. The English sentence is the key: Java code writes
+  `Messages.say("Season '{0}' already exists.", name)` or passes the same text to an exception, and the translations are in
+  `src/main/resources/i18n/fr.json` and `rw.json`. The web app does the same with `t('Save')` and
+  `frontend/src/i18n/fr.js` and `rw.js`. A new sentence needs a line in both lists, or a test fails. Logs, the audit
+  details and Swagger stay in English.
 * **Migrations:** `src/main/resources/db/migration`, named `V<yyyyMMddHHmmss>__<description>.sql`. Create a new one
   with `scripts\new-migration.bat <description>`. A migration that has been applied is **never edited**; a change is
   always a new migration. Hibernate runs with `ddl-auto=validate`: it checks the tables but never changes them.
@@ -277,9 +344,12 @@ src/main/java/com/acms
   security/     the Permission list and the PermissionMatrix
   service/      business rules, district and ownership checks, transactions
 src/main/resources/db/migration   Flyway migrations
+src/main/resources/i18n           French and Kinyarwanda sentences
 src/main/resources/seed           reference data read at start-up (provinces and districts)
 src/test/java/com/acms            automated tests
-docs/                             permission matrix, reports
+frontend/                         the React web app (its own README explains the folders)
+deploy/                           production set-up: web app, API and database behind HTTPS
+docs/                             requirements, endpoints, ERD, permission matrix, reports, deployment, demo plan
 postman/                          API test collections
 scripts/                          Windows helper scripts (.bat, each running a .ps1)
 database/                         database creation script and SQL exports
@@ -287,9 +357,12 @@ database/                         database creation script and SQL exports
 
 ## 11. Documentation
 
+* [`docs/requirements.md`](docs/requirements.md): what the system must do, for whom, and the business rules
 * [`docs/demo-plan.md`](docs/demo-plan.md): the 15-minute demonstration, step by step
 * [`docs/endpoints.md`](docs/endpoints.md): every endpoint with its method, URI, purpose, roles, success and error codes
 * [`docs/erd.md`](docs/erd.md): the entity-relationship diagram (images: `docs/erd-core.png`, `docs/erd-full.png`)
 * [`docs/permission-matrix.md`](docs/permission-matrix.md): which role holds which permission
 * [`docs/reports.md`](docs/reports.md): the data and the calculation behind each management report
 * [`README.Docker.md`](README.Docker.md): running with Docker
+* [`frontend/README.md`](frontend/README.md): the web app
+* [`docs/deployment.md`](docs/deployment.md): production on one machine (React app, API, PostgreSQL, HTTPS, real email) with `deploy/compose.yaml`, and the free online demo on Render and Neon with `deploy/render/`

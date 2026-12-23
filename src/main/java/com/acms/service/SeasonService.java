@@ -18,6 +18,8 @@ import com.acms.exception.ResourceNotFoundException;
 import com.acms.repository.AppUserRepository;
 import com.acms.repository.EnrolmentWindowRepository;
 import com.acms.repository.SeasonRepository;
+import com.acms.repository.SeasonSpecifications;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -42,6 +44,7 @@ public class SeasonService extends BaseService {
     private final EnrolmentWindowRepository windowRepository;
     private final AppUserRepository appUserRepository;
     private final AuditLogService auditLogService;
+    private final Clock clock;   // Kigali time, see TimeConfig
 
     // ---------- seasons ----------
 
@@ -50,7 +53,7 @@ public class SeasonService extends BaseService {
         String name = request.name().trim();
         validateDates(request);
         if (seasonRepository.existsByNameIgnoreCase(name)) {
-            throw new ConflictException("Season '" + name + "' already exists.");
+            throw new ConflictException("Season '{0}' already exists.", name);
         }
         Season saved = seasonRepository.save(new Season(name, request.startsOn(), request.endsOn(),
                 request.maxLandHectares(), request.distributionDate()));
@@ -68,7 +71,7 @@ public class SeasonService extends BaseService {
         String name = request.name().trim();
         validateDates(request);
         if (seasonRepository.existsByNameIgnoreCaseAndIdNot(name, seasonId)) {
-            throw new ConflictException("Season '" + name + "' already exists.");
+            throw new ConflictException("Season '{0}' already exists.", name);
         }
         season.update(name, request.startsOn(), request.endsOn(), request.maxLandHectares(), request.distributionDate());
         audit(AuditEventType.SEASON_UPDATED, actorUserId, seasonId, "Season '" + name + "' updated");
@@ -82,10 +85,12 @@ public class SeasonService extends BaseService {
         return toResponse(season, open);
     }
 
+    /** name: part of the name, any case; enrolmentOpen: true/false = with/without an open window; null = all. */
     @Transactional(readOnly = true)
-    public PagedResponse<SeasonResponse> findAll(int page, int size, String sortBy, String direction) {
+    public PagedResponse<SeasonResponse> findAll(String name, Boolean enrolmentOpen,
+                                                 int page, int size, String sortBy, String direction) {
         Pageable pageable = Paging.of(page, size, sortBy, direction, SEASON_SORT_FIELDS);
-        Page<Season> seasons = seasonRepository.findAll(pageable);
+        Page<Season> seasons = seasonRepository.findAll(SeasonSpecifications.search(name, enrolmentOpen), pageable);
 
         // One extra query for the whole page, instead of one per season.
         List<Long> seasonIds = seasons.map(Season::getId).getContent();
@@ -103,9 +108,9 @@ public class SeasonService extends BaseService {
     public EnrolmentWindowResponse openWindow(Long seasonId, Long actorUserId) {
         // Lock the season row first: two registrars clicking "open" at once are handled one after the other.
         Season season = seasonRepository.findByIdForUpdate(seasonId).orElseThrow(() -> notFound(seasonId));
-        if (season.hasEnded(LocalDate.now())) {
-            throw new BusinessRuleException("This season ended on " + season.getEndsOn()
-                    + "; an enrolment window can no longer be opened.");
+        if (season.hasEnded(LocalDate.now(clock))) {
+            throw new BusinessRuleException(
+                    "This season ended on {0}; an enrolment window can no longer be opened.", season.getEndsOn());
         }
         if (windowRepository.findBySeasonIdAndStatus(seasonId, WindowStatus.OPEN).isPresent()) {
             throw new ConflictException("An enrolment window is already open for this season.");
@@ -189,6 +194,6 @@ public class SeasonService extends BaseService {
     }
 
     private static ResourceNotFoundException notFound(Long seasonId) {
-        return new ResourceNotFoundException("Season with id " + seasonId + " was not found.");
+        return new ResourceNotFoundException("Season with id {0} was not found.", seasonId);
     }
 }

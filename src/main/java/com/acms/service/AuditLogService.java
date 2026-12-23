@@ -30,7 +30,7 @@ public class AuditLogService extends BaseService {
     public void record(AuditEventType eventType, boolean success, Long actorUserId, String actorUsername,
                        String targetType, Long targetId, String details, String ipAddress) {
         auditLogRepository.save(new AuditLog(eventType, success, actorUserId, actorUsername,
-                targetType, targetId, details, ipAddress));
+                targetType, targetId, details, shorten(ipAddress)));
     }
 
     /**
@@ -43,7 +43,12 @@ public class AuditLogService extends BaseService {
                                            String actorUsername, String targetType, Long targetId,
                                            String details, String ipAddress) {
         auditLogRepository.save(new AuditLog(eventType, success, actorUserId, actorUsername,
-                targetType, targetId, details, ipAddress));
+                targetType, targetId, details, shorten(ipAddress)));
+    }
+
+    /** The column holds 45 characters, enough for any normal address; a strange one must not break a login. */
+    private static String shorten(String ipAddress) {
+        return ipAddress != null && ipAddress.length() > 45 ? ipAddress.substring(0, 45) : ipAddress;
     }
 
     @Transactional(readOnly = true)

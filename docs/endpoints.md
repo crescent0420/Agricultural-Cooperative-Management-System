@@ -1,10 +1,10 @@
 # ACMS endpoint table
 
-Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 92 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
+Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 95 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
 
 **Every answer** uses the envelope `{success, message, data | error, timestamp}` (see the README).
 
-**Errors that apply everywhere:** `401` without a valid token (all endpoints except login, register and verify-email); `403` when the role lacks the permission; `400` when the body or a parameter is invalid; `404` when an id in the URL does not exist. **Record-level 403** (★): the role may use the endpoint, but only for its own district, its own offerings, or (farmer) its own records; another record gives 403.
+**Errors that apply everywhere:** `401` without a valid token (all endpoints except login, register, verify-email, forgot-password and reset-password); `403` when the role lacks the permission; `400` when the body or a parameter is invalid; `404` when an id in the URL does not exist. **Record-level 403** (★): the role may use the endpoint, but only for its own district, its own offerings, or (farmer) its own records; another record gives 403.
 
 Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a page.
 
@@ -13,9 +13,11 @@ Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a
 | Method | URI | Purpose | Roles | Success | Errors (besides 401/403) |
 |---|---|---|---|---|---|
 | GET | `/api/audit-logs` | Security audit log (logins, refusals, changes) *(paged)* | Admin | 200 | — |
-| POST | `/api/auth/login` | Log in; returns the access token | anyone (no login) | 200 | 400, 401 wrong credentials, 422 email not verified |
+| POST | `/api/auth/login` | Log in; returns the access token | anyone (no login) | 200 | 400, 401 wrong credentials, 422 email not verified, 429 too many wrong passwords (see `Retry-After`) |
 | POST | `/api/auth/register` | Self-registration; the very first user becomes System Admin | anyone (no login) | 201 | 400, 409 duplicate username/email |
-| GET | `/api/auth/verify-email` | Email verification link (from the email) | anyone (no login) | 200 | 400 invalid/expired token |
+| GET | `/api/auth/verify-email` | Confirms an email address; called once by the web app's `/verify-email` page, which the link in the email opens | anyone (no login) | 200 | 400 invalid/expired token |
+| POST | `/api/auth/forgot-password` | Emails a link to choose a new password (works once, 30 minutes; at most one email per account every 2 minutes); the same answer whether or not the address has an account | anyone (no login) | 200 | 400 invalid email address |
+| POST | `/api/auth/reset-password` | Choose a new password with the token from that link; every earlier access token stops working | anyone (no login) | 200 | 400 invalid/used/expired link, weak or unchanged password |
 | GET | `/api/auth/me` | Who am I: account, role, district, permissions | any logged-in user | 200 | — |
 | GET | `/api/permissions` | The permission matrix (role → permissions) | all roles | 200 | — |
 | POST | `/api/users` | Create a staff or farmer account; emails a one-time password | Admin | 201 | 400 district/farmer does not fit the role, 409 duplicate username/email or farmer already has an account |
@@ -24,7 +26,7 @@ Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a
 | PATCH | `/api/users/{id}/role` | Change a role (and its district or farmer) | Admin | 200 | 404, 400 district/farmer does not fit the role, 409 own role / farmer already has an account |
 | PATCH | `/api/users/{id}/enabled` | Enable or disable an account | Admin | 200 | 400, 404, 409 own account |
 | POST | `/api/users/{id}/reset-password` | Email a new one-time password | Admin | 200 | 404, 422 no email address / account disabled |
-| POST | `/api/auth/change-password` | Replace the (one-time) password | any logged-in user | 200 | 400 wrong current password / weak or unchanged password |
+| POST | `/api/auth/change-password` | Replace the (one-time) password; the current token stops working, so log in again | any logged-in user | 204 | 400 wrong current password / weak or unchanged password |
 
 ## Reference data
 
@@ -72,8 +74,9 @@ Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a
 | GET | `/api/offerings/assigned-to-me` | The calling Field Officer's offerings *(paged)* | Field Officer | 200 | — |
 | GET | `/api/offerings/{id}` | One offering with places left | Farmer, Field Officer, Agronomist, Registrar, Admin ★ | 200 | 404 |
 | PUT | `/api/offerings/{id}` | Change places or Field Officer | Registrar | 200 | 400, 404, 409 fewer places than enrolled / land change after enrolment, 422 officer or land rules |
+| GET | `/api/field-officers` | Enabled Field Officers to assign to an offering, by username; `?districtId=` (optional) limits to one district; id, username and district only | Registrar | 200 | 400 districtId not a number, 404 unknown district |
 | POST | `/api/seasons` | Create a season (dates, land limit, distribution day) | Registrar | 201 | 400 dates, 409 duplicate name |
-| GET | `/api/seasons` | List seasons *(paged)* | all roles | 200 | — |
+| GET | `/api/seasons` | List seasons *(paged; optional `name`, `enrolmentOpen`)* | all roles | 200 | — |
 | GET | `/api/seasons/{id}` | One season with its window status | all roles | 200 | 404 |
 | PUT | `/api/seasons/{id}` | Change a season before any window opened | Registrar | 200 | 404, 400 dates, 409 a window was already opened / duplicate name |
 | POST | `/api/seasons/{id}/windows/open` | Open the enrolment window | Registrar | 201 | 404, 409 already open, 422 season ended |
@@ -155,6 +158,8 @@ For reference, the permission each URL rule requires (see `docs/permission-matri
 | POST | `/api/auth/login` | `permitAll` |
 | POST | `/api/auth/register` | `permitAll` |
 | GET | `/api/auth/verify-email` | `permitAll` |
+| POST | `/api/auth/forgot-password` | `permitAll` |
+| POST | `/api/auth/reset-password` | `permitAll` |
 | GET | `/api/auth/me` | `authenticated` |
 | POST | `/api/contributions` | `CONTRIBUTION_MANAGE` |
 | GET | `/api/contributions` | `CONTRIBUTION_LIST` |
@@ -210,6 +215,7 @@ For reference, the permission each URL rule requires (see `docs/permission-matri
 | GET | `/api/offerings/assigned-to-me` | `OFFERING_READ_ASSIGNED` |
 | GET | `/api/offerings/{id}` | `OFFERING_READ` |
 | PUT | `/api/offerings/{id}` | `OFFERING_MANAGE` |
+| GET | `/api/field-officers` | `OFFERING_MANAGE` |
 | GET | `/api/provinces` | `REFERENCE_READ` |
 | GET | `/api/reports/farmers-per-cooperative` | `REPORT_FARMERS_PER_COOPERATIVE` |
 | GET | `/api/reports/offering-capacity` | `REPORT_OFFERING_CAPACITY` |

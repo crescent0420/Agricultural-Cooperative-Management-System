@@ -21,6 +21,7 @@ import com.acms.repository.CooperativeRepository;
 import com.acms.repository.FarmerRepository;
 import com.acms.repository.FarmerSpecifications;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class FarmerService extends BaseService {
 
     private static final Set<String> SORTABLE_FIELDS =
@@ -37,17 +39,6 @@ public class FarmerService extends BaseService {
     private final CooperativeRepository cooperativeRepository;
     private final FarmerAccessService farmerAccessService;
     private final AuditLogService auditLogService;
-
-    public FarmerService(
-            FarmerRepository farmerRepository,
-            CooperativeRepository cooperativeRepository,
-            FarmerAccessService farmerAccessService,
-            AuditLogService auditLogService) {
-        this.farmerRepository = farmerRepository;
-        this.cooperativeRepository = cooperativeRepository;
-        this.farmerAccessService = farmerAccessService;
-        this.auditLogService = auditLogService;
-    }
 
     @Transactional
     public FarmerResponse register(FarmerRegistrationRequest request) {
@@ -60,8 +51,7 @@ public class FarmerService extends BaseService {
 
         Cooperative cooperative = cooperativeRepository.findById(request.cooperativeId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Cooperative with id " + request.cooperativeId()
-                                + " was not found."));
+                        "Cooperative with id {0} was not found.", request.cooperativeId()));
 
         if (farmerRepository.existsByNationalId(request.nationalId())) {
             throw new ConflictException(
@@ -144,12 +134,11 @@ public class FarmerService extends BaseService {
         Farmer farmer = getOrThrow(id);
         FarmerStatus previousStatus = farmer.getStatus();
 
-        try {
-            farmer.changeStatus(request.status());
-        } catch (IllegalStateException ex) {
+        if (!previousStatus.canChangeTo(request.status())) {
             // A valid request that breaks a business rule (for example reactivating a retired farmer): 422.
-            throw new BusinessRuleException(ex.getMessage());
+            throw new BusinessRuleException("Cannot change status from {0} to {1}.", previousStatus, request.status());
         }
+        farmer.changeStatus(request.status());
 
         if (previousStatus != farmer.getStatus()) {
             // Part of this transaction: the audit row is saved only if the status change itself is saved.
@@ -171,7 +160,6 @@ public class FarmerService extends BaseService {
 
     private Farmer getOrThrow(Long id) {
         return farmerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Farmer with id " + id + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Farmer with id {0} was not found.", id));
     }
 }

@@ -1,11 +1,13 @@
 package com.acms.mail;
 
+import com.acms.common.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
+import org.springframework.mail.MailSender;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -15,11 +17,13 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Slf4j
 public class AccountEmailSender {
 
-    private final JavaMailSender mailSender;
+    /** SMTP, or Brevo when BREVO_API_KEY is set (BrevoMailSender). */
+    private final MailSender mailSender;
 
     @Value("${acms.mail.from}")
     private String from;
 
+    /** Where the web app runs; the verification link opens its /verify-email page, which calls the API. */
     @Value("${acms.app.base-url}")
     private String baseUrl;
 
@@ -32,7 +36,7 @@ public class AccountEmailSender {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
         message.setTo(event.email());
-        message.setSubject("Your ACMS account");
+        message.setSubject(Messages.sayIn(event.language(), "Your ACMS account"));
         message.setText(body(event));
         try {
             mailSender.send(message);
@@ -40,28 +44,62 @@ public class AccountEmailSender {
         } catch (MailException ex) {
             // The account exists; an administrator can send new credentials with
             // POST /api/users/{id}/reset-password. Only the error message is logged, never the email body.
-               log.error("Could not send the account email to user '{}': {}", event.username(),
-                       ex.getMostSpecificCause().getMessage());        }
+            log.error("Could not send the account email to user '{}': {}", event.username(),
+                    ex.getMostSpecificCause().getMessage());
+        }
+    }
+
+    /**
+     * @Async: sent on a background thread. Otherwise the answer to "forgot password" would take longer for an
+     * address that has an account, and that difference would give the account away.
+     */
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onPasswordResetRequested(PasswordResetRequestedEvent event) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(event.email());
+        message.setSubject(Messages.sayIn(event.language(), "Reset your ACMS password"));
+        String language = event.language();
+        message.setText(Messages.sayIn(language, "Hello {0},", event.username()) + "\n\n"
+                + Messages.sayIn(language, "Someone asked to reset the password of your ACMS account.") + "\n"
+                + Messages.sayIn(language, "To choose a new password, open this link (it works once, for {0} minutes):",
+                        event.validMinutes()) + "\n"
+                + baseUrl + "/reset-password?token=" + event.resetToken() + "\n\n"
+                + Messages.sayIn(language, "If you did not ask for this, ignore this email: your password stays the same.")
+                + "\n");
+        try {
+            mailSender.send(message);
+            log.info("Password reset email sent to user '{}'.", event.username());
+        } catch (MailException ex) {
+            // The user can ask again after 2 minutes. The link itself is never logged.
+            log.error("Could not send the password reset email to user '{}': {}", event.username(),
+                    ex.getMostSpecificCause().getMessage());
+        }
     }
 
     private String body(CredentialsIssuedEvent event) {
+        String language = event.language();
         StringBuilder text = new StringBuilder();
-        text.append("Hello ").append(event.username()).append(",\n\n");
-        text.append("Your account in the Agricultural Cooperative Management System (ACMS) is ready.\n");
+        text.append(Messages.sayIn(language, "Hello {0},", event.username())).append("\n\n");
+        text.append(Messages.sayIn(language,
+                "Your account in the Agricultural Cooperative Management System (ACMS) is ready.")).append('\n');
         if (event.firstAdministrator()) {
-            text.append("You are the first user, so your account has System Administrator rights.\n");
+            text.append(Messages.sayIn(language,
+                    "You are the first user, so your account has System Administrator rights.")).append('\n');
         }
-        text.append("\nUsername: ").append(event.username()).append('\n');
-        text.append("One-time password: ").append(event.temporaryPassword()).append("\n\n");
+        text.append('\n').append(Messages.sayIn(language, "Username: {0}", event.username())).append('\n');
+        text.append(Messages.sayIn(language, "One-time password: {0}", event.temporaryPassword())).append("\n\n");
 
         int step = 1;
         if (event.verificationToken() != null) {
-            text.append("Step ").append(step++).append(" - Confirm your email address (the link works once, for 24 hours):\n");
-            text.append(baseUrl).append("/api/auth/verify-email?token=").append(event.verificationToken()).append("\n\n");
+            text.append(Messages.sayIn(language,
+                    "Step {0} - Confirm your email address (the link works once, for 24 hours):", step++)).append('\n');
+            text.append(baseUrl).append("/verify-email?token=").append(event.verificationToken()).append("\n\n");
         }
-        text.append("Step ").append(step).append(" - Log in with the one-time password. ")
-            .append("You must choose your own password before you can use the system.\n\n");
-        text.append("If you did not expect this email, you can ignore it.\n");
+        text.append(Messages.sayIn(language, "Step {0} - Log in with the one-time password. "
+                + "You must choose your own password before you can use the system.", step)).append("\n\n");
+        text.append(Messages.sayIn(language, "If you did not expect this email, you can ignore it.")).append('\n');
         return text.toString();
     }
 }

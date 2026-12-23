@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.acms.config.TimeConfig;
 import com.acms.entity.AppUser;
 import com.acms.enums.Role;
 import com.acms.support.IntegrationTestBase;
@@ -76,7 +77,7 @@ class EnrolmentTest extends IntegrationTestBase {
 
     /** A season of 90 days from today, max 2.5 ha per farmer, with its enrolment window open if asked. */
     private long season(boolean openWindow) throws Exception {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         long seasonId = postForId("/api/seasons", registrarToken, json(
                 "name", unique("Enrol Season"), "startsOn", today.toString(),
                 "endsOn", today.plusDays(90).toString(), "maxLandHectares", 2.5,
@@ -252,7 +253,7 @@ class EnrolmentTest extends IntegrationTestBase {
         mockMvc.perform(post("/api/farmers/" + farmer.id() + "/trainings")
                         .header("Authorization", bearer(registrarToken))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json("trainingId", trainingId, "completedOn", LocalDate.now().toString())))
+                        .content(json("trainingId", trainingId, "completedOn", LocalDate.now(TimeConfig.KIGALI).toString())))
                 .andExpect(status().isCreated());
         assertThat(enrol(farmer, offeringId)).isEqualTo(201);
     }

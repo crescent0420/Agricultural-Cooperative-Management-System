@@ -21,9 +21,9 @@ import com.acms.exception.ResourceNotFoundException;
 import com.acms.repository.AppUserRepository;
 import com.acms.repository.DistrictRepository;
 import com.acms.repository.FarmerRepository;
+import com.acms.security.PasswordRules;
 import com.acms.security.PermissionMatrix;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -53,10 +53,10 @@ public class UserService extends BaseService {
         String username = request.username();
         String email = AccountOnboardingService.normaliseEmail(request.email());
         if (appUserRepository.existsByUsername(username)) {
-            throw new ConflictException("Username is already in use.");
+            throw ConflictException.onField("username", "Username is already in use.");
         }
         if (appUserRepository.existsByEmail(email)) {
-            throw new ConflictException("Email address is already in use.");
+            throw ConflictException.onField("email", "Email address is already in use.");
         }
 
         Scope scope = resolveScope(request.role(), request.districtId(), request.farmerId(), null);
@@ -139,7 +139,7 @@ public class UserService extends BaseService {
             throw new BadRequestException("Current password is incorrect.");
         }
 
-        validatePassword(user.getUsername(), request.newPassword());
+        PasswordRules.check(user.getUsername(), request.newPassword());
         if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
             throw new BadRequestException("New password must differ from the current password.");
         }
@@ -205,7 +205,7 @@ public class UserService extends BaseService {
                 appUserRepository.findByFarmerId(farmer.getId())
                         .filter(existing -> !existing.getId().equals(currentUserId))
                         .ifPresent(existing -> {
-                            throw new ConflictException("This farmer already has a login account.");
+                            throw ConflictException.onField("farmerId", "This farmer already has a login account.");
                         });
                 yield new Scope(null, farmer);
             }
@@ -231,15 +231,6 @@ public class UserService extends BaseService {
     private AppUser findUser(Long userId) {
         return appUserRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-    }
-
-    private void validatePassword(String username, String password) {
-        if (password == null || password.isBlank() || password.length() < 12 || password.length() > 128) {
-            throw new BadRequestException("Password must contain 12 to 128 characters.");
-        }
-        if (password.toLowerCase(Locale.ROOT).contains(username.toLowerCase(Locale.ROOT))) {
-            throw new BadRequestException("Password must not contain the username.");
-        }
     }
 
     private UserResponse toResponse(AppUser user) {

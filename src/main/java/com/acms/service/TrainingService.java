@@ -12,11 +12,13 @@ import com.acms.exception.ResourceNotFoundException;
 import com.acms.repository.TrainingRepository;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class TrainingService extends BaseService {
 
     private static final Set<String> SORTABLE_FIELDS =
@@ -24,17 +26,12 @@ public class TrainingService extends BaseService {
 
     private final TrainingRepository trainingRepository;
 
-    public TrainingService(TrainingRepository trainingRepository) {
-        this.trainingRepository = trainingRepository;
-    }
-
     @Transactional
     public TrainingResponse create(TrainingRequest request) {
         String name = request.name().trim();
 
         if (trainingRepository.existsByNameIgnoreCase(name)) {
-            throw new ConflictException(
-                    "Training '" + name + "' already exists.");
+            throw new ConflictException("Training '{0}' already exists.", name);
         }
 
         Training training = new Training(name);
@@ -64,8 +61,7 @@ public class TrainingService extends BaseService {
         String name = request.name().trim();
 
         if (trainingRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
-            throw new ConflictException(
-                    "Training '" + name + "' already exists.");
+            throw new ConflictException("Training '{0}' already exists.", name);
         }
 
         training.setName(name);
@@ -74,7 +70,6 @@ public class TrainingService extends BaseService {
 
     private Training getOrThrow(Long id) {
         return trainingRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Training with id " + id + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Training with id {0} was not found.", id));
     }
 }

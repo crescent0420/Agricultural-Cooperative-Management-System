@@ -7,6 +7,7 @@ import com.acms.entity.AppUser;
 import com.acms.enums.AuditEventType;
 import com.acms.exception.BusinessRuleException;
 import com.acms.repository.AppUserRepository;
+import com.acms.security.LoginAttemptLimiter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -26,8 +27,12 @@ public class AuthenticationService extends BaseService {
     private final JwtTokenService jwtTokenService;
     private final AuditLogService auditLogService;
     private final AppUserRepository appUserRepository;
+    private final LoginAttemptLimiter loginAttemptLimiter;
 
-    public LoginResponse login(LoginRequest request) {
+    /** @param ipAddress where the request came from; wrong attempts are counted per username and address */
+    public LoginResponse login(LoginRequest request, String ipAddress) {
+        // Counted BEFORE the password is checked, so many guesses at the same moment cannot slip through.
+        boolean lastAttempt = loginAttemptLimiter.startAttempt(request.username(), ipAddress);
         Authentication authentication;
         try {
             // Checks the BCrypt hash and the enabled flag (see AppUserDetailsService).
@@ -37,10 +42,17 @@ public class AuthenticationService extends BaseService {
             String username = request.username();
             if (username != null && username.matches(SAFE_USERNAME)) {
                 auditLogService.record(AuditEventType.LOGIN_FAILURE, false, null, username,
-                        "AUTHENTICATION", null, "Login failed", null);
+                        "AUTHENTICATION", null, "Login failed", ipAddress);
+                if (lastAttempt) {
+                    auditLogService.record(AuditEventType.LOGIN_BLOCKED, false, null, username,
+                            "AUTHENTICATION", null, "Too many wrong passwords; login blocked for "
+                                    + LoginAttemptLimiter.BLOCK_TIME.toMinutes() + " minutes", ipAddress);
+                }
             }
             throw exception;
         }
+
+        loginAttemptLimiter.passwordWasCorrect(request.username(), ipAddress);
 
         Long userId = Long.valueOf(authentication.getName());
         AppUser appUser = appUserRepository.findById(userId)
@@ -49,7 +61,7 @@ public class AuthenticationService extends BaseService {
         // The password was right, but the email address has not been confirmed yet.
         if (!appUser.isEmailVerified()) {
             auditLogService.record(AuditEventType.LOGIN_FAILURE, false, appUser.getId(), appUser.getUsername(),
-                    "AUTHENTICATION", appUser.getId(), "Email address not verified", null);
+                    "AUTHENTICATION", appUser.getId(), "Email address not verified", ipAddress);
             throw new BusinessRuleException(
                     "Please confirm your email address first, using the link in your account email.");
         }
@@ -58,7 +70,7 @@ public class AuthenticationService extends BaseService {
         auditLogService.record(AuditEventType.LOGIN_SUCCESS, true, appUser.getId(), appUser.getUsername(),
                 "AUTHENTICATION", appUser.getId(),
                 appUser.isMustChangePassword() ? "Login successful; password change required" : "Login successful",
-                null);
+                ipAddress);
 
         return new LoginResponse(issuedToken.value(), "Bearer", issuedToken.expiresInSeconds(),
                 appUser.isMustChangePassword());

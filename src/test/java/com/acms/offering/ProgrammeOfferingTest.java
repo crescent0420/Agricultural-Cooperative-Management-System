@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.acms.config.TimeConfig;
 import com.acms.entity.AppUser;
 import com.acms.enums.Role;
 import com.acms.support.IntegrationTestBase;
@@ -65,7 +66,7 @@ class ProgrammeOfferingTest extends IntegrationTestBase {
 
     /** A season that runs from `startOffset` to `endOffset` days from today; max 2.5 ha per farmer. */
     private long season(int startOffset, int endOffset) throws Exception {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         return postForId("/api/seasons", registrarToken, json(
                 "name", unique("Season"),
                 "startsOn", today.plusDays(startOffset).toString(),

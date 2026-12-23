@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.acms.config.TimeConfig;
 import com.acms.entity.AppUser;
 import com.acms.enums.Role;
 import com.acms.support.IntegrationTestBase;
@@ -208,7 +209,7 @@ class ReportTest extends IntegrationTestBase {
     }
 
     private long season() throws Exception {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         return postForId("/api/seasons", registrarToken, json(
                 "name", unique("Report Season"), "startsOn", today.minusDays(10).toString(),
                 "endsOn", today.plusDays(60).toString(), "maxLandHectares", 5,

@@ -63,12 +63,15 @@ public class ContributionService extends BaseService {
     @Transactional
     public ContributionResponse create(ContributionRequest request) {
         Farmer farmer = farmerRepository.findById(request.farmerId())
-                .orElseThrow(() -> new ResourceNotFoundException("Farmer with id " + request.farmerId() + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Farmer with id {0} was not found.", request.farmerId()));
         Season season = seasonRepository.findById(request.seasonId())
-                .orElseThrow(() -> new ResourceNotFoundException("Season with id " + request.seasonId() + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Season with id {0} was not found.", request.seasonId()));
         if (obligationRepository.existsByFarmerIdAndSeasonId(farmer.getId(), season.getId())) {
-            throw new ConflictException("Farmer " + farmer.getMembershipNumber()
-                    + " already has a contribution for season '" + season.getName() + "'.");
+            throw new ConflictException(
+                    "Farmer {0} already has a contribution for season '{1}'.",
+                    farmer.getMembershipNumber(), season.getName());
         }
         AppUser actor = farmerAccessService.getCurrentUser();
         // saveAndFlush: the unique (farmer, season) constraint is checked here, even if two requests race.
@@ -91,12 +94,13 @@ public class ContributionService extends BaseService {
         BigDecimal oldAmount = obligation.getAmountDue();
         BigDecimal newAmount = request.newAmountDue();
         if (newAmount.compareTo(oldAmount) == 0) {
-            throw new BadRequestException("newAmountDue is the same as the current amount (" + oldAmount + ").");
+            throw new BadRequestException("newAmountDue is the same as the current amount ({0}).", oldAmount);
         }
         ContributionBalance balance = balanceOf(obligation);
         if (newAmount.compareTo(balance.confirmedPaid()) < 0) {
-            throw new BusinessRuleException("newAmountDue (" + newAmount + ") is less than the "
-                    + balance.confirmedPaid() + " already paid and confirmed.");
+            throw new BusinessRuleException(
+                    "newAmountDue ({0}) is less than the {1} already paid and confirmed.",
+                    newAmount, balance.confirmedPaid());
         }
 
         AppUser actor = farmerAccessService.getCurrentUser();
@@ -204,6 +208,6 @@ public class ContributionService extends BaseService {
     }
 
     static ResourceNotFoundException notFound(Long obligationId) {
-        return new ResourceNotFoundException("Contribution with id " + obligationId + " was not found.");
+        return new ResourceNotFoundException("Contribution with id {0} was not found.", obligationId);
     }
 }

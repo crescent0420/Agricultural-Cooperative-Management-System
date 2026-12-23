@@ -24,11 +24,11 @@ public final class Paging {
             throw new BadRequestException("page must be 0 or greater.");
         }
         if (size < 1 || size > MAX_SIZE) {
-            throw new BadRequestException("size must be between 1 and " + MAX_SIZE + ".");
+            throw new BadRequestException("size must be between 1 and {0}.", MAX_SIZE);
         }
         if (sortBy == null || !sortableFields.contains(sortBy)) {
             throw new BadRequestException(
-                    "sortBy must be one of: " + String.join(", ", new TreeSet<>(sortableFields)) + ".");
+                    "sortBy must be one of: {0}.", String.join(", ", new TreeSet<>(sortableFields)));
         }
         Sort.Direction sortDirection = switch (direction == null ? "" : direction.toLowerCase(Locale.ROOT)) {
             case "asc" -> Sort.Direction.ASC;

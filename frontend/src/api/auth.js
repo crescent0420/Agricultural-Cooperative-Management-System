@@ -1,0 +1,42 @@
+import { apiGet, apiGetForMessage, apiPost, apiPostForMessage } from './client'
+
+/** POST /api/auth/login (public). 401 wrong credentials, 422 email not verified. */
+export function login(username, password) {
+  return apiPost('/auth/login', { username, password })
+}
+
+/** GET /api/auth/me: who the token belongs to, with role, district, farmer link and permissions. */
+export function getCurrentUser() {
+  return apiGet('/auth/me')
+}
+
+/** POST /api/auth/change-password: 204. The current token stops working afterwards. */
+export function changePassword(currentPassword, newPassword) {
+  return apiPost('/auth/change-password', { currentPassword, newPassword })
+}
+
+/** POST /api/auth/register (public): returns the backend's confirmation message. */
+export function register(username, email) {
+  return apiPostForMessage('/auth/register', { username, email })
+}
+
+/**
+ * GET /api/auth/verify-email (public): confirms the email address with the token from the email link. Works once;
+ * returns the backend's confirmation message, or fails with 400 for an invalid, used or expired link.
+ */
+export function verifyEmail(token) {
+  return apiGetForMessage('/auth/verify-email', { token })
+}
+
+/**
+ * POST /api/auth/forgot-password (public): asks for an email with a reset link. The message is the same whether or
+ * not the address has an account, so nobody can use this page to find out who has one.
+ */
+export function forgotPassword(email) {
+  return apiPostForMessage('/auth/forgot-password', { email })
+}
+
+/** POST /api/auth/reset-password (public): 400 for an invalid, used or expired link, or a password that is too weak. */
+export function resetPassword(token, newPassword) {
+  return apiPostForMessage('/auth/reset-password', { token, newPassword })
+}

@@ -15,6 +15,7 @@ import com.acms.exception.ResourceNotFoundException;
 import com.acms.repository.CooperativeRepository;
 import com.acms.repository.DistrictRepository;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class CooperativeService extends BaseService {
 
     private static final Set<String> SORTABLE_FIELDS =
@@ -31,30 +33,17 @@ public class CooperativeService extends BaseService {
     private final DistrictRepository districtRepository;
     private final FarmerAccessService farmerAccessService;
 
-    public CooperativeService(
-            CooperativeRepository cooperativeRepository,
-            DistrictRepository districtRepository,
-            FarmerAccessService farmerAccessService) {
-        this.cooperativeRepository = cooperativeRepository;
-        this.districtRepository = districtRepository;
-        this.farmerAccessService = farmerAccessService;
-    }
-
     @Transactional
     public CooperativeResponse create(CooperativeRequest request) {
         District district = districtRepository.findById(request.districtId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "District with id " + request.districtId()
-                                + " was not found."));
+                        "District with id {0} was not found.", request.districtId()));
 
         String name = request.name().trim();
 
         if (cooperativeRepository.existsByDistrictIdAndNameIgnoreCase(
                 district.getId(), name)) {
-            throw new ConflictException(
-                    "Cooperative '" + name
-                            + "' already exists in district "
-                            + district.getName() + ".");
+            throw new ConflictException("Cooperative '{0}' already exists in district {1}.", name, district.getName());
         }
 
         Cooperative saved = cooperativeRepository.save(
@@ -131,9 +120,7 @@ public class CooperativeService extends BaseService {
 
         if (cooperativeRepository.existsByDistrictIdAndNameIgnoreCaseAndIdNot(
                 districtId, name, id)) {
-            throw new ConflictException(
-                    "Cooperative '" + name
-                            + "' already exists in this district.");
+            throw new ConflictException("Cooperative '{0}' already exists in this district.", name);
         }
 
         cooperative.setName(name);
@@ -148,7 +135,6 @@ public class CooperativeService extends BaseService {
 
     private Cooperative getOrThrow(Long id) {
         return cooperativeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Cooperative with id " + id + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Cooperative with id {0} was not found.", id));
     }
 }

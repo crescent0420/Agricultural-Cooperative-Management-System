@@ -20,12 +20,14 @@ import com.acms.repository.FarmerTrainingRepository;
 import com.acms.repository.TrainingRepository;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class FarmerTrainingService extends BaseService {
 
     private static final Set<String> SORTABLE_FIELDS =
@@ -36,19 +38,6 @@ public class FarmerTrainingService extends BaseService {
     private final CropProgrammeRepository programmeRepository;
     private final FarmerTrainingRepository farmerTrainingRepository;
     private final FarmerAccessService farmerAccessService;
-
-    public FarmerTrainingService(
-            FarmerRepository farmerRepository,
-            TrainingRepository trainingRepository,
-            CropProgrammeRepository programmeRepository,
-            FarmerTrainingRepository farmerTrainingRepository,
-            FarmerAccessService farmerAccessService) {
-        this.farmerRepository = farmerRepository;
-        this.trainingRepository = trainingRepository;
-        this.programmeRepository = programmeRepository;
-        this.farmerTrainingRepository = farmerTrainingRepository;
-        this.farmerAccessService = farmerAccessService;
-    }
 
     @Transactional
     public FarmerTrainingResponse record(
@@ -65,14 +54,11 @@ public class FarmerTrainingService extends BaseService {
 
         Training training = trainingRepository.findById(request.trainingId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Training with id " + request.trainingId()
-                                + " was not found."));
+                        "Training with id {0} was not found.", request.trainingId()));
 
         if (farmerTrainingRepository.existsByFarmerIdAndTrainingId(
                 farmerId, training.getId())) {
-            throw new ConflictException(
-                    "Training '" + training.getName()
-                            + "' is already recorded for this farmer.");
+            throw new ConflictException("Training '{0}' is already recorded for this farmer.", training.getName());
         }
 
         FarmerTraining saved = farmerTrainingRepository.save(
@@ -112,9 +98,7 @@ public class FarmerTrainingService extends BaseService {
         Farmer farmer = farmerAccessService.requireFarmerAccess(farmerId);
 
         CropProgramme programme = programmeRepository.findById(programmeId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Programme with id " + programmeId
-                                + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Programme with id {0} was not found.", programmeId));
 
         AppUser currentUser = farmerAccessService.getCurrentUser();
 
@@ -138,7 +122,6 @@ public class FarmerTrainingService extends BaseService {
 
     private Farmer getFarmerOrThrow(Long farmerId) {
         return farmerRepository.findById(farmerId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Farmer with id " + farmerId + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Farmer with id {0} was not found.", farmerId));
     }
 }
