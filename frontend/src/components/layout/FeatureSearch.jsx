@@ -68,7 +68,7 @@ export function FeatureSearch() {
     <>
       <div
         role="search"
-        className={`${open ? 'flex' : 'hidden sm:flex'} absolute inset-0 z-10 items-center gap-1 bg-page px-4 sm:relative sm:inset-auto sm:mx-4 sm:max-w-md sm:flex-1 sm:px-0`}
+        className={`${open ? 'flex' : 'hidden sm:flex'} absolute inset-0 z-10 items-center gap-1 bg-page px-4 sm:relative sm:inset-auto sm:ml-auto sm:max-w-sm sm:flex-1 sm:px-0`}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) close()
         }}
