@@ -6,6 +6,7 @@ import * as referenceApi from '../../api/reference'
 import { saveSession } from '../../auth/tokenStore'
 import { renderRoute } from '../../test/renderRoute'
 import { ROLE_PERMISSIONS } from '../../test/rolePermissions'
+import { openUserMenu } from '../../test/userMenu'
 import { registrar } from '../../test/users'
 
 vi.mock('../../api/auth')
@@ -45,17 +46,19 @@ describe('AppShell', () => {
     })
   })
 
-  it('shows the username, role and district name in the sidebar', async () => {
+  it('shows the username, role and district name in the menu at the top', async () => {
     logInAs(fieldOfficer)
     renderRoute('/')
+    await openUserMenu(userEvent.setup())
     expect(await screen.findByText('Field Officer · Huye')).toBeInTheDocument()
-    expect(screen.getByText('demo.officer')).toBeInTheDocument()
+    expect(screen.getAllByText('demo.officer')).toHaveLength(2)
     expect(referenceApi.getDistrict).toHaveBeenCalledWith(15)
   })
 
   it('shows the role without a district for Union-wide roles', async () => {
     logInAs({ ...registrar, permissions: ROLE_PERMISSIONS.UNION_REGISTRAR })
     renderRoute('/')
+    await openUserMenu(userEvent.setup())
     expect(await screen.findByTestId('role-line')).toHaveTextContent('Union Registrar')
     expect(referenceApi.getDistrict).not.toHaveBeenCalled()
   })
@@ -88,10 +91,43 @@ describe('AppShell', () => {
     expect(document.getElementById('mobile-menu')).not.toBeInTheDocument()
   })
 
-  it('logs out from the sidebar', async () => {
+  it('keeps the sidebar for the pages only: nothing about the account is in it', async () => {
     logInAs(fieldOfficer)
     renderRoute('/')
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Log out' }))
+    await openUserMenu(userEvent.setup())
+    const sidebar = within(document.querySelector('aside'))
+    expect(sidebar.getAllByRole('link').length).toBeGreaterThan(0)
+    expect(sidebar.queryByText('demo.officer')).not.toBeInTheDocument()
+    expect(sidebar.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
+  })
+
+  it('closes the user menu with Esc, a press elsewhere, or by opening one of its pages', async () => {
+    logInAs(fieldOfficer)
+    renderRoute('/')
+    const user = userEvent.setup()
+    await openUserMenu(user)
+    const button = screen.getByRole('button', { name: /^Your account/ })
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    await user.keyboard('{Escape}')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).toHaveFocus()
+
+    await openUserMenu(user)
+    await user.click(screen.getByRole('main'))
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+
+    await openUserMenu(user)
+    await user.click(screen.getByRole('link', { name: 'Profile settings' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Profile settings' })).toBeInTheDocument()
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('logs out from the menu at the top', async () => {
+    logInAs(fieldOfficer)
+    renderRoute('/')
+    const user = userEvent.setup()
+    await openUserMenu(user)
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
     expect(sessionStorage.getItem('acms.session')).toBeNull()
   })
@@ -111,7 +147,8 @@ describe('AppShell', () => {
     logInAs(fieldOfficer)
     renderRoute('/')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Dark mode' }))
+    await openUserMenu(user)
+    await user.click(screen.getByRole('button', { name: 'Dark mode' }))
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
     expect(localStorage.getItem('acms.theme')).toBe('dark')
     await user.click(screen.getByRole('button', { name: 'Light mode' }))

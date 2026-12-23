@@ -1,6 +1,6 @@
 # ACMS endpoint table
 
-Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 95 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
+Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 96 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
 
 **Every answer** uses the envelope `{success, message, data | error, timestamp}` (see the README).
 
@@ -18,7 +18,8 @@ Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a
 | GET | `/api/auth/verify-email` | Confirms an email address; called once by the web app's `/verify-email` page, which the link in the email opens | anyone (no login) | 200 | 400 invalid/expired token |
 | POST | `/api/auth/forgot-password` | Emails a link to choose a new password (works once, 30 minutes; at most one email per account every 2 minutes); the same answer whether or not the address has an account | anyone (no login) | 200 | 400 invalid email address |
 | POST | `/api/auth/reset-password` | Choose a new password with the token from that link; every earlier access token stops working | anyone (no login) | 200 | 400 invalid/used/expired link, weak or unchanged password |
-| GET | `/api/auth/me` | Who am I: account, role, district, permissions | any logged-in user | 200 | — |
+| GET | `/api/auth/me` | Who am I: account, full name, role, district, permissions | any logged-in user | 200 | — |
+| PATCH | `/api/auth/me` | Change your own profile (the full name; empty removes it) | any logged-in user, after replacing the one-time password | 200 | 400 name too long, 422 a farmer's name comes from the farmer record |
 | GET | `/api/permissions` | The permission matrix (role → permissions) | all roles | 200 | — |
 | POST | `/api/users` | Create a staff or farmer account; emails a one-time password | Admin | 201 | 400 district/farmer does not fit the role, 409 duplicate username/email or farmer already has an account |
 | GET | `/api/users` | List user accounts *(paged)* | Admin | 200 | — |
@@ -161,6 +162,7 @@ For reference, the permission each URL rule requires (see `docs/permission-matri
 | POST | `/api/auth/forgot-password` | `permitAll` |
 | POST | `/api/auth/reset-password` | `permitAll` |
 | GET | `/api/auth/me` | `authenticated` |
+| PATCH | `/api/auth/me` | `authenticated` |
 | POST | `/api/contributions` | `CONTRIBUTION_MANAGE` |
 | GET | `/api/contributions` | `CONTRIBUTION_LIST` |
 | GET | `/api/contributions/{id}` | `CONTRIBUTION_READ` |

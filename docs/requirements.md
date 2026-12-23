@@ -34,7 +34,7 @@ repository.
 
 | Code | Area | What the system does |
 |---|---|---|
-| FR-AUTH | Accounts and login | Register, verify the email address, log in, change the one-time password, reset a forgotten password by email, log out |
+| FR-AUTH | Accounts and login | Register, verify the email address, log in, change the one-time password, reset a forgotten password by email, fill in your own name, log out |
 | FR-NAV | Navigation | Show each user only the pages and buttons their permissions allow |
 | FR-REF | Reference data | Provinces, districts, cooperatives, trainings, crop programmes and their prerequisites, grading scale |
 | FR-FAR | Farmers | Register, search, edit, change status, record trainings, check missing prerequisites |
@@ -128,7 +128,7 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 |---|---|
 | Security | Every request except login, registration, email verification and the API documentation needs a valid token. New endpoints are closed until a permission opens them. |
 | Traceability | Important actions, refused access and failed logins are in the audit log. Payments, corrections and permits cannot be rewritten, not even with direct SQL. |
-| Languages | English, French or Kinyarwanda, chosen in the sidebar or on the login page and remembered in that browser. The first time, the browser's own language is used. Error messages and emails use it too (an email uses the language of the person whose action sends it). Names people type in, such as seasons and programmes, stay as typed. |
+| Languages | English, French or Kinyarwanda, chosen in the menu at the top right, in the profile settings or on the login page and remembered in that browser. The first time, the browser's own language is used. Error messages and emails use it too (an email uses the language of the person whose action sends it). Names people type in, such as seasons and programmes, stay as typed. |
 | Usability | Refusals are explained in plain language. The web app works on phones, tablets and computers. |
 | Accessibility | Form fields have labels, and colour is never the only signal. |
 | Consistency | Every answer uses the same envelope, and every list is paged and sortable in the same way. |

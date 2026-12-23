@@ -33,7 +33,7 @@ Mailpit (`http://localhost:8025`), a PowerShell window in the project folder, an
 | Time | Brief | Show | Point at |
 |---|---|---|---|
 | 0:00 | (a) | The problem in one sentence, then `docs/erd-core.png` and the README role table | Six roles; 26 tables; one database; layered Spring Boot API |
-| 1:00 | (a), (e) | Swagger UI, then `GET /api/permissions` | 95 endpoints; the permission matrix: who may do what, in one place |
+| 1:00 | (a), (e) | Swagger UI, then `GET /api/permissions` | 96 endpoints; the permission matrix: who may do what, in one place |
 | 2:00 | (e) | Log in as `demo.farmer`; `GET /api/farmers` | 403: function access refused |
 | | (e) | `GET /api/farmers/{Eric's id}/results` with Aline's token | 403: the IDOR attempt is blocked |
 | | (e) | Any request without a token, then with a token edited by one character | 401 both times |

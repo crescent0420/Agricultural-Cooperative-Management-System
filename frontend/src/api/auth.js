@@ -1,4 +1,4 @@
-import { apiGet, apiGetForMessage, apiPost, apiPostForMessage } from './client'
+import { apiGet, apiGetForMessage, apiPatch, apiPost, apiPostForMessage } from './client'
 
 /** POST /api/auth/login (public). 401 wrong credentials, 422 email not verified. */
 export function login(username, password) {
@@ -8,6 +8,11 @@ export function login(username, password) {
 /** GET /api/auth/me: who the token belongs to, with role, district, farmer link and permissions. */
 export function getCurrentUser() {
   return apiGet('/auth/me')
+}
+
+/** PATCH /api/auth/me: saves the user's own full name (empty: no name) and returns the updated user. */
+export function updateAccount(fullName) {
+  return apiPatch('/auth/me', { fullName })
 }
 
 /** POST /api/auth/change-password: 204. The current token stops working afterwards. */

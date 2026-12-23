@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { ACCOUNTS, unique } from './support/accounts'
 import { Api } from './support/api'
 import { tamper } from './support/tokens'
-import { logIn, mainMenu } from './support/ui'
+import { logIn, logOut, mainMenu, openUserMenu } from './support/ui'
 
 // T3 (Phase 6): logging in and out, an expired or tampered token, refused and unknown pages.
 
@@ -34,7 +34,7 @@ test('a tampered token ends the session: back to the login page with "session ex
 
 test('logging out ends the session; pages need a new login', async ({ page }) => {
   await logIn(page, ACCOUNTS.finance)
-  await page.getByRole('button', { name: 'Log out' }).click()
+  await logOut(page)
   await expect(page).toHaveURL(/\/login$/)
   await page.goto('/contributions')
   await expect(page).toHaveURL(/\/login$/)
@@ -85,4 +85,43 @@ test("a farmer cannot read another farmer's results through the API (403)", asyn
   const aline = await Api.as(ACCOUNTS.farmer)
   expect((await aline.call('GET', `/farmers/${ericId}/results`)).status).toBe(403)
   await aline.dispose()
+})
+
+test('a name saved in the profile settings shows in the menu, also after a new visit', async ({ page }) => {
+  await logIn(page, ACCOUNTS.finance)
+  await openUserMenu(page)
+  await page.getByRole('link', { name: 'Profile settings' }).click()
+
+  const save = async (name) => {
+    await page.getByLabel('Full name').fill(name)
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect(page.getByText('Your profile has been saved.').last()).toBeVisible()
+  }
+  await save('Uwase Aline')
+  try {
+    await page.reload()
+    await expect(page.getByRole('button', { name: /^Your account/ })).toContainText('Uwase Aline')
+  } finally {
+    await save('')
+  }
+  await expect(page.getByRole('button', { name: /^Your account/ })).toContainText(ACCOUNTS.finance)
+})
+
+test('on a low screen the menu scrolls above its button, and the user menu stays open for a new language', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 560 })
+  await logIn(page, ACCOUNTS.admin)
+
+  const button = await page.getByRole('button', { name: 'Make the sidebar smaller' }).boundingBox()
+  expect(button.y + button.height).toBeLessThanOrEqual(560)
+  const last = mainMenu(page).getByRole('link').last()
+  await last.scrollIntoViewIfNeeded()
+  const link = await last.boundingBox()
+  expect(link.y + link.height).toBeLessThanOrEqual(button.y)
+
+  await openUserMenu(page)
+  await page.getByRole('combobox', { name: 'Language' }).selectOption({ label: 'Français' })
+  await expect(page.getByRole('combobox', { name: 'Langue' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Se déconnecter' })).toBeVisible()
 })

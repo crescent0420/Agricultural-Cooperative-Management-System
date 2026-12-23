@@ -49,6 +49,7 @@ export const ROLE_LABELS = {
  * @typedef {object} CurrentUser
  * @property {number} id
  * @property {string} username
+ * @property {string | null} fullName  A farmer's comes from their farmer record.
  * @property {string | null} email
  * @property {Role} role
  * @property {boolean} emailVerified

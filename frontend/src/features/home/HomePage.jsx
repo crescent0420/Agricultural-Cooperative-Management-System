@@ -159,7 +159,7 @@ export function HomePage() {
         photo="terraces"
         title={hero.title}
         description={t('Welcome, {username} · {role}', {
-          username: user.username,
+          username: user.fullName ?? user.username,
           role: ROLE_LABELS[user.role] ?? user.role,
         })}
         links={hero.links}

@@ -238,4 +238,5 @@ export const ICONS = {
       <path d="m14 9 3 3-3 3" />
     </>
   ),
+  'chevron-down': <path d="m6 9 6 6 6-6" />,
 }

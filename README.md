@@ -231,6 +231,7 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `RegistrationFlowTest` | Registration, email verification and forced password change; duplicates (409) and bad input (400); admin-created accounts and password resets |
 | `PasswordResetTest` | Forgot password: the link works once and expires; same answer for unknown addresses; one email per 2 minutes even for six requests at the same moment (concurrency); old password and old token stop working |
 | `LoginLimitTest`, `LoginAttemptLimiterTest` | After 5 wrong passwords from one address, or 20 from all addresses, login waits 15 minutes (429), even for the right password; twelve guesses at the same moment: only 5 are checked (concurrency); a password reset unblocks |
+| `OwnAccountTest` | A user saves, changes or clears their own full name and nothing else; a farmer's name stays the one in the farmer record (422); a one-time password must be replaced first |
 | `KigaliTimeTest` | "Today" is today in Kigali, whatever the time zone of the server |
 | `AccountScopeTest` | Field Officers and District Agronomists have exactly one district; a farmer has at most one login, even with five requests at the same moment (concurrency); the database refuses both too |
 | `FirstUserRegistrationTest` | Five people registering at the same moment on an empty system: exactly one becomes administrator (concurrency) |

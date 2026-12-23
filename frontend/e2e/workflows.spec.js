@@ -11,7 +11,7 @@ import {
   registerFarmer,
 } from './support/data'
 import { latestEmailTo, oneTimePassword, verifyEmail } from './support/mailpit'
-import { logIn } from './support/ui'
+import { logIn, logOut } from './support/ui'
 
 // T1 (Phase 6): the demo-plan workflows, through the screens, against the real backend. Each test drives the
 // step it is about through the UI and then asks the backend what was really stored.
@@ -45,7 +45,7 @@ test.describe('1. Accounts', () => {
 
     const email = await latestEmailTo(`${username}@example.test`)
     const temporary = oneTimePassword(email)
-    await page.getByRole('button', { name: 'Log out' }).click()
+    await logOut(page)
     const logInWithEmailedPassword = async () => {
       await page.getByLabel('Username').fill(username)
       await page.getByLabel('Password', { exact: true }).fill(temporary)
@@ -64,7 +64,7 @@ test.describe('1. Accounts', () => {
     await page.getByLabel('New password', { exact: true }).fill(password)
     await page.getByLabel('Confirm new password', { exact: true }).fill(password)
     await page.getByRole('button', { name: 'Save new password' }).click()
-    await expect(page.getByText(`Welcome, ${username} ·`)).toBeVisible()
+    await expect(page.getByText(`Welcome, ${farmer.fullName} ·`)).toBeVisible()
     await expect(page.getByRole('region', { name: 'My profile' }).getByText(farmer.membershipNumber)).toBeVisible()
 
     // In the backend: the account is linked to the farmer, and only the new password works.
@@ -282,7 +282,7 @@ test.describe('3-6. One farmer through a season: enrolment, payments, results, p
     const published = await agronomist.get(`/results/${s.result.id}`)
     expect(published.grade).toBeTruthy()
 
-    await page.getByRole('button', { name: 'Log out' }).click()
+    await logOut(page)
     await logIn(page, s.account.username, s.account.password)
     await page.goto('/my/results')
     const row = page.getByRole('row').filter({ hasText: s.programme.name })
@@ -324,7 +324,7 @@ test.describe('3-6. One farmer through a season: enrolment, payments, results, p
     await expect(dialog).toContainText(number)
     await dialog.getByRole('button', { name: 'Close' }).click()
 
-    await page.getByRole('button', { name: 'Log out' }).click()
+    await logOut(page)
     await logIn(page, ACCOUNTS.registrar)
     await page.goto('/permits/verify')
     await page.getByLabel('Permit number').fill(number)
