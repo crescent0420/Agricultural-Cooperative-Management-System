@@ -5,8 +5,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
+import org.springframework.mail.MailSender;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -17,7 +17,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Slf4j
 public class AccountEmailSender {
 
-    private final JavaMailSender mailSender;
+    /** SMTP, or Brevo when BREVO_API_KEY is set (BrevoMailSender). */
+    private final MailSender mailSender;
 
     @Value("${acms.mail.from}")
     private String from;

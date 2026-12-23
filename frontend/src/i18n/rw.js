@@ -6,6 +6,9 @@ export default {
     'Seriveri ya ACMS ntiyabonetse. Reba niba ufite interineti, cyangwa wongere ugerageze mu kanya.',
   'The request failed (HTTP {status}).': 'Ibyo wasabye byanze (HTTP {status}).',
   'Something went wrong. Please try again.': 'Habaye ikibazo. Ongera ugerageze.',
+  // components/ServerStartNotice.jsx
+  'ACMS was asleep and is starting. This can take a minute or two. Keep this page open: it continues by itself.':
+    'ACMS yari isinziriye, irimo kongera gutangira. Bishobora gufata umunota umwe cyangwa ibiri. Ntufunge iyi paji: irakomeza ubwayo.',
   // components/layout/AppShell.jsx
   'Skip to content': 'Jya ku biri kuri paji',
   'Close menu': 'Gufunga menu',

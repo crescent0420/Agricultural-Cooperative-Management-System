@@ -1,0 +1,52 @@
+# Caddy on Render (docs/deployment.md, section 11). Like ../Caddyfile, one address serves the web app and the API.
+# Differences: Render does the HTTPS and tells us the port, and the API runs in the same container.
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+:{$PORT:10000} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8081 {
+			# The visitor's real address, for the login limit and the audit log. Render's network (Cloudflare) sets
+			# CF-Connecting-IP itself and a visitor cannot fake it; X-Forwarded-For could be faked, so it is replaced.
+			header_up X-Forwarded-For {header.CF-Connecting-IP}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	# While Java is still starting, nothing listens on its port. The web app recognises this answer, tells the
+	# visitor, and tries again by itself (frontend/src/api/client.js). That is safe for every request, because
+	# "connection refused" means the API never received it. Any other failure stays an ordinary 502.
+	handle_errors 502 {
+		@starting expression {err.message}.contains("connection refused")
+		handle @starting {
+			header X-Acms-Starting true
+			header Cache-Control no-store
+			header Content-Type application/json
+			respond `{"success":false,"message":"ACMS is starting. Please try again in a moment."}` 503
+		}
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# Built files have a content hash in their name, so browsers may keep them; index.html is always rechecked.
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@page not path /assets/* /api/*
+	header @page Cache-Control "no-cache"
+}

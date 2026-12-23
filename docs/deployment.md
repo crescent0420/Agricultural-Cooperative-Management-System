@@ -2,7 +2,8 @@
 
 This guide runs the complete system - the React app, the Spring Boot API and PostgreSQL - on one machine with
 Docker, behind HTTPS, with real email. It was written for a Windows laptop (`https://localhost`); section 10 shows
-what changes on a server with a domain name. Every command is PowerShell.
+what changes on a server with a domain name, and section 11 how the free online demo runs on Render and Neon.
+Every command is PowerShell.
 
 ## 1. What runs where
 
@@ -172,7 +173,7 @@ Remove-Item Env:E2E_BASE_URL, Env:E2E_API_URL, Env:E2E_MAILPIT_URL, Env:DEMO_SEE
 Keep that order: every command that names `compose.test.yaml`, `stop` included, needs `$env:DEMO_SEED_PASSWORD`
 set, and refuses to run without it.
 
-Expected: `46 passed`. The report opens with `npm run e2e:report` (in `frontend`), and the test emails are at
+Expected: `47 passed`. The report opens with `npm run e2e:report` (in `frontend`), and the test emails are at
 http://localhost:8026 while the copy runs. The copy keeps its data between runs (the tests are written for that);
 to remove it completely: `docker volume rm acms-prodtest_db-data acms-prodtest_caddy-data acms-prodtest_caddy-config`.
 These names belong to the test copy only.
@@ -239,9 +240,82 @@ Same files, three differences:
 
 Back up the database on a schedule (section 8) and keep `deploy/.env` only on that server.
 
-## 11. Security summary
+## 11. The free online demo (Render + Neon)
 
-- Secrets live only in `deploy/.env`: never committed, never in an image.
+The demo costs nothing: **Render** runs the system, **Neon** keeps the database, and **Brevo** sends the emails.
+Everything for it is in `deploy/render/`; sections 1 to 10 do not change.
+
+```
+Browser ──HTTPS──▶ Render ──▶ one container: Caddy ── /api/* ──▶ Spring Boot ──encrypted──▶ Neon (PostgreSQL 18)
+                                             └─ the built React app         └──HTTPS──▶ Brevo (emails)
+```
+
+### Why it is built this way
+
+| Choice | Reason |
+| --- | --- |
+| Web app and API in one container (`Dockerfile`, `start.sh`) | The free plan gives one small server with one public port. One address also means no CORS settings, as in section 1. |
+| Emails through Brevo's web API (`BrevoMailSender`) | Render's free plan blocks the SMTP ports. With `BREVO_API_KEY` set, ACMS uses HTTPS instead; without it, SMTP as before. |
+| A Java start-up cache, made while the image is built | Java writes down once which classes it needs, so it starts faster every time. |
+| `java.options` | 256 MB for Java's objects, because the server has 512 MB in total and Java needs memory for more than its objects; and settings for a quick start. Measured with a free server's limits (a tenth of a processor): ready in about 1 minute instead of 4. |
+| `CF-Connecting-IP` in the `Caddyfile` | The login limit needs the visitor's real address. Render's network sets this header itself, so a visitor cannot fake it. |
+
+**The free server sleeps** after 15 minutes without visitors. The next visitor first sees Render's own waiting page,
+then the ACMS pages, while Java is still starting. Whoever logs in meanwhile sees "ACMS was asleep and is starting",
+and the login goes through by itself when the API is ready. A paid plan does not sleep.
+
+Render's free hours (750 a month) are shared by all free sites of one workspace, so ACMS is not kept awake on purpose.
+
+### Set it up once
+
+1. **Neon** (console.neon.tech): new project `acms`, PostgreSQL **18**, region **Frankfurt**, database name `acms`. Open
+   **Connect**, turn **Connection pooling off** (Flyway needs a direct connection) and keep the page open for step 3.
+2. **Brevo** (app.brevo.com): the sender address must be confirmed under **Senders**. Create an API key only for ACMS.
+3. **Render** (dashboard.render.com): **New > Blueprint**, choose this repository, and set the Blueprint path to
+   `deploy/render/render.yaml`. Render asks for these values:
+
+   | Setting | What to put |
+   | --- | --- |
+   | `APP_BASE_URL` | the site's address without a slash at the end, e.g. `https://acms.onrender.com`. Render may add letters to the name: correct it after the first deploy |
+   | `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | from Neon's Connect page; the host is the part between `@` and `/` |
+   | `BREVO_API_KEY` | the key from step 2 |
+   | `MAIL_FROM` | `ACMS <the confirmed address>` |
+   | `DEMO_SEED_PASSWORD` | a new password of at least 12 characters, for all demo accounts |
+
+   Type them yourself in Render. They never go into Git, a chat or a screenshot.
+
+The first start creates the tables and fills them with the demo accounts and data (README, section 6). Log in as
+`demo.admin`. The demo accounts have made-up addresses, so emails to them never arrive; to see an email, create an
+account with your own address. **Never type real farmers' details into the demo.**
+
+After that, every merge to `main` goes live by itself once GitHub's tests are green.
+
+### Check it
+
+- [ ] The address shows the home page with a padlock, and a page opened directly (`/login`) loads after a refresh.
+- [ ] `demo.admin` can log in, and the dashboard shows numbers.
+- [ ] A new account with your own address receives its email, and the link in it opens the live site.
+- [ ] Six wrong passwords in a row for a made-up username: the sixth answer says to wait. The audit log shows your own
+      internet address, not `127.0.0.1`.
+
+### When something is wrong
+
+| Symptom | Cause and fix |
+| --- | --- |
+| The deploy fails or the site restarts again and again | Render > acms > **Logs**. Usually a missing or wrong `DB_*` value. |
+| No email arrives | The log shows "Brevo did not accept the email". `401`: the key is wrong, or Brevo's **Authorised IPs** setting blocks Render. `400`: the `MAIL_FROM` address is not confirmed in Brevo. |
+| Links in emails open a wrong address | Correct `APP_BASE_URL` in Render > acms > **Environment**. |
+| "ACMS was asleep and is starting" stays longer than 6 minutes | Java could not start: see the logs. |
+
+### Try the image on your own computer
+
+```powershell
+docker build -f deploy/render/Dockerfile -t acms-render .
+```
+
+## 12. Security summary
+
+- Secrets live only in `deploy/.env` (or in Render's settings): never committed, never in an image.
 - Only Caddy is reachable from outside; the API and the database are on Docker's private network.
 - HTTPS everywhere; plain HTTP only redirects. Caddy adds `X-Content-Type-Options`, `X-Frame-Options` and
   `Referrer-Policy` headers and hides its own name.

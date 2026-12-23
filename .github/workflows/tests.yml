@@ -113,3 +113,25 @@ jobs:
             frontend/e2e-report
             backend.log
           retention-days: 7
+
+  online-image:
+    name: Online demo image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres: *postgres
+    steps:
+      - uses: actions/checkout@v7
+      - *database
+      - run: docker build -f deploy/render/Dockerfile -t acms-render .
+      - name: Start it with the memory of Render's free server, and log in
+        run: |
+          docker run -d --name acms --network host --memory 512m --memory-swap 512m \
+            -e PORT=10000 -e DB_HOST -e DB_PORT -e DB_NAME -e DB_USERNAME -e DB_PASSWORD \
+            -e ACMS_JWT_SECRET -e DEMO_SEED_PASSWORD -e APP_DEMO_SEED=true acms-render
+          curl -sf --retry 10 --retry-delay 1 --retry-connrefused http://localhost:10000/login | grep -q '<div id="root">'
+          # The API answers 503 while Java starts, and curl tries again.
+          curl -sf -o /dev/null --retry 60 --retry-delay 2 --retry-all-errors http://localhost:10000/api/auth/login \
+            --json "{\"username\":\"demo.admin\",\"password\":\"$DEMO_SEED_PASSWORD\"}"
+      - if: failure()
+        run: docker logs acms
