@@ -11,6 +11,6 @@ public record ResetPasswordRequest(
 
         @NotBlank(message = "newPassword is required")
         @Size(min = PasswordRules.MIN_LENGTH, max = PasswordRules.MAX_LENGTH,
-                message = "newPassword must contain 12 to 128 characters")
+                message = "newPassword must contain 12 to 72 characters")
         String newPassword) {
 }

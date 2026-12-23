@@ -6,6 +6,7 @@ import com.acms.entity.AppUser;
 import com.acms.repository.AppUserRepository;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -13,20 +14,12 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class JwtTokenService extends BaseService {
 
     private final JwtEncoder jwtEncoder;
     private final JwtProperties jwtProperties;
     private final AppUserRepository appUserRepository;
-
-    public JwtTokenService(
-            JwtEncoder jwtEncoder,
-            JwtProperties jwtProperties,
-            AppUserRepository appUserRepository) {
-        this.jwtEncoder = jwtEncoder;
-        this.jwtProperties = jwtProperties;
-        this.appUserRepository = appUserRepository;
-    }
 
     public IssuedToken issueToken(Long userId) {
         AppUser user = appUserRepository.findById(userId)

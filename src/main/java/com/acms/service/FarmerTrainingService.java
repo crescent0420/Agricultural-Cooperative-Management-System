@@ -20,12 +20,14 @@ import com.acms.repository.FarmerTrainingRepository;
 import com.acms.repository.TrainingRepository;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class FarmerTrainingService extends BaseService {
 
     private static final Set<String> SORTABLE_FIELDS =
@@ -36,19 +38,6 @@ public class FarmerTrainingService extends BaseService {
     private final CropProgrammeRepository programmeRepository;
     private final FarmerTrainingRepository farmerTrainingRepository;
     private final FarmerAccessService farmerAccessService;
-
-    public FarmerTrainingService(
-            FarmerRepository farmerRepository,
-            TrainingRepository trainingRepository,
-            CropProgrammeRepository programmeRepository,
-            FarmerTrainingRepository farmerTrainingRepository,
-            FarmerAccessService farmerAccessService) {
-        this.farmerRepository = farmerRepository;
-        this.trainingRepository = trainingRepository;
-        this.programmeRepository = programmeRepository;
-        this.farmerTrainingRepository = farmerTrainingRepository;
-        this.farmerAccessService = farmerAccessService;
-    }
 
     @Transactional
     public FarmerTrainingResponse record(

@@ -19,6 +19,7 @@ import com.acms.repository.DistrictRepository;
 import com.acms.repository.EnrolmentRepository;
 import com.acms.repository.TrainingRepository;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class CropProgrammeService extends BaseService {
 
     private static final Set<String> SORTABLE_FIELDS =
@@ -36,19 +38,6 @@ public class CropProgrammeService extends BaseService {
     private final TrainingRepository trainingRepository;
     private final FarmerAccessService farmerAccessService;
     private final EnrolmentRepository enrolmentRepository;
-
-    public CropProgrammeService(
-            CropProgrammeRepository programmeRepository,
-            DistrictRepository districtRepository,
-            TrainingRepository trainingRepository,
-            FarmerAccessService farmerAccessService,
-            EnrolmentRepository enrolmentRepository) {
-        this.programmeRepository = programmeRepository;
-        this.districtRepository = districtRepository;
-        this.trainingRepository = trainingRepository;
-        this.farmerAccessService = farmerAccessService;
-        this.enrolmentRepository = enrolmentRepository;
-    }
 
     @Transactional
     public CropProgrammeResponse create(CropProgrammeRequest request) {

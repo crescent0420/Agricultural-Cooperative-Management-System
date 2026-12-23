@@ -3,6 +3,7 @@ package com.acms.enums;
 public enum AuditEventType {
     LOGIN_SUCCESS,
     LOGIN_FAILURE,
+    LOGIN_BLOCKED,
     PASSWORD_CHANGED,
     PASSWORD_CHANGE_FAILED,
     PASSWORD_RESET,

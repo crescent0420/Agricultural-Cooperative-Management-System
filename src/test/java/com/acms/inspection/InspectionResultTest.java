@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.acms.config.TimeConfig;
 import com.acms.entity.AppUser;
 import com.acms.enums.Role;
 import com.acms.support.IntegrationTestBase;
@@ -79,7 +80,7 @@ class InspectionResultTest extends IntegrationTestBase {
 
     /** A new offering in district A run by officer A (season and programme are new as well). */
     private long newOffering() throws Exception {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         long seasonId = postForId("/api/seasons", registrarToken, json(
                 "name", unique("Insp Season"), "startsOn", today.toString(), "endsOn", today.plusDays(120).toString(),
                 "maxLandHectares", 5, "distributionDate", today.plusDays(10).toString()));

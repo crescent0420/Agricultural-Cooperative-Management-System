@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,14 +27,10 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = ApiTags.TRAINING_RECORDS)
 @RestController
 @RequestMapping("/api/farmers/{farmerId}")
+@RequiredArgsConstructor
 public class FarmerTrainingController extends BaseController {
 
     private final FarmerTrainingService farmerTrainingService;
-
-    public FarmerTrainingController(
-            FarmerTrainingService farmerTrainingService) {
-        this.farmerTrainingService = farmerTrainingService;
-    }
 
     @Operation(
             summary = "Record a completed training",

@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.acms.config.TimeConfig;
 import com.acms.entity.AppUser;
 import com.acms.enums.Role;
 import com.acms.support.IntegrationTestBase;
@@ -58,7 +59,7 @@ class ContributionPaymentTest extends IntegrationTestBase {
     // ---------- helpers ----------
 
     private long season(boolean openWindow) throws Exception {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         long seasonId = postForId("/api/seasons", registrarToken, json(
                 "name", unique("Pay Season"), "startsOn", today.toString(),
                 "endsOn", today.plusDays(90).toString(), "maxLandHectares", 2.5,

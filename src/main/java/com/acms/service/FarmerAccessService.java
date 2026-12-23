@@ -7,6 +7,7 @@ import com.acms.enums.Role;
 import com.acms.exception.ResourceNotFoundException;
 import com.acms.repository.AppUserRepository;
 import com.acms.repository.FarmerRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -15,18 +16,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class FarmerAccessService extends BaseService {
 
     private final AppUserRepository appUserRepository;
     private final FarmerRepository farmerRepository;
 
-    public FarmerAccessService(
-            AppUserRepository appUserRepository,
-            FarmerRepository farmerRepository) {
-        this.appUserRepository = appUserRepository;
-        this.farmerRepository = farmerRepository;
-    }
-        /** Field Officers and District Agronomists may only work with their own district. */
+    /** Field Officers and District Agronomists may only work with their own district. */
     public static boolean isDistrictRestricted(AppUser user) {
         return user.getRole() == Role.FIELD_OFFICER
                 || user.getRole() == Role.DISTRICT_AGRONOMIST;

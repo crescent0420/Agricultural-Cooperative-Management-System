@@ -15,6 +15,7 @@ import com.acms.exception.ResourceNotFoundException;
 import com.acms.repository.CooperativeRepository;
 import com.acms.repository.DistrictRepository;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class CooperativeService extends BaseService {
 
     private static final Set<String> SORTABLE_FIELDS =
@@ -30,15 +32,6 @@ public class CooperativeService extends BaseService {
     private final CooperativeRepository cooperativeRepository;
     private final DistrictRepository districtRepository;
     private final FarmerAccessService farmerAccessService;
-
-    public CooperativeService(
-            CooperativeRepository cooperativeRepository,
-            DistrictRepository districtRepository,
-            FarmerAccessService farmerAccessService) {
-        this.cooperativeRepository = cooperativeRepository;
-        this.districtRepository = districtRepository;
-        this.farmerAccessService = farmerAccessService;
-    }
 
     @Transactional
     public CooperativeResponse create(CooperativeRequest request) {

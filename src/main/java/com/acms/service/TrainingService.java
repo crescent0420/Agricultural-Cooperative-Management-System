@@ -12,21 +12,19 @@ import com.acms.exception.ResourceNotFoundException;
 import com.acms.repository.TrainingRepository;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class TrainingService extends BaseService {
 
     private static final Set<String> SORTABLE_FIELDS =
             Set.of("id", "name", "createdAt");
 
     private final TrainingRepository trainingRepository;
-
-    public TrainingService(TrainingRepository trainingRepository) {
-        this.trainingRepository = trainingRepository;
-    }
 
     @Transactional
     public TrainingResponse create(TrainingRequest request) {

@@ -128,6 +128,9 @@ Then open `http://localhost:5173`. The web app passes its `/api` calls to `http:
 3. A new account must first replace its emailed one-time password: `POST /api/auth/change-password`. Until then the
    token holds no permission at all.
 
+After 5 wrong passwords, login for that username is refused for 15 minutes from the same internet address
+(`429`, with a `Retry-After` header).
+
 Forgot your password? `POST /api/auth/forgot-password` with your email address sends a link that works once, for
 30 minutes. `POST /api/auth/reset-password` with the token from that link sets the new password. The web page that the
 link opens is not built yet.
@@ -207,7 +210,7 @@ The 5 provinces and 30 districts of Rwanda are always present
 
 ## 7. Automated tests
 
-### Backend (150 tests)
+### Backend (162 tests)
 
 ```powershell
 .\mvnw clean test
@@ -222,6 +225,8 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `LoginAndTokenTest` | Login gives a token; a wrong password and an unknown user get the same 401; tampered and expired tokens are refused; unverified emails cannot log in |
 | `RegistrationFlowTest` | Registration, email verification and forced password change; duplicates (409) and bad input (400); admin-created accounts and password resets |
 | `PasswordResetTest` | Forgot password: the link works once and expires; same answer for unknown addresses; one email per 2 minutes even for six requests at the same moment (concurrency); old password and old token stop working |
+| `LoginLimitTest`, `LoginAttemptLimiterTest` | After 5 wrong passwords from one address, or 20 from all addresses, login waits 15 minutes (429), even for the right password; twelve guesses at the same moment: only 5 are checked (concurrency); a password reset unblocks |
+| `KigaliTimeTest` | "Today" is today in Kigali, whatever the time zone of the server |
 | `FirstUserRegistrationTest` | Five people registering at the same moment on an empty system: exactly one becomes administrator (concurrency) |
 | `AuthorizationRulesTest` | Function-level security: each role can only call its own endpoints |
 | `PermissionMatrixTest` | The permission matrix itself: every permission has a role; separation of duties (money only for Finance, field data never for Finance) |

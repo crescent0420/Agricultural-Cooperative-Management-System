@@ -10,6 +10,7 @@ import com.acms.service.TrainingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,13 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = ApiTags.REFERENCE_DATA)
 @RestController
 @RequestMapping("/api/trainings")
+@RequiredArgsConstructor
 public class TrainingController extends BaseController {
 
     private final TrainingService trainingService;
-
-    public TrainingController(TrainingService trainingService) {
-        this.trainingService = trainingService;
-    }
 
     @Operation(
             summary = "Create a training",

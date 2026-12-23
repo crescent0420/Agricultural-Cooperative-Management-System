@@ -24,6 +24,7 @@ import com.acms.repository.FarmerRepository;
 import com.acms.repository.FarmerTrainingRepository;
 import com.acms.repository.ProgrammeOfferingRepository;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -59,6 +60,7 @@ public class EnrolmentService extends BaseService {
     private final EnrolmentContributionRule contributionRule;
     private final FarmerAccessService farmerAccessService;
     private final AuditLogService auditLogService;
+    private final Clock clock;   // Kigali time, see TimeConfig
 
     // ---------- enrol ----------
 
@@ -103,7 +105,7 @@ public class EnrolmentService extends BaseService {
 
         // 4.
         enrolmentRepository.lockSeasonForShare(season.getId());
-        if (season.hasEnded(LocalDate.now()) || !seasonService.isEnrolmentOpen(season.getId())) {
+        if (season.hasEnded(LocalDate.now(clock)) || !seasonService.isEnrolmentOpen(season.getId())) {
             throw new BusinessRuleException("Enrolment for season '" + season.getName() + "' is not open.");
         }
 
@@ -188,7 +190,7 @@ public class EnrolmentService extends BaseService {
         }
 
         Season season = enrolment.getOffering().getSeason();
-        if (season.hasEnded(LocalDate.now())) {
+        if (season.hasEnded(LocalDate.now(clock))) {
             throw new BusinessRuleException("Season '" + season.getName() + "' has ended; enrolments are final.");
         }
         if (isFarmer && !seasonService.isEnrolmentOpen(season.getId())) {

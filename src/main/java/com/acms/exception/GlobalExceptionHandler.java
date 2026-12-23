@@ -9,9 +9,10 @@ import com.acms.repository.AppUserRepository;
 import com.acms.service.AuditLogService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -28,22 +29,26 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 /** Turns every exception into the same ApiResponse envelope, with success = false. */
 @RestControllerAdvice
+@RequiredArgsConstructor
+@Slf4j
 public class GlobalExceptionHandler {
-
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private final AuditLogService auditLogService;
     private final AppUserRepository appUserRepository;
-
-    public GlobalExceptionHandler(AuditLogService auditLogService, AppUserRepository appUserRepository) {
-        this.auditLogService = auditLogService;
-        this.appUserRepository = appUserRepository;
-    }
 
     // 404, 409, 422, 400: all our own exceptions carry their status (see ApiException and its subclasses)
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiResponse<Void>> handleApiException(ApiException ex, HttpServletRequest request) {
         return build(ex.getStatus(), ex.getMessage(), request, List.of());
+    }
+
+    // 429: too many wrong passwords. Retry-After is the standard header for "try again in N seconds".
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ApiResponse<Void>> handleTooManyRequests(TooManyRequestsException ex,
+                                                                   HttpServletRequest request) {
+        return ResponseEntity.status(ex.getStatus())
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+                .body(errorBody(ex.getStatus(), ex.getMessage(), request.getRequestURI(), List.of()));
     }
 
     // 400: a field failed @Valid (@NotBlank, @Size, ...)
@@ -115,13 +120,9 @@ public class GlobalExceptionHandler {
             if (details.length() > 500) {
                 details = details.substring(0, 500);
             }
-            String ipAddress = request.getRemoteAddr();
-            if (ipAddress != null && ipAddress.length() > 45) {
-                ipAddress = ipAddress.substring(0, 45);
-            }
 
             auditLogService.record(AuditEventType.ACCESS_DENIED, false, actorUserId, actorUsername,
-                    "HTTP_REQUEST", null, details, ipAddress);
+                    "HTTP_REQUEST", null, details, request.getRemoteAddr());
         } catch (RuntimeException auditException) {
             log.warn("Failed to record access-denied audit event for {} {}",
                     request.getMethod(), request.getRequestURI(), auditException);

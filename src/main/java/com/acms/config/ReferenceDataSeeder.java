@@ -12,8 +12,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -37,11 +36,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Component
 @Order(1)
+@Slf4j
 public class ReferenceDataSeeder implements ApplicationRunner {
 
     public static final String DATA_FILE = "seed/rwanda-districts.csv";
-    private static final Logger log = LoggerFactory.getLogger(ReferenceDataSeeder.class);
-
     /** One line of the file. */
     public record Entry(String province, String district) {
     }

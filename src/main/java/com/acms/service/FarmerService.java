@@ -21,6 +21,7 @@ import com.acms.repository.CooperativeRepository;
 import com.acms.repository.FarmerRepository;
 import com.acms.repository.FarmerSpecifications;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class FarmerService extends BaseService {
 
     private static final Set<String> SORTABLE_FIELDS =
@@ -37,17 +39,6 @@ public class FarmerService extends BaseService {
     private final CooperativeRepository cooperativeRepository;
     private final FarmerAccessService farmerAccessService;
     private final AuditLogService auditLogService;
-
-    public FarmerService(
-            FarmerRepository farmerRepository,
-            CooperativeRepository cooperativeRepository,
-            FarmerAccessService farmerAccessService,
-            AuditLogService auditLogService) {
-        this.farmerRepository = farmerRepository;
-        this.cooperativeRepository = cooperativeRepository;
-        this.farmerAccessService = farmerAccessService;
-        this.auditLogService = auditLogService;
-    }
 
     @Transactional
     public FarmerResponse register(FarmerRegistrationRequest request) {
