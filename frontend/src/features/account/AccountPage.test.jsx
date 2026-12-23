@@ -96,6 +96,31 @@ describe('AccountPage', () => {
     expect(await screen.findByText('The file is too large.')).toBeInTheDocument()
   })
 
+  it('asks for another email address with the password, and shows a refusal at its field', async () => {
+    const user = await openAs(registrar)
+    await user.click(screen.getByRole('button', { name: 'Change email address' }))
+    await user.type(screen.getByLabelText('New email address'), 'new@example.test')
+    await user.click(screen.getByRole('button', { name: 'Send the link' }))
+    expect(await screen.findByText('Enter your current password.')).toBeInTheDocument()
+    expect(authApi.requestEmailChange).not.toHaveBeenCalled()
+
+    const secret = crypto.randomUUID()
+    await user.type(screen.getByLabelText('Current password'), secret)
+    vi.mocked(authApi.requestEmailChange).mockRejectedValueOnce(
+      new ApiError(409, 'Email address is already in use.', [
+        { field: 'newEmail', message: 'Email address is already in use.' },
+      ]),
+    )
+    await user.click(screen.getByRole('button', { name: 'Send the link' }))
+    expect(await screen.findByText('Email address is already in use.')).toBeInTheDocument()
+
+    vi.mocked(authApi.requestEmailChange).mockResolvedValue('Open the link we sent to the new address.')
+    await user.click(screen.getByRole('button', { name: 'Send the link' }))
+    expect(await screen.findByText('Open the link we sent to the new address.')).toBeInTheDocument()
+    expect(authApi.requestEmailChange).toHaveBeenLastCalledWith('new@example.test', secret)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('chooses the colours in step with the menu, and can follow the device again', async () => {
     const user = await openAs(registrar)
     const colours = screen.getByLabelText('Colours')

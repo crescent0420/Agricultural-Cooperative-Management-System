@@ -18,6 +18,16 @@ public interface EmailVerificationTokenRepository extends BaseRepository<EmailVe
     @EntityGraph(attributePaths = "user")
     Optional<EmailVerificationToken> findByTokenHash(String tokenHash);
 
+    /** Was this user sent a link to a new address after this moment? */
+    boolean existsByUserIdAndNewEmailIsNotNullAndCreatedAtAfter(Long userId, Instant moment);
+
+    /** Only the newest link to a new address works. The link that confirms the present address stays valid. */
+    @Modifying
+    @Query("""
+            UPDATE EmailVerificationToken t SET t.usedAt = :now
+            WHERE t.user.id = :userId AND t.usedAt IS NULL AND t.newEmail IS NOT NULL""")
+    int invalidateUnusedEmailChanges(@Param("userId") Long userId, @Param("now") Instant now);
+
     /** Makes every still-unused link of this user unusable (called when a new link is sent). */
     @Modifying
     @Query("UPDATE EmailVerificationToken t SET t.usedAt = :now WHERE t.user.id = :userId AND t.usedAt IS NULL")

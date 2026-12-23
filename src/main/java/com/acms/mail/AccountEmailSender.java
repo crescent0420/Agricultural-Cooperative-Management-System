@@ -110,6 +110,48 @@ public class AccountEmailSender {
         }
     }
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onEmailChangeRequested(EmailChangeRequestedEvent event) {
+        String language = event.language();
+        send(event.newEmail(), Messages.sayIn(language, "Confirm your new email address for ACMS"),
+                Messages.sayIn(language, "Hello {0},", event.username()) + "\n\n"
+                        + Messages.sayIn(language, "You asked to use this email address for your ACMS account.") + "\n"
+                        + Messages.sayIn(language,
+                                "To confirm the change, open this link (it works once, for 24 hours):") + "\n"
+                        + baseUrl + "/verify-email?token=" + event.verificationToken() + "\n\n"
+                        + Messages.sayIn(language, "If you did not expect this email, you can ignore it.") + "\n",
+                event.username());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onEmailChanged(EmailChangedEvent event) {
+        String language = event.language();
+        send(event.oldEmail(), Messages.sayIn(language, "The email address of your ACMS account was changed"),
+                Messages.sayIn(language, "Hello {0},", event.username()) + "\n\n"
+                        + Messages.sayIn(language,
+                                "Your ACMS account now uses another email address, so emails no longer come here.")
+                        + "\n"
+                        + Messages.sayIn(language,
+                                "If you did not do this, tell your System Administrator at once.") + "\n",
+                event.username());
+    }
+
+    private void send(String to, String subject, String text, String username) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(to);
+        message.setSubject(subject);
+        message.setText(text);
+        try {
+            mailSender.send(message);
+            log.info("Email about a new address sent to user '{}'.", username);
+        } catch (MailException ex) {
+            // Only the error message is logged, never the text: it can hold a link.
+            log.error("Could not send the email about a new address to user '{}': {}", username,
+                    ex.getMostSpecificCause().getMessage());
+        }
+    }
+
     private String body(CredentialsIssuedEvent event) {
         String language = event.language();
         StringBuilder text = new StringBuilder();

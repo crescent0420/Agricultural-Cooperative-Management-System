@@ -14,6 +14,7 @@ import { Button } from '../../components/ui/Button'
 import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
 import { t } from '../../i18n/i18n'
+import { ChangeEmailDialog } from './ChangeEmailDialog'
 import { chooseTheme, useChosenTheme } from '../../theme/theme'
 
 function Section({ title, description, children }) {
@@ -79,6 +80,8 @@ export function AccountPage() {
   const { user, refreshUser } = useAuth()
   const roleLine = useRoleLine(user)
   const theme = useChosenTheme()
+  const [changingEmail, setChangingEmail] = useState(false)
+  const [emailNotice, setEmailNotice] = useState(null)
   const isLinkedFarmer = user.farmerId !== null
 
   return (
@@ -115,9 +118,24 @@ export function AccountPage() {
                 ))}
             </Fact>
           </dl>
-          <p className="mt-4 text-sm text-muted">
-            {t('To change your username, email address or role, ask a System Administrator.')}
-          </p>
+          {emailNotice && (
+            <div className="mt-4">
+              <Alert tone="success">{emailNotice}</Alert>
+            </div>
+          )}
+          <Button variant="secondary" className="mt-4" onClick={() => setChangingEmail(true)}>
+            {t('Change email address')}
+          </Button>
+          <p className="mt-4 text-sm text-muted">{t('To change your username or role, ask a System Administrator.')}</p>
+          {changingEmail && (
+            <ChangeEmailDialog
+              onClose={() => setChangingEmail(false)}
+              onSent={(message) => {
+                setChangingEmail(false)
+                setEmailNotice(message)
+              }}
+            />
+          )}
         </Section>
 
         <Section title={t('Password')} description={t('Use a password that you do not use anywhere else.')}>

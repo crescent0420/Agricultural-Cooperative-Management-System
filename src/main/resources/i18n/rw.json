@@ -310,7 +310,7 @@
   "Your name comes from your farmer record. Ask the Union Registrar to correct it.": "Amazina yawe ava mu mwirondoro wawe w'umuhinzi. Saba Umwanditsi w'Ihuriro kuyakosora.",
   "The one-time password must be replaced first.": "Banza usimbuze ijambo ry'ibanga rikoreshwa rimwe.",
   "Profile saved": "Umwirondoro wabitswe",
-  "You cannot change your own email address. Ask another administrator.": "Ntushobora guhindura imeri yawe bwite. Bisabe undi muyobozi wa sisitemu.",
+  "Change your own email address in Profile settings.": "Hindura imeri yawe bwite mu igenamiterere ry'umwirondoro.",
   "An administrator corrected the details of your ACMS account.": "Umuyobozi wa sisitemu yakosoye amakuru ya konti yawe ya ACMS.",
   "Your password stays the same.": "Ijambo ry'ibanga ryawe ntirihindutse.",
   "Before your next login, confirm this email address (the link works once, for 24 hours):": "Mbere yo kongera kwinjira, emeza iyi imeri (umurongo ukora rimwe gusa, mu masaha 24):",
@@ -321,5 +321,15 @@
   "The picture could not be read. Choose another one.": "Ifoto ntiyashoboye gusomwa. Hitamo indi.",
   "The file is too large. The limit is 300 KB.": "Dosiye ni nini cyane. Ntigomba kurenza 300 KB.",
   "Profile picture saved": "Ifoto y'umwirondoro yabitswe",
-  "Profile picture removed": "Ifoto y'umwirondoro yakuweho"
+  "Profile picture removed": "Ifoto y'umwirondoro yakuweho",
+  "This is already your email address.": "Iyi ni yo imeri usanzwe ukoresha.",
+  "A link was sent less than 2 minutes ago. Please wait before asking for another one.": "Linki yoherejwe hashize iminota itageze kuri 2. Tegereza mbere yo gusaba indi.",
+  "Open the link we sent to the new address. Your email address changes then.": "Fungura linki twohereje kuri imeri nshya. Ni bwo imeri yawe izahinduka.",
+  "Your email address has been changed. ACMS uses the new one from now on.": "Imeri yawe yahinduwe. ACMS izajya ikoresha inshya guhera ubu.",
+  "Confirm your new email address for ACMS": "Emeza imeri yawe nshya ya ACMS",
+  "You asked to use this email address for your ACMS account.": "Wasabye gukoresha iyi imeri kuri konti yawe ya ACMS.",
+  "To confirm the change, open this link (it works once, for 24 hours):": "Kwemeza iyo mpinduka, fungura iyi linki (ikora rimwe gusa, mu masaha 24):",
+  "The email address of your ACMS account was changed": "Imeri ya konti yawe ya ACMS yahinduwe",
+  "Your ACMS account now uses another email address, so emails no longer come here.": "Konti yawe ya ACMS ubu ikoresha indi imeri, ubutumwa ntibuzongera kuza hano.",
+  "If you did not do this, tell your System Administrator at once.": "Niba atari wowe wabikoze, hita ubimenyesha umuyobozi wa sisitemu."
 }

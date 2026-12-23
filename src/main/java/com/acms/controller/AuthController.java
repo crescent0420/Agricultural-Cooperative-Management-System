@@ -3,6 +3,7 @@ package com.acms.controller;
 import com.acms.common.ApiResponse;
 import com.acms.common.BaseController;
 import com.acms.config.ApiTags;
+import com.acms.dto.ChangeEmailRequest;
 import com.acms.dto.ChangePasswordRequest;
 import com.acms.dto.CurrentUserResponse;
 import com.acms.dto.ForgotPasswordRequest;
@@ -13,6 +14,7 @@ import com.acms.dto.ResetPasswordRequest;
 import com.acms.dto.UpdateAccountRequest;
 import com.acms.service.AccountOnboardingService;
 import com.acms.service.AuthenticationService;
+import com.acms.service.EmailChangeService;
 import com.acms.service.PasswordResetService;
 import com.acms.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,6 +43,7 @@ public class AuthController extends BaseController {
     private final AuthenticationService authenticationService;
     private final AccountOnboardingService onboardingService;
     private final PasswordResetService passwordResetService;
+    private final EmailChangeService emailChangeService;
     private final UserService userService;
 
     @Operation(
@@ -153,6 +156,23 @@ public class AuthController extends BaseController {
     public ApiResponse<CurrentUserResponse> updateMe(@Valid @RequestBody UpdateAccountRequest request,
                                                      Authentication authentication) {
         return ok("Profile saved", userService.updateOwnAccount(currentUserId(authentication), request));
+    }
+
+    @Operation(
+            summary = "Ask to change your own email address",
+            description = """
+                    Emails a confirmation link to the new address. The account keeps the old address until the link is
+                    opened (`GET /api/auth/verify-email`); the link works once, for 24 hours.
+
+                    - **Access:** any logged-in user, after replacing the one-time password
+                    - **Success:** 200
+                    - **Errors** (besides 401/403): 400 wrong current password / not an email address, 409 address in use,
+                      429 a link was sent less than 2 minutes ago
+                    """)
+    @PostMapping("/me/email")
+    public ApiResponse<Void> changeEmail(@Valid @RequestBody ChangeEmailRequest request,
+                                         Authentication authentication) {
+        return message(emailChangeService.request(currentUserId(authentication), request));
     }
 
     /**

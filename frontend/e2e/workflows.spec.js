@@ -100,6 +100,27 @@ test.describe('1. Accounts', () => {
     await expect(page.getByRole('heading', { name: 'Choose your own password' })).toBeVisible()
   })
 
+  test('a user changes their own email address with the link sent to the new one', async ({ page }) => {
+    const farmer = await registerFarmer(registrar, place.cooperative.id)
+    const account = await createFarmerAccount(farmer)
+    const newEmail = `${account.username}@moved.test`
+    await logIn(page, account.username, account.password)
+    await page.goto('/account')
+    await page.getByRole('button', { name: 'Change email address' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel('New email address').fill('demo.admin@acms.example')
+    await dialog.getByLabel('Current password', { exact: true }).fill(account.password)
+    await dialog.getByRole('button', { name: 'Send the link' }).click()
+    await expect(dialog.getByText('Email address is already in use.')).toBeVisible()
+
+    await dialog.getByLabel('New email address').fill(newEmail)
+    await dialog.getByRole('button', { name: 'Send the link' }).click()
+    await expect(page.getByText('Open the link we sent to the new address.')).toBeVisible()
+    await verifyEmail(await latestEmailTo(newEmail))
+    await page.reload()
+    await expect(page.getByText(newEmail)).toBeVisible()
+  })
+
   test('the Administrator links a self-registered account to its farmer record', async ({ page }) => {
     const farmer = await registerFarmer(registrar, place.cooperative.id)
     const username = unique('e2e.self').toLowerCase()

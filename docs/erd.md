@@ -135,6 +135,7 @@ erDiagram
         bigint id PK
         bigint user_id FK
         varchar token_hash UK
+        varchar new_email
         timestamptz expires_at
         timestamptz used_at
         timestamptz created_at

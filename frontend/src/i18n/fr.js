@@ -83,8 +83,8 @@ export default {
   'Email address': 'Adresse e-mail',
   'Email verified': 'E-mail vérifié',
   'Email not verified': 'E-mail non vérifié',
-  'To change your username, email address or role, ask a System Administrator.':
-    "Pour changer votre nom d'utilisateur, votre adresse e-mail ou votre rôle, demandez à un administrateur système.",
+  'To change your username or role, ask a System Administrator.':
+    "Pour changer votre nom d'utilisateur ou votre rôle, demandez à un administrateur système.",
   Password: 'Mot de passe',
   'Use a password that you do not use anywhere else.':
     "Utilisez un mot de passe que vous n'utilisez nulle part ailleurs.",
@@ -94,6 +94,11 @@ export default {
   'Same as this device': 'Comme cet appareil',
   Light: 'Clair',
   Dark: 'Sombre',
+  // features/account/ChangeEmailDialog.jsx
+  'Change email address': "Changer l'adresse e-mail",
+  'New email address': 'Nouvelle adresse e-mail',
+  'We send a link to this address. Your email address changes when you open it.':
+    "Nous envoyons un lien à cette adresse. Votre adresse e-mail change quand vous l'ouvrez.",
   // features/admin/AccountBadges.jsx
   Enabled: 'Activé',
   Disabled: 'Désactivé',
@@ -133,8 +138,8 @@ export default {
     "Le changement s'applique dès la prochaine demande de {username}.",
   // features/admin/EditAccountDialog.jsx
   'Edit account': 'Modifier le compte',
-  'Only another administrator can change your own email address.':
-    'Seul un autre administrateur peut changer votre propre adresse e-mail.',
+  'Change your own email address in Profile settings.':
+    'Changez votre propre adresse e-mail dans les paramètres du profil.',
   'A new address must be confirmed before the next login.':
     'Une nouvelle adresse doit être confirmée avant la prochaine connexion.',
   'The user is told about the change by email. A new address also gets a new one-time password.':
@@ -1160,7 +1165,8 @@ export default {
   // navigation/features.js: other words people may search for
   'payments, money, fees': 'paiements, argent, frais',
   'accounts, people, roles': 'comptes, personnes, rôles',
-  'name, picture, photo, language, dark mode, colours': 'nom, photo, image, langue, mode sombre, couleurs',
+  'name, email, picture, photo, language, dark mode, colours':
+    'nom, e-mail, photo, image, langue, mode sombre, couleurs',
   'marks, scores, grades': 'notes, points, mentions',
   'history, events, logins': 'historique, événements, connexions',
   // navigation/menu.js
@@ -1187,6 +1193,9 @@ export default {
   'Password reset': 'Mot de passe réinitialisé',
   'Password reset requested': 'Réinitialisation du mot de passe demandée',
   'Password reset failed': 'Échec de la réinitialisation du mot de passe',
+  'Email change requested': "Changement d'e-mail demandé",
+  'Email change failed': "Échec du changement d'e-mail",
+  'Email changed': 'E-mail changé',
   'Profile updated': 'Profil modifié',
   'User details changed': "Informations de l'utilisateur modifiées",
   'Profile picture changed': 'Photo de profil changée',

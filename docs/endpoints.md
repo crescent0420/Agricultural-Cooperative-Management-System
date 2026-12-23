@@ -1,6 +1,6 @@
 # ACMS endpoint table
 
-Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 103 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
+Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 104 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
 
 **Every answer** uses the envelope `{success, message, data | error, timestamp}` (see the README).
 
@@ -34,6 +34,7 @@ Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a
 | GET | `/api/users/{id}/picture` | A user's profile picture (a JPEG file) | Admin | 200 | 404 no such user or no picture |
 | PUT | `/api/users/{id}/picture` | Set a user's profile picture | Admin | 200 | 400 not a JPEG / damaged / over 512 pixels, 404, 413 too large |
 | DELETE | `/api/users/{id}/picture` | Remove a user's profile picture | Admin | 200 | 404 |
+| POST | `/api/auth/me/email` | Ask to change your own email address; it changes when the link sent to the new address is opened | any logged-in user, after replacing the one-time password | 200 | 400 wrong current password / not an email address, 409 address in use, 429 a link was sent less than 2 minutes ago |
 | POST | `/api/auth/change-password` | Replace the (one-time) password; the current token stops working, so log in again | any logged-in user | 204 | 400 wrong current password / weak or unchanged password |
 
 ## Reference data
@@ -264,4 +265,5 @@ For reference, the permission each URL rule requires (see `docs/permission-matri
 | GET | `/api/users/{id}/picture` | `USER_MANAGE` |
 | PUT | `/api/users/{id}/picture` | `USER_MANAGE` |
 | DELETE | `/api/users/{id}/picture` | `USER_MANAGE` |
+| POST | `/api/auth/me/email` | `authenticated` |
 | POST | `/api/auth/change-password` | `authenticated` |

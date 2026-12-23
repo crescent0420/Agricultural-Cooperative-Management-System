@@ -83,8 +83,8 @@ export default {
   'Email address': 'Imeri',
   'Email verified': 'Imeri yagenzuwe',
   'Email not verified': 'Imeri ntiragenzurwa',
-  'To change your username, email address or role, ask a System Administrator.':
-    'Niba ushaka guhindura izina ukoresha, imeri cyangwa inshingano, bisabe umuyobozi wa sisitemu.',
+  'To change your username or role, ask a System Administrator.':
+    'Niba ushaka guhindura izina ukoresha cyangwa inshingano, bisabe umuyobozi wa sisitemu.',
   Password: "Ijambo ry'ibanga",
   'Use a password that you do not use anywhere else.': "Koresha ijambo ry'ibanga udakoresha ahandi.",
   'Language and colours': "Ururimi n'amabara",
@@ -93,6 +93,11 @@ export default {
   'Same as this device': "Nk'iki gikoresho",
   Light: 'Yera',
   Dark: 'Yijimye',
+  // features/account/ChangeEmailDialog.jsx
+  'Change email address': 'Hindura imeri',
+  'New email address': 'Imeri nshya',
+  'We send a link to this address. Your email address changes when you open it.':
+    'Twohereza linki kuri iyi imeri. Imeri yawe ihinduka iyo uyifunguye.',
   // features/admin/AccountBadges.jsx
   Enabled: 'Irakora',
   Disabled: 'Yahagaritswe',
@@ -132,8 +137,7 @@ export default {
     'Impinduka itangira gukurikizwa ubwo {username} azongera gukoresha sisitemu.',
   // features/admin/EditAccountDialog.jsx
   'Edit account': 'Hindura konti',
-  'Only another administrator can change your own email address.':
-    'Undi muyobozi wa sisitemu ni we wenyine ushobora guhindura imeri yawe.',
+  'Change your own email address in Profile settings.': "Hindura imeri yawe bwite mu igenamiterere ry'umwirondoro.",
   'A new address must be confirmed before the next login.': 'Imeri nshya igomba kwemezwa mbere yo kongera kwinjira.',
   'The user is told about the change by email. A new address also gets a new one-time password.':
     "Ukoresha konti amenyeshwa iyo mpinduka kuri imeri. Imeri nshya yohererezwa n'ijambo ry'ibanga rishya rikoreshwa rimwe.",
@@ -1157,7 +1161,8 @@ export default {
   // navigation/features.js: other words people may search for
   'payments, money, fees': 'ubwishyu, amafaranga',
   'accounts, people, roles': 'konti, abantu, inshingano',
-  'name, picture, photo, language, dark mode, colours': 'amazina, ifoto, ururimi, ibara ryijimye, amabara',
+  'name, email, picture, photo, language, dark mode, colours':
+    'amazina, imeri, ifoto, ururimi, ibara ryijimye, amabara',
   'marks, scores, grades': 'amanota, inzego',
   'history, events, logins': 'amateka, ibyabaye, kwinjira',
   // navigation/menu.js
@@ -1184,6 +1189,9 @@ export default {
   'Password reset': "Ijambo ry'ibanga ryasimbujwe",
   'Password reset requested': "Hasabwe gusimbuza ijambo ry'ibanga",
   'Password reset failed': "Gusimbuza ijambo ry'ibanga byanze",
+  'Email change requested': 'Hasabwe guhindura imeri',
+  'Email change failed': 'Guhindura imeri byanze',
+  'Email changed': 'Imeri yahinduwe',
   'Profile updated': 'Umwirondoro wahinduwe',
   'User details changed': "Amakuru y'ukoresha sisitemu yahinduwe",
   'Profile picture changed': "Ifoto y'umwirondoro yahinduwe",
