@@ -122,6 +122,7 @@ public class SecurityConfig {
                 // ---- Any logged-in user, INCLUDING one who must still change the one-time password ----
                 .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                 .requestMatchers(HttpMethod.PATCH, "/api/auth/me").authenticated()
+                .requestMatchers("/api/auth/me/picture").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/auth/change-password").authenticated()
 
                 // ---- The permission matrix itself ----

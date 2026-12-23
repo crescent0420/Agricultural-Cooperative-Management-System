@@ -15,5 +15,6 @@ public record CurrentUserResponse(
         boolean mustChangePassword,
         Long districtId,
         Long farmerId,
+        Long pictureId,               // null = no profile picture; another number = another picture
         List<Permission> permissions) {   // empty while the one-time password must still be changed
 }

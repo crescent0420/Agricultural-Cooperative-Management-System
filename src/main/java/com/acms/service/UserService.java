@@ -9,6 +9,7 @@ import com.acms.dto.ChangeRoleRequest;
 import com.acms.dto.CreateUserRequest;
 import com.acms.dto.CurrentUserResponse;
 import com.acms.dto.UpdateAccountRequest;
+import com.acms.dto.UpdateUserRequest;
 import com.acms.dto.UserResponse;
 import com.acms.entity.AppUser;
 import com.acms.entity.District;
@@ -69,6 +70,48 @@ public class UserService extends BaseService {
         auditLogService.recordInCurrentTransaction(AuditEventType.USER_CREATED, true,
                 actor.getId(), actor.getUsername(), "USER", saved.getId(),
                 "Account created with role " + saved.getRole() + "; one-time password emailed", null);
+        return toResponse(saved);
+    }
+
+    /**
+     * Admin: correct a username or email address. A new email address must be confirmed before the next login, so
+     * administrators cannot change their own: one typing mistake would lock the only administrator out.
+     */
+    @Transactional
+    public UserResponse updateDetails(Long targetUserId, UpdateUserRequest request, Long actorUserId) {
+        AppUser user = findUser(targetUserId);
+        String previousUsername = user.getUsername();
+        String email = AccountOnboardingService.normaliseEmail(request.email());
+        boolean usernameChanges = !request.username().equals(previousUsername);
+        boolean emailChanges = !email.equals(user.getEmail());
+        if (!usernameChanges && !emailChanges) {
+            return toResponse(user);
+        }
+        if (emailChanges && targetUserId.equals(actorUserId)) {
+            throw ConflictException.onField("email",
+                    "You cannot change your own email address. Ask another administrator.");
+        }
+        if (usernameChanges && appUserRepository.existsByUsername(request.username())) {
+            throw ConflictException.onField("username", "Username is already in use.");
+        }
+        if (emailChanges && appUserRepository.existsByEmail(email)) {
+            throw ConflictException.onField("email", "Email address is already in use.");
+        }
+
+        user.changeUsername(request.username());
+        if (emailChanges) {
+            user.changeEmail(email);
+        }
+        AppUser saved = appUserRepository.saveAndFlush(user);   // flush now so a constraint error appears here
+        onboardingService.announceNewDetails(saved, emailChanges);
+
+        AppUser actor = findUser(actorUserId);
+        String change = usernameChanges
+                ? "Username changed from " + previousUsername + " to " + saved.getUsername()
+                        + (emailChanges ? "; email address changed" : "")
+                : "Email address changed";
+        auditLogService.recordInCurrentTransaction(AuditEventType.USER_DETAILS_CHANGED, true,
+                actor.getId(), actor.getUsername(), "USER", saved.getId(), change, null);
         return toResponse(saved);
     }
 
@@ -191,6 +234,7 @@ public class UserService extends BaseService {
                 user.isMustChangePassword(),
                 user.getDistrict() == null ? null : user.getDistrict().getId(),
                 user.getFarmer() == null ? null : user.getFarmer().getId(),
+                user.getPicture() == null ? null : user.getPicture().getId(),
                 user.isMustChangePassword() ? List.of() : PermissionMatrix.permissionsOf(user.getRole()));
     }
 
@@ -270,6 +314,7 @@ public class UserService extends BaseService {
                 user.isMustChangePassword(),
                 user.getDistrict() == null ? null : user.getDistrict().getId(),
                 user.getFarmer() == null ? null : user.getFarmer().getId(),
+                user.getPicture() == null ? null : user.getPicture().getId(),
                 user.getCreatedAt(),
                 user.getUpdatedAt());
     }

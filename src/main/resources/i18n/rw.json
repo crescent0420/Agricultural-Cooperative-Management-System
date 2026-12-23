@@ -309,5 +309,17 @@
   "FAILED": "bwanze",
   "Your name comes from your farmer record. Ask the Union Registrar to correct it.": "Amazina yawe ava mu mwirondoro wawe w'umuhinzi. Saba Umwanditsi w'Ihuriro kuyakosora.",
   "The one-time password must be replaced first.": "Banza usimbuze ijambo ry'ibanga rikoreshwa rimwe.",
-  "Profile saved": "Umwirondoro wabitswe"
+  "Profile saved": "Umwirondoro wabitswe",
+  "You cannot change your own email address. Ask another administrator.": "Ntushobora guhindura imeri yawe bwite. Bisabe undi muyobozi wa sisitemu.",
+  "An administrator corrected the details of your ACMS account.": "Umuyobozi wa sisitemu yakosoye amakuru ya konti yawe ya ACMS.",
+  "Your password stays the same.": "Ijambo ry'ibanga ryawe ntirihindutse.",
+  "Before your next login, confirm this email address (the link works once, for 24 hours):": "Mbere yo kongera kwinjira, emeza iyi imeri (umurongo ukora rimwe gusa, mu masaha 24):",
+  "Your email address is verified. You can now log in with your usual password.": "Imeri yawe yemejwe. Ubu ushobora kwinjira ukoresheje ijambo ry'ibanga usanzwe ukoresha.",
+  "This account has no profile picture.": "Iyi konti nta foto y'umwirondoro ifite.",
+  "The profile picture must be a JPEG picture.": "Ifoto y'umwirondoro igomba kuba ari ifoto ya JPEG.",
+  "The profile picture can be at most {0} pixels wide and high.": "Ifoto y'umwirondoro ntishobora kurenza pigiseli {0} mu bugari no mu buhagarike.",
+  "The picture could not be read. Choose another one.": "Ifoto ntiyashoboye gusomwa. Hitamo indi.",
+  "The file is too large. The limit is 300 KB.": "Dosiye ni nini cyane. Ntigomba kurenza 300 KB.",
+  "Profile picture saved": "Ifoto y'umwirondoro yabitswe",
+  "Profile picture removed": "Ifoto y'umwirondoro yakuweho"
 }

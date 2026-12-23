@@ -27,6 +27,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /** Turns every exception into the same ApiResponse envelope, with success = false. */
 @RestControllerAdvice
@@ -68,6 +69,14 @@ public class GlobalExceptionHandler {
                 .map(fe -> new ApiError.FieldIssue(fe.getField(), Messages.say(fe.getDefaultMessage())))
                 .toList();
         return build(HttpStatus.BAD_REQUEST, Messages.say("Validation failed"), request, issues);
+    }
+
+    // 413: an uploaded file is over the limit in application.properties
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResponse<Void>> handleTooLarge(MaxUploadSizeExceededException ex,
+                                                            HttpServletRequest request) {
+        return build(HttpStatus.CONTENT_TOO_LARGE, Messages.say("The file is too large. The limit is 300 KB."),
+                request, List.of());
     }
 
     // 400: the JSON body is broken or has the wrong types

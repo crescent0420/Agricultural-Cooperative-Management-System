@@ -12,6 +12,7 @@ erDiagram
     districts ||--o{ cooperatives : "district_id"
     districts ||--o{ crop_programmes : "district_id"
     provinces |o--o{ districts : "province_id"
+    profile_pictures |o--o| app_users : "picture_id"
     app_users ||--o{ email_verification_tokens : "user_id"
     app_users ||--o{ password_reset_tokens : "user_id"
     app_users |o--o{ enrolment_windows : "closed_by"
@@ -62,6 +63,7 @@ erDiagram
         varchar email UK
         boolean email_verified
         boolean must_change_password
+        bigint picture_id FK,UK
     }
     audit_log {
         bigint id PK
@@ -134,6 +136,12 @@ erDiagram
         varchar token_hash UK
         timestamptz expires_at
         timestamptz used_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    profile_pictures {
+        bigint id PK
+        bytea content
         timestamptz created_at
         timestamptz updated_at
     }

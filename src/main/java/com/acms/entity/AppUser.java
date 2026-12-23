@@ -9,6 +9,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.Instant;
@@ -62,6 +63,11 @@ public class AppUser extends BaseEntity {
     @JoinColumn(name = "farmer_id")
     private Farmer farmer;
 
+    /** Null until one is chosen. Lazy: only its id is needed to know whether there is one. */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "picture_id")
+    private ProfilePicture picture;
+
     /**
      * A brand-new account: the email address is not verified yet, and the emailed
      * one-time password must be replaced at the first login.
@@ -101,6 +107,21 @@ public class AppUser extends BaseEntity {
 
     public void markEmailVerified() {
         this.emailVerified = true;
+    }
+
+    /** Tokens hold the user's id, not the username, so a session that is open stays open. */
+    public void changeUsername(String username) {
+        this.username = username;
+    }
+
+    /** Nobody has shown yet that they can read email at the new address. */
+    public void changeEmail(String email) {
+        this.email = email;
+        this.emailVerified = false;
+    }
+
+    public void changePicture(ProfilePicture picture) {
+        this.picture = picture;
     }
 
     public void changeFullName(String fullName) {
