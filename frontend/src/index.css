@@ -120,3 +120,15 @@
     }
   }
 }
+
+/*
+ * iPhones and iPads zoom the whole page in when a box with letters under 16 px is pressed, and stay zoomed in
+ * afterwards. Outside the layers, so that it wins over the smaller size (text-sm) the boxes have with a mouse.
+ */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}

@@ -1,6 +1,5 @@
 import { LanguageSelect } from '../../components/layout/LanguageSelect'
 import { Logo } from '../../components/layout/Logo'
-import { PhotoCredits } from '../../components/layout/PhotoCredits'
 import { PHOTOS } from '../../photos/photos'
 import { t } from '../../i18n/i18n'
 
@@ -47,9 +46,6 @@ export function AuthLayout({ title, intro, children }) {
             <div className="mt-6">{children}</div>
           </div>
         </main>
-        <footer className="mx-auto w-full max-w-md pb-6 text-sm text-muted">
-          <PhotoCredits />
-        </footer>
       </div>
     </div>
   )

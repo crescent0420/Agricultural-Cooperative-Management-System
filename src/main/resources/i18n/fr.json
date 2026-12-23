@@ -306,5 +306,8 @@
   "PUBLISHED": "publié",
   "PENDING": "en attente",
   "CONFIRMED": "confirmé",
-  "FAILED": "échoué"
+  "FAILED": "échoué",
+  "Your name comes from your farmer record. Ask the Union Registrar to correct it.": "Votre nom vient de votre fiche d'agriculteur. Demandez au registraire de l'Union de le corriger.",
+  "The one-time password must be replaced first.": "Le mot de passe à usage unique doit d'abord être remplacé.",
+  "Profile saved": "Profil enregistré"
 }

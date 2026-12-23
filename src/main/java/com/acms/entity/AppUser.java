@@ -28,6 +28,10 @@ public class AppUser extends BaseEntity {
     @Column(name = "email", unique = true, length = 254)
     private String email;
 
+    /** The person's own name; null until they fill it in. For farmers see {@link #displayedName()}. */
+    @Column(name = "full_name", length = 150)
+    private String fullName;
+
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
@@ -97,6 +101,15 @@ public class AppUser extends BaseEntity {
 
     public void markEmailVerified() {
         this.emailVerified = true;
+    }
+
+    public void changeFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    /** A linked farmer's name is the one in the farmer record, so that one person never has two names. */
+    public String displayedName() {
+        return farmer == null ? fullName : farmer.getFullName();
     }
 
     public void changeRole(Role role) {

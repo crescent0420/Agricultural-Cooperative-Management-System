@@ -10,15 +10,14 @@ let justChosen = false
  * English, Français or Kinyarwanda, each written in its own language so that everyone can find theirs.
  * @param {object} props
  * @param {string} props.className
- * @param {boolean} [props.small]  Only the icon, for the small sidebar; pressing it still opens the list.
+ * @param {() => void} [props.onChoose]  Called just before the page is drawn again in the new language.
  */
-export function LanguageSelect({ className, small = false }) {
+export function LanguageSelect({ className, onChoose }) {
   const queryClient = useQueryClient()
   const select = useRef(null)
 
   useEffect(() => {
-    // The phone menu and the computer's sidebar are both on the page; only the visible one can take the focus.
-    if (justChosen && select.current.offsetParent !== null) {
+    if (justChosen) {
       justChosen = false
       select.current.focus()
     }
@@ -26,20 +25,21 @@ export function LanguageSelect({ className, small = false }) {
 
   const choose = async (event) => {
     justChosen = true
+    onChoose?.()
     await chooseLanguage(event.target.value)
     // Some answers hold sentences of the backend (such as the permission matrix): ask for them again.
     queryClient.invalidateQueries()
   }
 
   return (
-    <label title={small ? t('Language') : undefined} className={`relative ${className}`}>
+    <label className={className}>
       <Icon name="languages" />
       <span className="sr-only">{t('Language')}</span>
       <select
         ref={select}
         value={getLanguage()}
         onChange={choose}
-        className={`cursor-pointer bg-transparent outline-none ${small ? 'absolute inset-0 opacity-0' : 'min-h-9.5 flex-1'}`}
+        className="min-h-9.5 flex-1 cursor-pointer bg-transparent outline-none"
       >
         {LANGUAGES.map(({ code, name }) => (
           <option key={code} value={code} lang={code} className="bg-card text-ink">

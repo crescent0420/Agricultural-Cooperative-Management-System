@@ -84,14 +84,20 @@ export function AuthProvider({ children }) {
     [session.user?.username, login, endSession],
   )
 
+  const updateProfile = useCallback(async (fullName) => {
+    const user = await authApi.updateAccount(fullName)
+    setSession((current) => ({ ...current, user }))
+    return user
+  }, [])
+
   const hasPermission = useCallback(
     (permission) => session.user?.permissions.includes(permission) ?? false,
     [session.user],
   )
 
   const value = useMemo(
-    () => ({ ...session, login, logout, changePassword, hasPermission }),
-    [session, login, logout, changePassword, hasPermission],
+    () => ({ ...session, login, logout, changePassword, updateProfile, hasPermission }),
+    [session, login, logout, changePassword, updateProfile, hasPermission],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

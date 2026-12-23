@@ -3,6 +3,7 @@
 // machine cannot fail a correct test. The app itself still loads every page on demand (decision D4), and the
 // Playwright tests check that against the production build. eagerPages.test.js keeps both lists identical.
 
+export { AccountPage } from '../features/account/AccountPage'
 export { AuditLogPage } from '../features/admin/AuditLogPage'
 export { ContributionPage } from '../features/contributions/ContributionPage'
 export { ContributionsListPage } from '../features/contributions/ContributionsListPage'

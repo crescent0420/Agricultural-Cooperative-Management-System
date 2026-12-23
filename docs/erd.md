@@ -50,6 +50,7 @@ erDiagram
     app_users {
         bigint id PK
         varchar username UK
+        varchar full_name
         varchar password_hash
         varchar role
         boolean enabled

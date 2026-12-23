@@ -10,6 +10,7 @@ import com.acms.dto.LoginRequest;
 import com.acms.dto.LoginResponse;
 import com.acms.dto.RegisterRequest;
 import com.acms.dto.ResetPasswordRequest;
+import com.acms.dto.UpdateAccountRequest;
 import com.acms.service.AccountOnboardingService;
 import com.acms.service.AuthenticationService;
 import com.acms.service.PasswordResetService;
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -136,6 +138,21 @@ public class AuthController extends BaseController {
     @GetMapping("/me")
     public ApiResponse<CurrentUserResponse> me(Authentication authentication) {
         return ok(userService.getCurrentUser(currentUserId(authentication)));
+    }
+
+    @Operation(
+            summary = "Change your own profile",
+            description = """
+                    Sets the full name shown in the menu; an empty name removes it.
+
+                    - **Access:** any logged-in user
+                    - **Success:** 200
+                    - **Errors** (besides 401/403): 400 name too long, 422 a farmer's name comes from the farmer record
+                    """)
+    @PatchMapping("/me")
+    public ApiResponse<CurrentUserResponse> updateMe(@Valid @RequestBody UpdateAccountRequest request,
+                                                     Authentication authentication) {
+        return ok("Profile saved", userService.updateOwnAccount(currentUserId(authentication), request));
     }
 
     /**
