@@ -90,14 +90,20 @@ export function AuthProvider({ children }) {
     return user
   }, [])
 
+  /** The own account changed elsewhere (a new picture, or the administrator's own username): read it again. */
+  const refreshUser = useCallback(async () => {
+    const user = await authApi.getCurrentUser()
+    setSession((current) => ({ ...current, user }))
+  }, [])
+
   const hasPermission = useCallback(
     (permission) => session.user?.permissions.includes(permission) ?? false,
     [session.user],
   )
 
   const value = useMemo(
-    () => ({ ...session, login, logout, changePassword, updateProfile, hasPermission }),
-    [session, login, logout, changePassword, updateProfile, hasPermission],
+    () => ({ ...session, login, logout, changePassword, updateProfile, refreshUser, hasPermission }),
+    [session, login, logout, changePassword, updateProfile, refreshUser, hasPermission],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

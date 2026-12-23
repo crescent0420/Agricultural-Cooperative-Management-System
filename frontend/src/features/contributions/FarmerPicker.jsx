@@ -67,12 +67,12 @@ export function FarmerPicker({ label = t('Farmer'), value, onChange, error, hint
         id={id}
         type="search"
         autoComplete="off"
-        placeholder={t('Name or membership number (RCU-…)')}
+        placeholder={t('Name or membership number')}
         value={text}
         onChange={(e) => setText(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className={`block w-full rounded-lg border bg-field px-3 min-h-11 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-link focus:ring-2 focus:ring-wash-edge ${error ? 'border-danger' : 'border-edge'}`}
+        className={`block w-full rounded-lg border bg-field px-3 min-h-11 py-2.5 text-sm text-ink outline-none placeholder:text-xs placeholder:text-muted focus:border-link focus:ring-2 focus:ring-wash-edge ${error ? 'border-danger' : 'border-edge'}`}
       />
       <FieldMessages id={id} hint={hint} error={error} />
       {term.length >= 2 && (

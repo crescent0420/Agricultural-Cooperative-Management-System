@@ -25,7 +25,7 @@ export function DashboardCard({ title, query, to, linkLabel, wide = false, child
   return (
     <section
       aria-label={title}
-      className={`flex flex-col rounded-xl border border-line bg-card shadow-xs p-5 ${wide ? 'lg:col-span-2' : ''}`}
+      className={`flex min-w-0 flex-col rounded-xl border border-line bg-card shadow-xs p-5 ${wide ? 'lg:col-span-2' : ''}`}
     >
       <h2 className="mb-3 font-bold text-ink">{title}</h2>
       <div className="flex-1">{body}</div>
@@ -50,7 +50,7 @@ export function Figure({ label, value, sub }) {
 }
 
 export function Figures({ children }) {
-  return <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">{children}</div>
+  return <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-4">{children}</div>
 }
 
 /** A short list of rows inside a card; each row is { key, main, side? , to? }. */
@@ -59,7 +59,7 @@ export function CardList({ rows, empty }) {
   return (
     <ul className="divide-y divide-line text-sm">
       {rows.map((row) => (
-        <li key={row.key} className="flex items-center justify-between gap-3 py-2">
+        <li key={row.key} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
           <span className="min-w-0">
             {row.to ? (
               <Link to={row.to} className="font-medium text-link hover:underline">

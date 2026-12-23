@@ -32,7 +32,7 @@ async function pickUwase(user, scope = screen) {
   await user.click(await scope.findByRole('button', { name: /Uwase Marie/ }))
 }
 
-describe('Administration (FR-ADM-01..07)', () => {
+describe('Administration (FR-ADM-01..08)', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     logInAs(USERS.admin)
@@ -188,6 +188,45 @@ describe('Administration (FR-ADM-01..07)', () => {
       expect(await screen.findByText('self.registered is now linked to Farmer #7')).toBeInTheDocument()
       expect(usersApi.changeUserRole).toHaveBeenCalledWith(22, { role: 'FARMER', districtId: null, farmerId: 7 })
       expect(screen.getAllByText('Farmer #7').length).toBeGreaterThan(0)
+    })
+
+    it('corrects the username and email address, and shows a conflict at its own field (FR-ADM-08)', async () => {
+      vi.mocked(usersApi.getUser).mockResolvedValue(officerAccount)
+      vi.mocked(usersApi.updateUser).mockRejectedValueOnce(
+        new ApiError(409, 'Email address is already in use.', [
+          { field: 'email', message: 'Email address is already in use.' },
+        ]),
+      )
+      renderRoute('/admin/users/5')
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('button', { name: 'Edit account' }))
+      const dialog = screen.getByRole('dialog', { name: 'Edit account' })
+      const email = within(dialog).getByLabelText('Email')
+      await user.clear(email)
+      await user.type(email, 'right@example.test')
+      await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+      expect(await within(dialog).findByText('Email address is already in use.')).toBeInTheDocument()
+      expect(email).toHaveAttribute('aria-invalid', 'true')
+
+      const saved = { ...officerAccount, email: 'right@example.test', emailVerified: false }
+      vi.mocked(usersApi.updateUser).mockResolvedValue(saved)
+      await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+      expect(
+        await screen.findByText('Saved. A link to confirm the new address was emailed to right@example.test.'),
+      ).toBeInTheDocument()
+      expect(usersApi.updateUser).toHaveBeenLastCalledWith(5, {
+        username: 'demo.officer',
+        email: 'right@example.test',
+      })
+      expect(screen.getByText('Email not verified')).toBeInTheDocument()
+    })
+
+    it("lets administrators read, but not change, their own email address, and says a disabled user isn't emailed", async () => {
+      vi.mocked(usersApi.getUser).mockResolvedValue({ ...adminAccount, enabled: false })
+      renderRoute('/admin/users/1')
+      await userEvent.setup().click(await screen.findByRole('button', { name: 'Edit account' }))
+      expect(screen.getByLabelText('Email')).toHaveAttribute('readonly')
+      expect(screen.getByText(/account is disabled, so no email is sent/)).toBeInTheDocument()
     })
 
     it('changes a Field Officer into an Agronomist, keeping the district', async () => {

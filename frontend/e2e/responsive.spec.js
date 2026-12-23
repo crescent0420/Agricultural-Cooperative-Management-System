@@ -59,7 +59,7 @@ test.describe('on a touch screen', () => {
   test('every box to fill in has letters of 16 px or more, so an iPhone does not zoom in on it', async ({ page }) => {
     const check = async (path) => {
       const sizes = await page
-        .locator('input, select, textarea')
+        .locator('input:not([type=file]), select, textarea')
         .evaluateAll((boxes) => boxes.map((box) => parseFloat(getComputedStyle(box).fontSize)))
       expect(sizes.length, path).toBeGreaterThan(0)
       expect(Math.min(...sizes), path).toBeGreaterThanOrEqual(16)
@@ -74,8 +74,34 @@ test.describe('on a touch screen', () => {
     await logIn(page, ACCOUNTS.registrar)
     for (const path of ['/farmers', '/farmers/new', '/account']) {
       await page.goto(path)
-      await expect(page.getByRole('main').locator('input').first()).toBeVisible()
+      await expect(page.getByRole('main').locator('input:not([type=file])').first()).toBeVisible()
       await check(path)
     }
   })
+})
+
+test('the Kinyarwanda hints inside the boxes are never cut off, on a phone or a small laptop', async ({ page }) => {
+  await logIn(page, ACCOUNTS.registrar)
+  await page.evaluate(() => localStorage.setItem('acms.language', 'rw'))
+  for (const width of [360, 1024]) {
+    await page.setViewportSize({ width, height: 700 })
+    for (const path of ['/contributions', '/permits/attempts']) {
+      await page.goto(path)
+      const box = page.getByPlaceholder("Izina cyangwa nimero y'umunyamuryango")
+      await expect(box).toBeVisible()
+      const { words, room } = await box.evaluate((input) => {
+        const style = getComputedStyle(input)
+        const hint = getComputedStyle(input, '::placeholder')
+        const pen = document.createElement('canvas').getContext('2d')
+        pen.font = `${hint.fontWeight} ${hint.fontSize} ${hint.fontFamily}`
+        const edges = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth']
+        const taken = edges.reduce((sum, edge) => sum + parseFloat(style[edge]), 0)
+        return {
+          words: pen.measureText(input.placeholder).width,
+          room: input.getBoundingClientRect().width - taken,
+        }
+      })
+      expect(words, `${path} at ${width} px`).toBeLessThanOrEqual(room)
+    }
+  }
 })

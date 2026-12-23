@@ -2,14 +2,18 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as authApi from '../../api/auth'
+import * as picturesApi from '../../api/pictures'
 import { ApiError } from '../../api/errors'
 import { saveSession } from '../../auth/tokenStore'
 import { renderRoute } from '../../test/renderRoute'
 import { openUserMenu } from '../../test/userMenu'
 import { registrar } from '../../test/users'
+import { squarePicture } from '../../utils/squarePicture'
 
 vi.mock('../../api/auth')
 vi.mock('../../api/reference')
+vi.mock('../../api/pictures')
+vi.mock('../../utils/squarePicture')
 
 async function openAs(user) {
   saveSession('token', 1800)
@@ -57,6 +61,39 @@ describe('AccountPage', () => {
     await openAs({ ...registrar, role: 'FARMER', farmerId: 1, fullName: 'Mugabo Jean' })
     expect(screen.queryByLabelText('Full name')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open my farmer record' })).toHaveAttribute('href', '/my/profile')
+  })
+
+  it('adds a picture, shows it here and in the menu, and removes it again', async () => {
+    const user = await openAs(registrar)
+    expect(screen.queryByRole('button', { name: 'Remove picture' })).not.toBeInTheDocument()
+    const small = new Blob(['small'], { type: 'image/jpeg' })
+    vi.mocked(squarePicture).mockResolvedValue(small)
+    vi.mocked(picturesApi.getPicture).mockResolvedValue(small)
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue({ ...registrar, pictureId: 8 })
+
+    await user.upload(screen.getByLabelText('Profile picture'), new File(['large'], 'me.png', { type: 'image/png' }))
+    expect(await screen.findByText('The profile picture has been saved.')).toBeInTheDocument()
+    expect(picturesApi.savePicture).toHaveBeenCalledWith(null, small)
+    await waitFor(() => expect(document.querySelectorAll('img[src^="data:image/jpeg"]')).toHaveLength(2))
+
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue({ ...registrar, pictureId: null })
+    await user.click(screen.getByRole('button', { name: 'Remove picture' }))
+    expect(await screen.findByText('The profile picture has been removed.')).toBeInTheDocument()
+    expect(document.querySelectorAll('img[src^="data:image/jpeg"]')).toHaveLength(0)
+  })
+
+  it('says when a file is no picture, and shows why the backend refused one', async () => {
+    const user = await openAs(registrar)
+    const file = new File(['x'], 'x.png', { type: 'image/png' })
+    vi.mocked(squarePicture).mockRejectedValueOnce(new Error('no picture'))
+    await user.upload(screen.getByLabelText('Profile picture'), file)
+    expect(await screen.findByText(/could not be opened as a picture/)).toBeInTheDocument()
+    expect(picturesApi.savePicture).not.toHaveBeenCalled()
+
+    vi.mocked(squarePicture).mockResolvedValue(new Blob(['small']))
+    vi.mocked(picturesApi.savePicture).mockRejectedValue(new ApiError(413, 'The file is too large.'))
+    await user.upload(screen.getByLabelText('Profile picture'), file)
+    expect(await screen.findByText('The file is too large.')).toBeInTheDocument()
   })
 
   it('chooses the colours in step with the menu, and can follow the device again', async () => {

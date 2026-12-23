@@ -54,7 +54,7 @@ export function OfferingsListPage() {
           )
         }
       />
-      <div className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-3">
+      <div className="mb-4 filter-grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4">
         <SeasonFilter value={seasonId} onChange={(v) => list.setFilter('seasonId', v)} />
         <DistrictFilter
           value={list.filter('districtId')}

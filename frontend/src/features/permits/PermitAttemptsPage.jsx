@@ -75,7 +75,7 @@ export function PermitAttemptsPage() {
         title={t('Permit attempts')}
         description={t('Every request for a collection permit, issued or refused.')}
       />
-      <div className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-3">
+      <div className="mb-4 filter-grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4">
         <FarmerPicker
           value={farmer}
           onChange={(f) =>

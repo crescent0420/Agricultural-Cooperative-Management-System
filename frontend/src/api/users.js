@@ -22,6 +22,14 @@ export function createUser(account) {
   return apiPost('/users', account)
 }
 
+/**
+ * FR-ADM-08: corrects the username or email address. A new address must be confirmed before the next login; the
+ * user is told by email. 409 already in use, or one's own email address.
+ */
+export function updateUser(id, { username, email }) {
+  return apiPatch(`/users/${id}`, { username, email })
+}
+
 /** FR-ADM-03: also links an unlinked farmer account. Own role → 409. */
 export function changeUserRole(id, { role, districtId, farmerId }) {
   return apiPatch(`/users/${id}/role`, { role, districtId, farmerId })
