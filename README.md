@@ -128,6 +128,10 @@ Then open `http://localhost:5173`. The web app passes its `/api` calls to `http:
 3. A new account must first replace its emailed one-time password: `POST /api/auth/change-password`. Until then the
    token holds no permission at all.
 
+Forgot your password? `POST /api/auth/forgot-password` with your email address sends a link that works once, for
+30 minutes. `POST /api/auth/reset-password` with the token from that link sets the new password. The web page that the
+link opens is not built yet.
+
 **Every answer has the same envelope**, success or error:
 
 ```json
@@ -203,7 +207,7 @@ The 5 provinces and 30 districts of Rwanda are always present
 
 ## 7. Automated tests
 
-### Backend (144 tests)
+### Backend (150 tests)
 
 ```powershell
 .\mvnw clean test
@@ -217,11 +221,12 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 |---|---|
 | `LoginAndTokenTest` | Login gives a token; a wrong password and an unknown user get the same 401; tampered and expired tokens are refused; unverified emails cannot log in |
 | `RegistrationFlowTest` | Registration, email verification and forced password change; duplicates (409) and bad input (400); admin-created accounts and password resets |
+| `PasswordResetTest` | Forgot password: the link works once and expires; same answer for unknown addresses; one email per 2 minutes even for six requests at the same moment (concurrency); old password and old token stop working |
 | `FirstUserRegistrationTest` | Five people registering at the same moment on an empty system: exactly one becomes administrator (concurrency) |
 | `AuthorizationRulesTest` | Function-level security: each role can only call its own endpoints |
 | `PermissionMatrixTest` | The permission matrix itself: every permission has a role; separation of duties (money only for Finance, field data never for Finance) |
 | `ResponseEnvelopeTest` | Successes and errors use the same envelope; the matrix and `/api/auth/me` endpoints |
-| `OpenApiDocumentationTest` | Swagger documentation is complete: every endpoint has one of the 13 tags, a summary and a description; login, register and verify-email need no token; `docs/endpoints.md` lists every endpoint in both tables |
+| `OpenApiDocumentationTest` | Swagger documentation is complete: every endpoint has one of the 13 tags, a summary and a description; the public auth endpoints need no token; `docs/endpoints.md` lists every endpoint in both tables |
 | `FarmerTest` | Registration with a unique membership number; duplicate national id (409) and validation (400); search by name, number, cooperative and status with paging and sorting; district scope; status changes (a retired farmer can never be reactivated, 422) and their audit |
 | `FarmerStatusTest` | (unit) all 16 possible status changes: which are allowed and which are refused |
 | `RwandaReferenceDataTest` | The 5 provinces and 30 districts are seeded, and districts cannot be created through the API |

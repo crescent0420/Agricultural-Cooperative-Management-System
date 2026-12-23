@@ -5,7 +5,7 @@ questions. Each step names what to show, the request, and the answer to point at
 
 ## The day before
 
-1. `.\mvnw clean test`: **144 tests, 0 failures**. Keep the window open with the result, or take a screenshot.
+1. `.\mvnw clean test`: **150 tests, 0 failures**. Keep the window open with the result, or take a screenshot.
 2. Create a clean demonstration database and switch to it:
    ```powershell
    scripts\create-demo-database.bat          # asks for the postgres password
@@ -32,8 +32,8 @@ Mailpit (`http://localhost:8025`), a PowerShell window in the project folder, an
 
 | Time | Brief | Show | Point at |
 |---|---|---|---|
-| 0:00 | (a) | The problem in one sentence, then `docs/erd-core.png` and the README role table | Six roles; 25 tables; one database; layered Spring Boot API |
-| 1:00 | (a), (e) | Swagger UI, then `GET /api/permissions` | 93 endpoints; the permission matrix: who may do what, in one place |
+| 0:00 | (a) | The problem in one sentence, then `docs/erd-core.png` and the README role table | Six roles; 26 tables; one database; layered Spring Boot API |
+| 1:00 | (a), (e) | Swagger UI, then `GET /api/permissions` | 95 endpoints; the permission matrix: who may do what, in one place |
 | 2:00 | (e) | Log in as `demo.farmer`; `GET /api/farmers` | 403: function access refused |
 | | (e) | `GET /api/farmers/{Eric's id}/results` with Aline's token | 403: the IDOR attempt is blocked |
 | | (e) | Any request without a token, then with a token edited by one character | 401 both times |
@@ -57,7 +57,7 @@ Mailpit (`http://localhost:8025`), a PowerShell window in the project folder, an
 | | (g) | `GET /api/permits/attempts` | Every attempt with its outcome |
 | 13:30 | (h) | Part I: outstanding contributions as `demo.finance`, capacity as `demo.officer` | Totals equal the rows; the officer sees only their offering |
 | 14:30 | (b) | In PowerShell: `psql -U <DB_USERNAME> -d acms_demo -c "DELETE FROM payments WHERE id = 1"` (a payment from the demo data) | Refused by the database trigger: history cannot be deleted, even in SQL |
-| 15:00 | (i) | The test result: 144 green | What each group proves (README section 7) |
+| 15:00 | (i) | The test result: 150 green | What each group proves (README section 7) |
 
 ## If something goes wrong
 
