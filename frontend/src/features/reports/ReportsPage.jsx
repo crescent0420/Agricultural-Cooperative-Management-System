@@ -14,6 +14,7 @@ import { ContributionsReport } from './ContributionsReport'
 import { FarmersReport } from './FarmersReport'
 import { GradesReport } from './GradesReport'
 import { REPORT_TABS } from './reportTabs'
+import { t } from '../../i18n/i18n'
 
 const VIEWS = {
   farmers: FarmersReport,
@@ -33,7 +34,7 @@ export default function ReportsPage() {
   const location = useLocation()
   const { hasPermission } = useAuth()
   const [search, setSearch] = useSearchParams()
-  const tabs = REPORT_TABS.filter((t) => hasPermission(t.permission))
+  const tabs = REPORT_TABS.filter((entry) => hasPermission(entry.permission))
 
   const seasonFilter = search.get('seasonId') ?? ''
   const districtFilter = search.get('districtId') ?? ''
@@ -42,7 +43,7 @@ export default function ReportsPage() {
   const seasons = useQuery({ queryKey: ['seasons', 'options'], queryFn: () => listSeasons(ALL_SEASONS) })
 
   if (!report) return tabs.length ? <Navigate to={`${tabs[0].path}${location.search}`} replace /> : <ForbiddenPage />
-  const tab = REPORT_TABS.find((t) => t.path === report)
+  const tab = REPORT_TABS.find((entry) => entry.path === report)
   if (!tab) return <NotFoundPage />
   if (!hasPermission(tab.permission)) return <ForbiddenPage />
 
@@ -66,21 +67,21 @@ export default function ReportsPage() {
   return (
     <>
       <PageHeader
-        title="Reports"
-        description="Management reports, calculated the same way for every district from today's data."
+        title={t('Reports')}
+        description={t("Management reports, calculated the same way for every district from today's data.")}
       />
-      <nav aria-label="Reports" className="mb-5 flex gap-1 overflow-x-auto border-b border-line print:hidden">
-        {tabs.map((t) => (
+      <nav aria-label={t('Reports')} className="mb-5 flex gap-1 overflow-x-auto border-b border-line print:hidden">
+        {tabs.map((entry) => (
           <NavLink
-            key={t.path}
-            to={`/reports/${t.path}${location.search}`}
+            key={entry.path}
+            to={`/reports/${entry.path}${location.search}`}
             className={({ isActive }) =>
               `-mb-px border-b-2 px-4 py-2 text-sm font-semibold whitespace-nowrap ${
                 isActive ? 'border-link text-link' : 'border-transparent text-muted hover:text-ink'
               }`
             }
           >
-            {t.label}
+            {entry.label}
           </NavLink>
         ))}
       </nav>
@@ -92,8 +93,8 @@ export default function ReportsPage() {
         />
         {tab.bySeason && (
           <div className="w-full max-w-xs">
-            <Select label="Season" value={seasonFilter} onChange={(e) => setFilter('seasonId', e.target.value)}>
-              <option value="">All seasons</option>
+            <Select label={t('Season')} value={seasonFilter} onChange={(e) => setFilter('seasonId', e.target.value)}>
+              <option value="">{t('All seasons')}</option>
               {seasons.data?.content.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}

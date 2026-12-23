@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { getToken } from '../auth/tokenStore'
+import { getLanguage } from '../i18n/i18n'
 import { toApiError } from './errors'
 
 /**
@@ -35,6 +36,8 @@ export function notifyUnauthorized() {
 apiClient.interceptors.request.use((config) => {
   const token = getToken()
   if (token) config.headers.set('Authorization', `Bearer ${token}`)
+  // The backend writes its messages and emails in this language.
+  config.headers.set('Accept-Language', getLanguage())
   return config
 })
 

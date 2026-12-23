@@ -4,6 +4,7 @@ import { formatAmount, formatCount, formatPercent } from '../../utils/format'
 import { SERIES } from './chartColors'
 import { GradeColumns } from './ReportCharts'
 import { ReportTable, ReportView } from './ReportView'
+import { t } from '../../i18n/i18n'
 
 const gradeCell = (g) => (g ? `${formatCount(g.count)} (${formatPercent(g.percent)})` : '—')
 
@@ -18,24 +19,24 @@ export function GradesReport({ filters, names }) {
     <ReportView
       query={query}
       names={{ ...names, withSeason: true }}
-      emptyMessage="No programme offerings match these filters."
-      tiles={(t) => [
-        { label: 'Offerings', value: formatCount(t.offerings) },
-        { label: 'Published results', value: formatCount(t.published) },
-        { label: 'Not yet published', value: formatCount(t.notYetPublished) },
-        { label: 'Average final score', value: formatAmount(t.averageFinalScore) },
+      emptyMessage={t('No programme offerings match these filters.')}
+      tiles={(totals) => [
+        { label: t('Offerings'), value: formatCount(totals.offerings) },
+        { label: t('Published results'), value: formatCount(totals.published) },
+        { label: t('Not yet published'), value: formatCount(totals.notYetPublished) },
+        { label: t('Average final score'), value: formatAmount(totals.averageFinalScore) },
       ]}
       chart={({ totals }) =>
         totals.published > 0 ? (
           <GradeColumns
-            label="Published results per grade"
+            label={t('Published results per grade')}
             grades={totals.grades}
             color={SERIES.blue}
             formatPercent={formatPercent}
           />
         ) : (
           <p className="rounded-xl border border-line bg-card shadow-xs px-4 py-6 text-center text-sm text-muted">
-            No results are published yet, so there is no grade distribution to show.
+            {t('No results are published yet, so there is no grade distribution to show.')}
           </p>
         )
       }
@@ -45,39 +46,43 @@ export function GradesReport({ filters, names }) {
         const find = (list, grade) => list.find((g) => g.grade === grade)
         return (
           <ReportTable
-            caption="Grade distribution per offering"
+            caption={t('Grade distribution per offering')}
             rows={rows}
             rowKey={(r) => r.offeringId}
             totals={totals}
             columns={[
-              { header: 'Offering', cell: (r) => r.programmeName },
-              { header: 'Season', cell: (r) => r.seasonName, total: (t) => `${formatCount(t.offerings)} offerings` },
-              { header: 'District', cell: (r) => r.districtName },
-              { header: 'Field officer', cell: (r) => r.fieldOfficerUsername ?? '—' },
-              { header: 'Active enrolments', numeric: true, cell: (r) => formatCount(r.activeEnrolments) },
+              { header: t('Offering'), cell: (r) => r.programmeName },
               {
-                header: 'Published',
+                header: t('Season'),
+                cell: (r) => r.seasonName,
+                total: (totals) => t('{offerings} offerings', { offerings: formatCount(totals.offerings) }),
+              },
+              { header: t('District'), cell: (r) => r.districtName },
+              { header: t('Field officer'), cell: (r) => r.fieldOfficerUsername ?? '—' },
+              { header: t('Active enrolments'), numeric: true, cell: (r) => formatCount(r.activeEnrolments) },
+              {
+                header: t('Published'),
                 numeric: true,
                 cell: (r) => formatCount(r.published),
-                total: (t) => formatCount(t.published),
+                total: (totals) => formatCount(totals.published),
               },
               {
-                header: 'Not yet published',
+                header: t('Not yet published'),
                 numeric: true,
                 cell: (r) => formatCount(r.notYetPublished),
-                total: (t) => formatCount(t.notYetPublished),
+                total: (totals) => formatCount(totals.notYetPublished),
               },
               {
-                header: 'Average score',
+                header: t('Average score'),
                 numeric: true,
                 cell: (r) => formatAmount(r.averageFinalScore),
-                total: (t) => formatAmount(t.averageFinalScore),
+                total: (totals) => formatAmount(totals.averageFinalScore),
               },
               ...grades.map((grade) => ({
-                header: `Grade ${grade}`,
+                header: t('Grade {grade}', { grade }),
                 numeric: true,
                 cell: (r) => gradeCell(find(r.grades, grade)),
-                total: (t) => gradeCell(find(t.grades, grade)),
+                total: (totals) => gradeCell(find(totals.grades, grade)),
               })),
             ]}
           />

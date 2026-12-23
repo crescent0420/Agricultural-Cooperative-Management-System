@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { t } from '../i18n/i18n'
 
 /**
  * Every failed API call becomes one ApiError, whatever went wrong:
@@ -21,22 +22,22 @@ export class ApiError extends Error {
   }
 }
 
-export const SERVER_UNREACHABLE =
-  'The ACMS server could not be reached. Check your connection, or try again in a moment.'
+export const serverUnreachable = () =>
+  t('The ACMS server could not be reached. Check your connection, or try again in a moment.')
 
 export function toApiError(error) {
   if (error instanceof ApiError) return error
   if (axios.isAxiosError(error)) {
     const response = error.response
-    if (!response) return new ApiError(0, SERVER_UNREACHABLE)
+    if (!response) return new ApiError(0, serverUnreachable())
     const body = response.data
     const message =
       typeof body?.message === 'string' && body.message.length > 0
         ? body.message
         : response.status >= 500
-          ? SERVER_UNREACHABLE
-          : `The request failed (HTTP ${response.status}).`
+          ? serverUnreachable()
+          : t('The request failed (HTTP {status}).', { status: response.status })
     return new ApiError(response.status, message, body?.error?.fieldErrors ?? [])
   }
-  return new ApiError(0, 'Something went wrong. Please try again.')
+  return new ApiError(0, t('Something went wrong. Please try again.'))
 }

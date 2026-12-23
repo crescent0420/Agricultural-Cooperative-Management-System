@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as authApi from '../../api/auth'
-import { ApiError, SERVER_UNREACHABLE } from '../../api/errors'
+import { ApiError, serverUnreachable } from '../../api/errors'
 import { renderRoute } from '../../test/renderRoute'
 import { loginAnswer, registrar } from '../../test/users'
 
@@ -64,7 +64,7 @@ describe('LoginPage', () => {
   })
 
   it('tells the user when the server cannot be reached', async () => {
-    vi.mocked(authApi.login).mockRejectedValue(new ApiError(0, SERVER_UNREACHABLE))
+    vi.mocked(authApi.login).mockRejectedValue(new ApiError(0, serverUnreachable()))
     renderRoute('/login')
 
     await logIn('demo.registrar', 'any-password')

@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { PermitCard } from './PermitCard'
 import { normalizePermitNumber, permitNumberProblem } from './permitNumber'
+import { t } from '../../i18n/i18n'
 
 /**
  * /permits/verify: staff check a permit number at the store (URD FR-PER-03). The backend checks it against
@@ -42,12 +43,12 @@ export function VerifyPermitPage() {
     <>
       <PageHeader
         photo="harvest"
-        title="Verify a permit"
-        description="Type the number printed on the farmer's permit."
+        title={t('Verify a permit')}
+        description={t("Type the number printed on the farmer's permit.")}
       />
       <form onSubmit={check} noValidate className="mb-6 flex max-w-xl flex-wrap items-start gap-3">
         <TextField
-          label="Permit number"
+          label={t('Permit number')}
           className="min-w-64 flex-1"
           placeholder="CP-ABCD-EFGH-JKMN"
           autoComplete="off"
@@ -57,14 +58,14 @@ export function VerifyPermitPage() {
           error={formatError ?? undefined}
         />
         <Button type="submit" loading={busy} className="sm:mt-6">
-          Check
+          {t('Check')}
         </Button>
       </form>
 
       {result?.error && <Alert tone="error">{result.error.message}</Alert>}
       {(v || result?.notFound) && (
         <section
-          aria-label="Verification result"
+          aria-label={t('Verification result')}
           aria-live="polite"
           className={`mb-6 max-w-3xl rounded-xl border-4 p-6 ${
             v?.valid ? 'border-success bg-wash' : 'border-danger bg-danger/5'
@@ -73,9 +74,11 @@ export function VerifyPermitPage() {
           <p className={`text-4xl font-extrabold sm:text-5xl ${v?.valid ? 'text-success' : 'text-danger'}`}>
             {v?.valid ? '✓ VALID' : '✕ NOT VALID'}
           </p>
-          {result.notFound && <p className="mt-3 text-lg">No permit has the number {result.notFound}.</p>}
+          {result.notFound && (
+            <p className="mt-3 text-lg">{t('No permit has the number {notFound}.', { notFound: result.notFound })}</p>
+          )}
           {v && v.problems.length > 0 && (
-            <ul aria-label="Problems" className="mt-3 list-disc space-y-1 pl-6 text-lg text-danger">
+            <ul aria-label={t('Problems')} className="mt-3 list-disc space-y-1 pl-6 text-lg text-danger">
               {v.problems.map((problem) => (
                 <li key={problem}>{problem}</li>
               ))}

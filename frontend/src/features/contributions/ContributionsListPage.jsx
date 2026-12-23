@@ -13,6 +13,7 @@ import { CONTRIBUTION_SORTABLE } from './contributionFields'
 import { ContributionsTable } from './ContributionsTable'
 import { FarmerPicker } from './FarmerPicker'
 import { NewContributionDialog } from './NewContributionDialog'
+import { t } from '../../i18n/i18n'
 
 /**
  * /contributions: every farmer's contribution, by farmer and season (URD FR-FIN-01, FR-FIN-02).
@@ -44,7 +45,12 @@ export function ContributionsListPage() {
     mutationFn: (values) => createContribution(values),
     onSuccess: async (c) => {
       await queryClient.invalidateQueries({ queryKey: ['contributions'] })
-      toast.success(`Contribution of ${c.farmerName} for ${c.seasonName} created`)
+      toast.success(
+        t('Contribution of {farmerName} for {seasonName} created', {
+          farmerName: c.farmerName,
+          seasonName: c.seasonName,
+        }),
+      )
       navigate(`/contributions/${c.id}`)
     },
   })
@@ -53,10 +59,12 @@ export function ContributionsListPage() {
     <>
       <PageHeader
         photo="harvest"
-        title="Contributions"
-        description="What each farmer owes for a season's inputs, what is paid, and what that allows."
+        title={t('Contributions')}
+        description={t("What each farmer owes for a season's inputs, what is paid, and what that allows.")}
         actions={
-          hasPermission('CONTRIBUTION_MANAGE') && <Button onClick={() => setCreating(true)}>New contribution</Button>
+          hasPermission('CONTRIBUTION_MANAGE') && (
+            <Button onClick={() => setCreating(true)}>{t('New contribution')}</Button>
+          )
         }
       />
       <div className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-2">
@@ -76,7 +84,9 @@ export function ContributionsListPage() {
         query={contributions}
         sort={list.params}
         onSort={list.toggleSort}
-        emptyMessage={farmerId || seasonId ? 'No contributions match these filters.' : 'No contributions recorded yet.'}
+        emptyMessage={
+          farmerId || seasonId ? t('No contributions match these filters.') : t('No contributions recorded yet.')
+        }
       />
       <Pagination page={contributions.data} onPage={list.setPage} onSize={list.setSize} />
       {creating && <NewContributionDialog onCreate={create.mutateAsync} onClose={() => setCreating(false)} />}

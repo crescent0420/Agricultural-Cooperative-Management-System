@@ -31,8 +31,7 @@ public class TrainingService extends BaseService {
         String name = request.name().trim();
 
         if (trainingRepository.existsByNameIgnoreCase(name)) {
-            throw new ConflictException(
-                    "Training '" + name + "' already exists.");
+            throw new ConflictException("Training '{0}' already exists.", name);
         }
 
         Training training = new Training(name);
@@ -62,8 +61,7 @@ public class TrainingService extends BaseService {
         String name = request.name().trim();
 
         if (trainingRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
-            throw new ConflictException(
-                    "Training '" + name + "' already exists.");
+            throw new ConflictException("Training '{0}' already exists.", name);
         }
 
         training.setName(name);
@@ -72,7 +70,6 @@ public class TrainingService extends BaseService {
 
     private Training getOrThrow(Long id) {
         return trainingRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Training with id " + id + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Training with id {0} was not found.", id));
     }
 }

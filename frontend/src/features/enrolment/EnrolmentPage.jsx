@@ -8,12 +8,13 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
-import { formatDateTime } from '../../utils/format'
+import { formatDateTime, formatAmount } from '../../utils/format'
 import { ForbiddenPage } from '../errors/ForbiddenPage'
 import { GetPermitDialog } from '../permits/GetPermitDialog'
 import { CancelEnrolmentDialog } from './CancelEnrolmentDialog'
 import { EnrolmentStatusBadge } from './EnrolmentStatusBadge'
 import { useCancelEnrolment } from './useCancelEnrolment'
+import { t } from '../../i18n/i18n'
 
 /**
  * /enrolments/:id: one enrolment (URD FR-ENR-06). A farmer may open only their own; staff only those of
@@ -31,7 +32,7 @@ export function EnrolmentPage() {
   if (enrolment.isPending) {
     return (
       <div className="py-12 text-center text-link">
-        <Spinner label="Loading the enrolment" className="size-8" />
+        <Spinner label={t('Loading the enrolment')} className="size-8" />
       </div>
     )
   }
@@ -43,11 +44,11 @@ export function EnrolmentPage() {
   const e = enrolment.data
   const isStaff = hasPermission('ENROLMENT_LIST_FOR_OFFERING')
   const back = isStaff
-    ? { to: `/offerings/${e.offeringId}/enrolments`, label: '← Offering enrolments' }
-    : { to: '/my/enrolments', label: '← My enrolments' }
+    ? { to: `/offerings/${e.offeringId}/enrolments`, label: t('← Offering enrolments') }
+    : { to: '/my/enrolments', label: t('← My enrolments') }
   const rows = [
     {
-      label: 'Farmer',
+      label: t('Farmer'),
       value:
         hasPermission('FARMER_READ') && isStaff ? (
           <Link to={`/farmers/${e.farmerId}`} className="font-medium text-link hover:underline">
@@ -57,9 +58,9 @@ export function EnrolmentPage() {
           e.farmerName
         ),
     },
-    { label: 'Membership number', value: <span className="font-mono">{e.membershipNumber}</span> },
+    { label: t('Membership number'), value: <span className="font-mono">{e.membershipNumber}</span> },
     {
-      label: 'Crop programme',
+      label: t('Crop programme'),
       value: isStaff ? (
         <Link to={`/offerings/${e.offeringId}`} className="font-medium text-link hover:underline">
           {e.programmeName}
@@ -68,14 +69,14 @@ export function EnrolmentPage() {
         e.programmeName
       ),
     },
-    { label: 'Season', value: e.seasonName },
-    { label: 'Hectares', value: `${e.hectares} ha` },
-    { label: 'Status', value: <EnrolmentStatusBadge status={e.status} /> },
-    { label: 'Enrolled', value: formatDateTime(e.enrolledAt) },
+    { label: t('Season'), value: e.seasonName },
+    { label: t('Hectares'), value: t('{hectares} ha', { hectares: formatAmount(e.hectares) }) },
+    { label: t('Status'), value: <EnrolmentStatusBadge status={e.status} /> },
+    { label: t('Enrolled'), value: formatDateTime(e.enrolledAt) },
   ]
   if (e.status === 'CANCELLED') {
-    rows.push({ label: 'Cancelled', value: formatDateTime(e.cancelledAt) })
-    rows.push({ label: 'Reason', value: e.cancellationReason ?? '—' })
+    rows.push({ label: t('Cancelled'), value: formatDateTime(e.cancelledAt) })
+    rows.push({ label: t('Reason'), value: e.cancellationReason ?? '—' })
   }
 
   return (
@@ -85,14 +86,16 @@ export function EnrolmentPage() {
       </Link>
       <PageHeader
         title={`${e.programmeName}, ${e.seasonName}`}
-        description={`Enrolment of ${e.farmerName}`}
+        description={t('Enrolment of {farmerName}', { farmerName: e.farmerName })}
         actions={
           e.status === 'ENROLLED' && (
             <>
-              {hasPermission('PERMIT_GENERATE') && <Button onClick={() => setGettingPermit(true)}>Get permit</Button>}
+              {hasPermission('PERMIT_GENERATE') && (
+                <Button onClick={() => setGettingPermit(true)}>{t('Get permit')}</Button>
+              )}
               {hasPermission('ENROLMENT_CANCEL') && (
                 <Button variant="secondary" onClick={() => setCancelling(true)}>
-                  Cancel enrolment
+                  {t('Cancel enrolment')}
                 </Button>
               )}
             </>

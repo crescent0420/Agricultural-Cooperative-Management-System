@@ -4,6 +4,7 @@ import { LazyOutlet } from './LazyOutlet'
 import { PhotoCredits } from './PhotoCredits'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
+import { t } from '../../i18n/i18n'
 
 const SIZE_KEY = 'acms.sidebar'
 
@@ -50,7 +51,7 @@ export function AppShell() {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2 focus:text-ink"
       >
-        Skip to content
+        {t('Skip to content')}
       </a>
       <TopBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen(!menuOpen)} />
 
@@ -65,7 +66,7 @@ export function AppShell() {
           <div className="fixed inset-0 z-20 lg:hidden">
             <button
               type="button"
-              aria-label="Close menu"
+              aria-label={t('Close menu')}
               className="absolute inset-0 bg-black/60"
               onClick={() => setMenuOpen(false)}
             />

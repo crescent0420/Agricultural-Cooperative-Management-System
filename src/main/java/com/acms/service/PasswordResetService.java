@@ -2,6 +2,7 @@ package com.acms.service;
 
 import com.acms.common.BaseService;
 import com.acms.common.MessageResponse;
+import com.acms.common.Messages;
 import com.acms.dto.ForgotPasswordRequest;
 import com.acms.dto.ResetPasswordRequest;
 import com.acms.entity.AppUser;
@@ -110,7 +111,8 @@ public class PasswordResetService extends BaseService {
         audit(true, user, "Password reset link emailed");
         // Sent by AccountEmailSender only AFTER this transaction commits.
         eventPublisher.publishEvent(new PasswordResetRequestedEvent(
-                user.getUsername(), user.getEmail(), rawToken, LINK_VALIDITY.toMinutes()));
+                user.getUsername(), user.getEmail(), rawToken, LINK_VALIDITY.toMinutes(),
+                Messages.currentLanguage()));
     }
 
     private void audit(boolean linkSent, AppUser user, String details) {

@@ -11,9 +11,10 @@ import { Pagination } from '../../components/ui/Pagination'
 import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
 import { usePagedList } from '../../hooks/usePagedList'
-import { formatDate } from '../../utils/format'
+import { formatDate, formatAmount } from '../../utils/format'
 import { SeasonDialog } from './SeasonDialog'
 import { WindowBadge } from './WindowBadge'
+import { t } from '../../i18n/i18n'
 
 /** The fields GET /api/seasons can sort by (SeasonService.SEASON_SORT_FIELDS). */
 const SORTABLE = ['id', 'name', 'startsOn', 'endsOn', 'createdAt']
@@ -52,7 +53,7 @@ export function SeasonsListPage() {
     mutationFn: (values) => createSeason(values),
     onSuccess: async (s) => {
       await queryClient.invalidateQueries({ queryKey: ['seasons'] })
-      toast.success(`Season ${s.name} created`)
+      toast.success(t('Season {name} created', { name: s.name }))
     },
   })
 
@@ -60,38 +61,43 @@ export function SeasonsListPage() {
     <>
       <PageHeader
         photo="maize"
-        title="Seasons"
-        description="Growing seasons, their land limit per farmer and their enrolment windows."
-        actions={canManage && <Button onClick={() => setCreating(true)}>New season</Button>}
+        title={t('Seasons')}
+        description={t('Growing seasons, their land limit per farmer and their enrolment windows.')}
+        actions={canManage && <Button onClick={() => setCreating(true)}>{t('New season')}</Button>}
       />
       <form
         role="search"
-        aria-label="Search seasons"
+        aria-label={t('Search seasons')}
         onSubmit={search}
         className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-2 lg:grid-cols-3"
       >
-        <TextField label="Season name" placeholder="e.g. 2026" value={text} onChange={(e) => setText(e.target.value)} />
+        <TextField
+          label={t('Season name')}
+          placeholder="e.g. 2026"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
         <Select
-          label="Enrolment window"
+          label={t('Enrolment window')}
           value={enrolment}
           onChange={(e) => list.setFilter('enrolment', e.target.value)}
         >
-          <option value="">All seasons</option>
-          <option value="open">Open</option>
-          <option value="closed">Closed</option>
+          <option value="">{t('All seasons')}</option>
+          <option value="open">{t('Open')}</option>
+          <option value="closed">{t('Closed')}</option>
         </Select>
         <div className="flex items-end gap-2">
-          <Button type="submit">Search</Button>
+          <Button type="submit">{t('Search')}</Button>
           <Button variant="secondary" onClick={clear}>
-            Clear
+            {t('Clear')}
           </Button>
         </div>
       </form>
       <DataTable
-        caption="Seasons"
+        caption={t('Seasons')}
         columns={[
           {
-            header: 'Name',
+            header: t('Name'),
             sortField: 'name',
             cell: (s) => (
               <Link to={`/seasons/${s.id}`} className="font-medium text-link hover:underline">
@@ -99,17 +105,17 @@ export function SeasonsListPage() {
               </Link>
             ),
           },
-          { header: 'Starts', sortField: 'startsOn', cell: (s) => formatDate(s.startsOn) },
-          { header: 'Ends', sortField: 'endsOn', cell: (s) => formatDate(s.endsOn) },
-          { header: 'Land limit (ha)', className: 'text-right', cell: (s) => s.maxLandHectares },
-          { header: 'Distribution', cell: (s) => formatDate(s.distributionDate) },
-          { header: 'Enrolment', cell: (s) => <WindowBadge open={s.enrolmentOpen} /> },
+          { header: t('Starts'), sortField: 'startsOn', cell: (s) => formatDate(s.startsOn) },
+          { header: t('Ends'), sortField: 'endsOn', cell: (s) => formatDate(s.endsOn) },
+          { header: t('Land limit (ha)'), className: 'text-right', cell: (s) => formatAmount(s.maxLandHectares) },
+          { header: t('Distribution'), cell: (s) => formatDate(s.distributionDate) },
+          { header: t('Enrolment'), cell: (s) => <WindowBadge open={s.enrolmentOpen} /> },
         ]}
         rows={seasons.data?.content}
         rowKey={(s) => s.id}
         loading={seasons.isPending}
         error={seasons.error}
-        emptyMessage={searching ? 'No seasons match this search.' : 'No seasons yet.'}
+        emptyMessage={searching ? t('No seasons match this search.') : t('No seasons yet.')}
         sort={list.params}
         onSort={list.toggleSort}
       />

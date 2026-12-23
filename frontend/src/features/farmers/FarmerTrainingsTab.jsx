@@ -8,6 +8,7 @@ import { useTrainingOptions } from '../reference/useReferenceOptions'
 import { RecordTrainingDialog } from './RecordTrainingDialog'
 import { TrainingRecordsTable } from './TrainingRecordsTable'
 import { useFarmer } from './useFarmer'
+import { t } from '../../i18n/i18n'
 
 /** Trainings tab: completed trainings; Record training for the Registrar (URD FR-FAR-06, FR-FAR-07). */
 export function FarmerTrainingsTab() {
@@ -25,15 +26,15 @@ export function FarmerTrainingsTab() {
       // Also refreshes the missing-prerequisites answers, which depend on these records.
       await queryClient.invalidateQueries({ queryKey: ['farmers', 'trainings', farmer.id] })
       await queryClient.invalidateQueries({ queryKey: ['farmers', 'missing', farmer.id] })
-      toast.success(`${saved.trainingName} recorded`)
+      toast.success(t('{trainingName} recorded', { trainingName: saved.trainingName }))
     },
   })
 
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Completed trainings</h2>
-        {canRecord && <Button onClick={() => setRecording(true)}>Record training</Button>}
+        <h2 className="text-lg font-semibold">{t('Completed trainings')}</h2>
+        {canRecord && <Button onClick={() => setRecording(true)}>{t('Record training')}</Button>}
       </div>
       <TrainingRecordsTable farmerId={farmer.id} />
       {recording && (

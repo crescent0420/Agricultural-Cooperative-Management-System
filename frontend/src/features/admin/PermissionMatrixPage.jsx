@@ -6,6 +6,7 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { PageSpinner } from '../../components/ui/Spinner'
 import { ROLE_LABELS } from '../../types/auth'
+import { t } from '../../i18n/i18n'
 
 /**
  * /permissions: which role may do what, read-only, exactly as the backend's PermissionMatrix (FR-ADM-07).
@@ -15,7 +16,7 @@ export function PermissionMatrixPage() {
   const { user } = useAuth()
   const matrix = useQuery({ queryKey: ['permissions'], queryFn: getPermissionMatrix, staleTime: Infinity })
 
-  if (matrix.isPending) return <PageSpinner label="Loading the permission matrix" />
+  if (matrix.isPending) return <PageSpinner label={t('Loading the permission matrix')} />
   if (matrix.error) return <Alert tone="error">{matrix.error.message}</Alert>
 
   const roles = Object.keys(matrix.data.byRole)
@@ -30,28 +31,32 @@ export function PermissionMatrixPage() {
   return (
     <>
       <PageHeader
-        title="Permission matrix"
-        description={`What each role may do. Your role, ${ROLE_LABELS[user?.role] ?? ''}, holds ${matrix.data.byRole[user?.role]?.length ?? 0} of ${matrix.data.rows.length} permissions.`}
+        title={t('Permission matrix')}
+        description={t('What each role may do. Your role, {role}, holds {held} of {total} permissions.', {
+          role: ROLE_LABELS[user?.role] ?? '',
+          held: matrix.data.byRole[user?.role]?.length ?? 0,
+          total: matrix.data.rows.length,
+        })}
       />
       {/* relative: the hidden "Yes"/"No" texts are positioned absolutely; without it they escaped the scroll box
           and made the whole page wider than a phone (found by the responsive end-to-end test). */}
       <div
         role="region"
-        aria-label="Permission table"
+        aria-label={t('Permission table')}
         tabIndex={0}
         className="relative overflow-x-auto rounded-xl border border-line bg-card shadow-xs"
       >
         <table className="min-w-full text-left text-sm">
-          <caption className="sr-only">Permission matrix</caption>
+          <caption className="sr-only">{t('Permission matrix')}</caption>
           <thead className="border-b border-line bg-surface text-xs font-semibold text-muted">
             <tr>
               <th scope="col" className="px-4 py-3">
-                Permission
+                {t('Permission')}
               </th>
               {roles.map((role) => (
                 <th key={role} scope="col" className={`px-3 py-3 text-center ${mine(role) ? 'bg-wash text-link' : ''}`}>
                   {ROLE_LABELS[role] ?? role}
-                  {mine(role) && <span className="block text-[10px] normal-case">(you)</span>}
+                  {mine(role) && <span className="block text-[10px] normal-case">{t('(you)')}</span>}
                 </th>
               ))}
             </tr>
@@ -77,12 +82,12 @@ export function PermissionMatrixPage() {
                           {has ? (
                             <span className="font-semibold text-link">
                               <span aria-hidden="true">✓</span>
-                              <span className="sr-only">Yes</span>
+                              <span className="sr-only">{t('Yes')}</span>
                             </span>
                           ) : (
                             <span className="text-muted">
                               <span aria-hidden="true">·</span>
-                              <span className="sr-only">No</span>
+                              <span className="sr-only">{t('No')}</span>
                             </span>
                           )}
                         </td>

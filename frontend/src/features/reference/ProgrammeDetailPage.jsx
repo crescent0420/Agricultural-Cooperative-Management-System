@@ -15,6 +15,7 @@ import { PageSpinner } from '../../components/ui/Spinner'
 import { ForbiddenPage } from '../errors/ForbiddenPage'
 import { NameDialog } from './NameDialog'
 import { useTrainingOptions } from './useReferenceOptions'
+import { t, tx } from '../../i18n/i18n'
 
 /** /reference/programmes/:id: a crop programme and its prerequisite trainings (URD FR-REF-04, FR-REF-05). */
 export function ProgrammeDetailPage() {
@@ -38,7 +39,7 @@ export function ProgrammeDetailPage() {
       setSelectedTraining('')
       setActionError(null)
       await refresh()
-      toast.success('Prerequisite training added')
+      toast.success(t('Prerequisite training added'))
     },
     onError: (error) => setActionError(toApiError(error)),
   })
@@ -48,7 +49,7 @@ export function ProgrammeDetailPage() {
       setRemoving(null)
       setActionError(null)
       await refresh()
-      toast.success('Prerequisite training removed')
+      toast.success(t('Prerequisite training removed'))
     },
     onError: (error) => {
       setRemoving(null)
@@ -59,41 +60,41 @@ export function ProgrammeDetailPage() {
     mutationFn: (name) => renameProgramme(id, name),
     onSuccess: async (p) => {
       await refresh()
-      toast.success(`Crop programme renamed to ${p.name}`)
+      toast.success(t('Crop programme renamed to {name}', { name: p.name }))
     },
   })
 
-  if (programme.isPending) return <PageSpinner label="Loading the crop programme" />
+  if (programme.isPending) return <PageSpinner label={t('Loading the crop programme')} />
   if (programme.error) {
     const error = toApiError(programme.error)
     return error.status === 403 ? <ForbiddenPage /> : <Alert tone="error">{error.message}</Alert>
   }
 
   const p = programme.data
-  const linked = new Set(p.prerequisites.map((t) => t.id))
-  const available = (trainings.data?.content ?? []).filter((t) => !linked.has(t.id))
+  const linked = new Set(p.prerequisites.map((training) => training.id))
+  const available = (trainings.data?.content ?? []).filter((training) => !linked.has(training.id))
 
   return (
     <>
       <Link to="/reference/programmes" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
-        ← Crop programmes
+        {t('← Crop programmes')}
       </Link>
       <PageHeader
         title={p.name}
-        description={`Crop programme of ${p.districtName} district`}
+        description={t('Crop programme of {districtName} district', { districtName: p.districtName })}
         actions={
           canManage && (
             <Button variant="secondary" onClick={() => setRenaming(true)}>
-              Rename
+              {t('Rename')}
             </Button>
           )
         }
       />
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Prerequisite trainings</h2>
+        <h2 className="text-lg font-semibold">{t('Prerequisite trainings')}</h2>
         <p className="text-sm text-muted">
-          A farmer must have completed all of these trainings to enrol in this programme.
+          {t('A farmer must have completed all of these trainings to enrol in this programme.')}
         </p>
         {actionError && <Alert tone="error">{actionError.message}</Alert>}
 
@@ -106,38 +107,42 @@ export function ProgrammeDetailPage() {
             }}
           >
             <Select
-              label="Training to add"
+              label={t('Training to add')}
               className="min-w-64"
               value={selectedTraining}
               onChange={(e) => setSelectedTraining(e.target.value)}
             >
               <option value="">
-                {available.length === 0 ? 'All trainings are already linked' : 'Choose a training…'}
+                {available.length === 0 ? t('All trainings are already linked') : t('Choose a training…')}
               </option>
-              {available.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
+              {available.map((training) => (
+                <option key={training.id} value={training.id}>
+                  {training.name}
                 </option>
               ))}
             </Select>
             <Button type="submit" disabled={!selectedTraining} loading={add.isPending}>
-              Add training
+              {t('Add training')}
             </Button>
           </form>
         )}
 
         <DataTable
-          caption="Prerequisite trainings"
+          caption={t('Prerequisite trainings')}
           columns={[
-            { header: 'Training', cell: (t) => <span className="font-medium">{t.name}</span> },
+            { header: t('Training'), cell: (training) => <span className="font-medium">{training.name}</span> },
             ...(canManage
               ? [
                   {
-                    header: 'Actions',
+                    header: t('Actions'),
                     className: 'text-right',
-                    cell: (t) => (
-                      <Button variant="link" onClick={() => setRemoving(t)} aria-label={`Remove ${t.name}`}>
-                        Remove
+                    cell: (training) => (
+                      <Button
+                        variant="link"
+                        onClick={() => setRemoving(training)}
+                        aria-label={t('Remove {name}', { name: training.name })}
+                      >
+                        {t('Remove')}
                       </Button>
                     ),
                   },
@@ -145,25 +150,28 @@ export function ProgrammeDetailPage() {
               : []),
           ]}
           rows={p.prerequisites}
-          rowKey={(t) => t.id}
-          emptyMessage="No prerequisite trainings: any active farmer may enrol."
+          rowKey={(training) => training.id}
+          emptyMessage={t('No prerequisite trainings: any active farmer may enrol.')}
         />
       </section>
 
       <ConfirmDialog
         open={removing !== null}
-        title="Remove prerequisite training?"
-        confirmLabel="Remove"
+        title={t('Remove prerequisite training?')}
+        confirmLabel={t('Remove')}
         busy={remove.isPending}
         onConfirm={() => removing && remove.mutate(removing.id)}
         onCancel={() => setRemoving(null)}
       >
-        Farmers will no longer need <strong>{removing?.name}</strong> to enrol in {p.name}.
+        {tx('Farmers will no longer need {training} to enrol in {programme}.', {
+          training: <strong>{removing?.name}</strong>,
+          programme: p.name,
+        })}
       </ConfirmDialog>
       {renaming && (
         <NameDialog
-          title={`Rename ${p.name}`}
-          submitLabel="Save"
+          title={t('Rename {name}', { name: p.name })}
+          submitLabel={t('Save')}
           maxLength={150}
           initial={{ name: p.name }}
           onSubmit={({ name }) => rename.mutateAsync(name)}

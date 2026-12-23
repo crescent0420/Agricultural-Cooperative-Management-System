@@ -8,6 +8,7 @@ import { Button } from '../../components/ui/Button'
 import { PasswordField } from '../../components/ui/PasswordField'
 import { TextField } from '../../components/ui/TextField'
 import { AuthLayout } from './AuthLayout'
+import { t, tx } from '../../i18n/i18n'
 
 /** Where to go after login: the page the user was sent away from, or home. */
 function useReturnPath() {
@@ -48,51 +49,54 @@ export function LoginPage() {
   })
 
   return (
-    <AuthLayout title="Log in" intro="Use the account given to you by the system administrator.">
+    <AuthLayout title={t('Log in')} intro={t('Use the account given to you by the system administrator.')}>
       <div className="space-y-4">
         {notice === 'session-expired' && !failure && (
-          <Alert tone="warning">Your session has expired. Please log in again.</Alert>
+          <Alert tone="warning">{t('Your session has expired. Please log in again.')}</Alert>
         )}
         {notice === 'password-changed' && !failure && (
-          <Alert tone="success">Your password was changed. Please log in with your new password.</Alert>
+          <Alert tone="success">{t('Your password was changed. Please log in with your new password.')}</Alert>
         )}
         {failure && <Alert tone="error">{failure.message}</Alert>}
 
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <TextField
-            label="Username"
+            label={t('Username')}
             autoComplete="username"
             autoFocus
             error={errors.username?.message}
             {...register('username', {
-              required: 'Enter your username.',
-              maxLength: { value: 100, message: 'A username has at most 100 characters.' },
+              required: t('Enter your username.'),
+              maxLength: { value: 100, message: t('A username has at most 100 characters.') },
             })}
           />
           <PasswordField
-            label="Password"
+            label={t('Password')}
             autoComplete="current-password"
             error={errors.password?.message}
             {...register('password', {
-              required: 'Enter your password.',
-              maxLength: { value: 72, message: 'A password has at most 72 characters.' },
+              required: t('Enter your password.'),
+              maxLength: { value: 72, message: t('A password has at most 72 characters.') },
             })}
           />
           <Button type="submit" fullWidth loading={isSubmitting}>
-            Log in
+            {t('Log in')}
           </Button>
         </form>
 
         <p className="text-sm">
           <Link to="/forgot-password" className="font-semibold text-link hover:underline">
-            Forgot your password?
+            {t('Forgot your password?')}
           </Link>
         </p>
         <p className="text-sm text-muted">
-          Farmer without an account?{' '}
-          <Link to="/register" className="font-semibold text-link hover:underline">
-            Register
-          </Link>
+          {tx('Farmer without an account? {link}', {
+            link: (
+              <Link to="/register" className="font-semibold text-link hover:underline">
+                {t('Register')}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     </AuthLayout>

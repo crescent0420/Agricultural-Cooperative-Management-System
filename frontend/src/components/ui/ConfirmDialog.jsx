@@ -1,5 +1,6 @@
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { t } from '../../i18n/i18n'
 
 /** "Are you sure?" before an action that removes or changes something important (URD NFR-05). */
 export function ConfirmDialog({ open, title, children, confirmLabel, busy, onConfirm, onCancel }) {
@@ -11,7 +12,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, busy, onCon
       footer={
         <>
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button onClick={onConfirm} loading={busy}>
             {confirmLabel}

@@ -7,6 +7,7 @@ import { Dialog } from '../../components/ui/Dialog'
 import { TextField } from '../../components/ui/TextField'
 import { applyFieldErrors } from '../../utils/formErrors'
 import { fullNameRules, phoneOrNull, phoneRules } from './farmerRules'
+import { t } from '../../i18n/i18n'
 
 /**
  * Edit a farmer's name and phone (URD FR-FAR-04). The national ID and the cooperative cannot be changed:
@@ -35,29 +36,31 @@ export function EditFarmerDialog({ farmer, onSave, onClose }) {
   return (
     <Dialog
       open
-      title={`Edit ${farmer.fullName}`}
+      title={t('Edit {fullName}', { fullName: farmer.fullName })}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" form="edit-farmer-form" loading={isSubmitting}>
-            Save
+            {t('Save')}
           </Button>
         </>
       }
     >
       <form id="edit-farmer-form" onSubmit={submit} noValidate className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
-        <TextField label="Full name" error={errors.fullName?.message} {...register('fullName', fullNameRules)} />
+        <TextField label={t('Full name')} error={errors.fullName?.message} {...register('fullName', fullNameRules)} />
         <TextField
-          label="Phone number (optional)"
+          label={t('Phone number (optional)')}
           type="tel"
           error={errors.phoneNumber?.message}
           {...register('phoneNumber', phoneRules)}
         />
-        <p className="text-xs text-muted">The national ID and the cooperative cannot be changed after registration.</p>
+        <p className="text-xs text-muted">
+          {t('The national ID and the cooperative cannot be changed after registration.')}
+        </p>
       </form>
     </Dialog>
   )

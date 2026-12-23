@@ -5,6 +5,7 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
 import { PermitCard } from './PermitCard'
+import { t } from '../../i18n/i18n'
 
 const ALL = { page: 0, size: 100, sortBy: 'issuedAt', direction: 'desc' }
 
@@ -19,13 +20,13 @@ export function MyPermitsPage() {
     <>
       <div className="print:hidden">
         <PageHeader
-          title="My permits"
-          description="Show the permit number at the store on the distribution day."
+          title={t('My permits')}
+          description={t('Show the permit number at the store on the distribution day.')}
           actions={
             list.length > 0 && (
               <span>
                 <Button variant="secondary" onClick={() => window.print()}>
-                  Print
+                  {t('Print')}
                 </Button>
               </span>
             )
@@ -34,13 +35,13 @@ export function MyPermitsPage() {
       </div>
       {permits.isPending ? (
         <div className="py-12 text-center text-link">
-          <Spinner label="Loading your permits" className="size-8" />
+          <Spinner label={t('Loading your permits')} className="size-8" />
         </div>
       ) : permits.error ? (
         <Alert tone="error">{permits.error.message}</Alert>
       ) : list.length === 0 ? (
         <p className="rounded-xl border border-line bg-card shadow-xs px-4 py-8 text-center text-muted">
-          No permits yet. Get one from My enrolments once your contribution is fully paid.
+          {t('No permits yet. Get one from My enrolments once your contribution is fully paid.')}
         </p>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2 print:block print:space-y-4 print:*:break-inside-avoid">

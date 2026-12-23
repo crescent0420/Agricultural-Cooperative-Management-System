@@ -89,7 +89,8 @@ public class LoginAttemptLimiter {
     private static TooManyRequestsException tooMany(Attempts entry, Instant now) {
         long seconds = Math.max(1, Duration.between(now, entry.last().plus(BLOCK_TIME)).toSeconds());
         long minutes = (seconds + 59) / 60;
-        return new TooManyRequestsException("Too many wrong passwords. Try again in " + minutes
-                + (minutes == 1 ? " minute" : " minutes") + ", or reset your password.", seconds);
+        return new TooManyRequestsException(seconds, minutes == 1
+                ? "Too many wrong passwords. Try again in 1 minute, or reset your password."
+                : "Too many wrong passwords. Try again in {0} minutes, or reset your password.", minutes);
     }
 }

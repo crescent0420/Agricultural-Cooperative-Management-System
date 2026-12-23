@@ -3,7 +3,8 @@ import { Select } from '../../components/ui/Select'
 import { ROLE_LABELS } from '../../types/auth'
 import { FarmerPicker } from '../contributions/FarmerPicker'
 import { useDistrictOptions } from '../reference/useReferenceOptions'
-import { FARMER_REQUIRED, roleScope, ROLES } from './accountRules'
+import { farmerRequired, roleScope, ROLES } from './accountRules'
+import { t } from '../../i18n/i18n'
 
 /**
  * Role, then what the role is attached to (FR-ADM-02, 03): a district for Field Officers and Agronomists,
@@ -17,8 +18,8 @@ export function AccountRoleFields({ register, control, errors }) {
 
   return (
     <>
-      <Select label="Role" error={errors.role?.message} {...register('role', { required: 'Choose a role.' })}>
-        <option value="">Choose a role…</option>
+      <Select label={t('Role')} error={errors.role?.message} {...register('role', { required: t('Choose a role.') })}>
+        <option value="">{t('Choose a role…')}</option>
         {ROLES.map((r) => (
           <option key={r} value={r}>
             {ROLE_LABELS[r]}
@@ -27,14 +28,16 @@ export function AccountRoleFields({ register, control, errors }) {
       </Select>
       {scope === 'district' && (
         <Select
-          label="District"
-          hint={`A ${ROLE_LABELS[role]} works only with this district's farmers and offerings.`}
+          label={t('District')}
+          hint={t("A {role} works only with this district's farmers and offerings.", {
+            role: ROLE_LABELS[role],
+          })}
           error={errors.districtId?.message}
           {...register('districtId', {
-            validate: (value, all) => roleScope(all.role) !== 'district' || Boolean(value) || 'Choose a district.',
+            validate: (value, all) => roleScope(all.role) !== 'district' || Boolean(value) || t('Choose a district.'),
           })}
         >
-          <option value="">Choose a district…</option>
+          <option value="">{t('Choose a district…')}</option>
           {districts.data?.content.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -46,14 +49,14 @@ export function AccountRoleFields({ register, control, errors }) {
         <Controller
           name="farmer"
           control={control}
-          rules={{ validate: (value, all) => roleScope(all.role) !== 'farmer' || value != null || FARMER_REQUIRED }}
+          rules={{ validate: (value, all) => roleScope(all.role) !== 'farmer' || value != null || farmerRequired() }}
           render={({ field }) => (
             <FarmerPicker
-              label="Farmer record"
+              label={t('Farmer record')}
               value={field.value}
               onChange={field.onChange}
               error={errors.farmer?.message}
-              hint="Search the registered farmers by name or membership number."
+              hint={t('Search the registered farmers by name or membership number.')}
             />
           )}
         />

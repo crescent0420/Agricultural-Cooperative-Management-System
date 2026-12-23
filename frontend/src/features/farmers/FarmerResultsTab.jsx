@@ -4,13 +4,24 @@ import { listFarmerResults } from '../../api/farmers'
 import { DataTable } from '../../components/ui/DataTable'
 import { Pagination } from '../../components/ui/Pagination'
 import { usePagedList } from '../../hooks/usePagedList'
-import { formatDate } from '../../utils/format'
+import { formatDate, formatAmount } from '../../utils/format'
 import { useFarmer } from './useFarmer'
+import { t } from '../../i18n/i18n'
 
 /** The fields GET /api/farmers/{id}/results can sort by (ResultService.SORTABLE_FIELDS). */
 const SORTABLE = ['id', 'createdAt', 'finalScore', 'status']
 
-const RESULT_STATUS = { DRAFT: 'Draft', SUBMITTED: 'Submitted', PUBLISHED: 'Published' }
+const RESULT_STATUS = {
+  get DRAFT() {
+    return t('Draft')
+  },
+  get SUBMITTED() {
+    return t('Submitted')
+  },
+  get PUBLISHED() {
+    return t('Published')
+  },
+}
 
 /**
  * Results tab (URD FR-FAR-09), read-only. The backend decides which results appear: a Field Officer sees
@@ -27,34 +38,34 @@ export function FarmerResultsTab() {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold">Season results</h2>
+      <h2 className="text-lg font-semibold">{t('Season results')}</h2>
       <DataTable
-        caption="Season results"
+        caption={t('Season results')}
         columns={[
           {
-            header: 'Programme',
+            header: t('Programme'),
             cell: (r) => (
               <Link to={`/results/${r.id}`} className="font-medium text-link hover:underline">
                 {r.programmeName}
               </Link>
             ),
           },
-          { header: 'Season', cell: (r) => r.seasonName },
-          { header: 'Status', sortField: 'status', cell: (r) => RESULT_STATUS[r.status] ?? r.status },
+          { header: t('Season'), cell: (r) => r.seasonName },
+          { header: t('Status'), sortField: 'status', cell: (r) => RESULT_STATUS[r.status] ?? r.status },
           {
-            header: 'Final score',
+            header: t('Final score'),
             sortField: 'finalScore',
             className: 'text-right',
-            cell: (r) => (r.finalScore == null ? '—' : r.finalScore),
+            cell: (r) => formatAmount(r.finalScore),
           },
-          { header: 'Grade', cell: (r) => r.grade ?? '—' },
-          { header: 'Published', cell: (r) => formatDate(r.publishedAt) },
+          { header: t('Grade'), cell: (r) => r.grade ?? '—' },
+          { header: t('Published'), cell: (r) => formatDate(r.publishedAt) },
         ]}
         rows={results.data?.content}
         rowKey={(r) => r.id}
         loading={results.isPending}
         error={results.error}
-        emptyMessage="No results you can see for this farmer yet."
+        emptyMessage={t('No results you can see for this farmer yet.')}
         sort={list.params}
         onSort={list.toggleSort}
       />

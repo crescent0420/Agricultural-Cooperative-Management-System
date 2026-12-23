@@ -67,8 +67,8 @@ public class PaymentService extends BaseService {
         if (existing.isPresent()) {
             Payment original = existing.get();
             if (!original.isSameRequest(obligationId, request.amount(), request.method())) {
-                throw new ConflictException("transactionReference '" + reference
-                        + "' was already used for a different payment.");
+                throw new ConflictException(
+                        "transactionReference '{0}' was already used for a different payment.", reference);
             }
             audit(AuditEventType.PAYMENT_REQUEST_REPEATED, actor, original.getId(),
                     "Repeated request " + reference + " answered with existing payment " + original.getId());
@@ -79,9 +79,10 @@ public class PaymentService extends BaseService {
                 .orElseThrow(() -> ContributionService.notFound(obligationId));
         ContributionBalance balance = contributionService.balanceOf(obligation);
         if (request.amount().compareTo(balance.requestable()) > 0) {
-            throw new BusinessRuleException("amount " + request.amount() + " is more than can still be paid: "
-                    + balance.outstanding() + " outstanding, of which " + balance.pending()
-                    + " is already waiting for confirmation.");
+            throw new BusinessRuleException(
+                    "amount {0} is more than can still be paid: {1} outstanding, of which {2} is already "
+                            + "waiting for confirmation.",
+                    request.amount(), balance.outstanding(), balance.pending());
         }
 
         Payment payment = paymentRepository.saveAndFlush(
@@ -105,17 +106,19 @@ public class PaymentService extends BaseService {
             if (reference.equals(payment.getProviderReference())) {
                 return PaymentResponse.from(payment);
             }
-            throw new ConflictException("Payment " + paymentId + " is already confirmed with another provider reference.");
+            throw new ConflictException(
+                    "Payment {0} is already confirmed with another provider reference.", paymentId);
         }
         if (payment.getStatus() == PaymentStatus.FAILED) {
-            throw new ConflictException("Payment " + paymentId + " has failed and can no longer be confirmed.");
+            throw new ConflictException("Payment {0} has failed and can no longer be confirmed.", paymentId);
         }
 
         // The amount owed may have been lowered since the request: never confirm more than is owed.
         ContributionBalance balance = contributionService.balanceOf(payment.getObligation());
         if (payment.getAmount().compareTo(balance.outstanding()) > 0) {
-            throw new BusinessRuleException("Confirming " + payment.getAmount() + " would pay more than the "
-                    + balance.outstanding() + " outstanding.");
+            throw new BusinessRuleException(
+                    "Confirming {0} would pay more than the {1} outstanding.",
+                    payment.getAmount(), balance.outstanding());
         }
 
         AppUser actor = farmerAccessService.getCurrentUser();
@@ -130,8 +133,8 @@ public class PaymentService extends BaseService {
     public PaymentResponse fail(Long paymentId, String reason) {
         Payment payment = lockContributionAndLoad(paymentId);
         if (payment.getStatus() != PaymentStatus.PENDING) {
-            throw new ConflictException("Payment " + paymentId + " is " + payment.getStatus()
-                    + "; only a PENDING payment can fail.");
+            throw new ConflictException(
+                    "Payment {0} is {1}; only a PENDING payment can fail.", paymentId, payment.getStatus());
         }
         AppUser actor = farmerAccessService.getCurrentUser();
         String cleanReason = reason.trim();
@@ -178,6 +181,6 @@ public class PaymentService extends BaseService {
     }
 
     private static ResourceNotFoundException notFound(Long paymentId) {
-        return new ResourceNotFoundException("Payment with id " + paymentId + " was not found.");
+        return new ResourceNotFoundException("Payment with id {0} was not found.", paymentId);
     }
 }

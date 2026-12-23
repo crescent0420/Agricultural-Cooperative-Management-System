@@ -53,7 +53,7 @@ public class SeasonService extends BaseService {
         String name = request.name().trim();
         validateDates(request);
         if (seasonRepository.existsByNameIgnoreCase(name)) {
-            throw new ConflictException("Season '" + name + "' already exists.");
+            throw new ConflictException("Season '{0}' already exists.", name);
         }
         Season saved = seasonRepository.save(new Season(name, request.startsOn(), request.endsOn(),
                 request.maxLandHectares(), request.distributionDate()));
@@ -71,7 +71,7 @@ public class SeasonService extends BaseService {
         String name = request.name().trim();
         validateDates(request);
         if (seasonRepository.existsByNameIgnoreCaseAndIdNot(name, seasonId)) {
-            throw new ConflictException("Season '" + name + "' already exists.");
+            throw new ConflictException("Season '{0}' already exists.", name);
         }
         season.update(name, request.startsOn(), request.endsOn(), request.maxLandHectares(), request.distributionDate());
         audit(AuditEventType.SEASON_UPDATED, actorUserId, seasonId, "Season '" + name + "' updated");
@@ -109,8 +109,8 @@ public class SeasonService extends BaseService {
         // Lock the season row first: two registrars clicking "open" at once are handled one after the other.
         Season season = seasonRepository.findByIdForUpdate(seasonId).orElseThrow(() -> notFound(seasonId));
         if (season.hasEnded(LocalDate.now(clock))) {
-            throw new BusinessRuleException("This season ended on " + season.getEndsOn()
-                    + "; an enrolment window can no longer be opened.");
+            throw new BusinessRuleException(
+                    "This season ended on {0}; an enrolment window can no longer be opened.", season.getEndsOn());
         }
         if (windowRepository.findBySeasonIdAndStatus(seasonId, WindowStatus.OPEN).isPresent()) {
             throw new ConflictException("An enrolment window is already open for this season.");
@@ -194,6 +194,6 @@ public class SeasonService extends BaseService {
     }
 
     private static ResourceNotFoundException notFound(Long seasonId) {
-        return new ResourceNotFoundException("Season with id " + seasonId + " was not found.");
+        return new ResourceNotFoundException("Season with id {0} was not found.", seasonId);
     }
 }

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as contributionsApi from '../../api/contributions'
-import { ApiError, SERVER_UNREACHABLE } from '../../api/errors'
+import { ApiError, serverUnreachable } from '../../api/errors'
 import * as paymentsApi from '../../api/payments'
 import { logInAs, USERS } from '../../test/farmers'
 import { paged } from '../../test/paged'
@@ -82,7 +82,7 @@ describe('ContributionPage (FR-FIN-03..06)', () => {
   it('retries after a lost answer with the same reference and details, and never adds a second payment', async () => {
     logInAs(USERS.finance)
     vi.mocked(paymentsApi.recordPayment)
-      .mockRejectedValueOnce(new ApiError(0, SERVER_UNREACHABLE))
+      .mockRejectedValueOnce(new ApiError(0, serverUnreachable()))
       .mockResolvedValueOnce({
         payment: pendingPayment,
         created: false,
@@ -111,7 +111,7 @@ describe('ContributionPage (FR-FIN-03..06)', () => {
   it('treats a gateway failure (502) like a lost answer: same request on Retry', async () => {
     logInAs(USERS.finance)
     vi.mocked(paymentsApi.recordPayment)
-      .mockRejectedValueOnce(new ApiError(502, SERVER_UNREACHABLE))
+      .mockRejectedValueOnce(new ApiError(502, serverUnreachable()))
       .mockResolvedValueOnce({ payment: pendingPayment, created: true, message: 'Created' })
     renderRoute('/contributions/70')
     const user = userEvent.setup()

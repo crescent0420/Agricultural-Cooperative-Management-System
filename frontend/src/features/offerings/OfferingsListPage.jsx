@@ -12,6 +12,7 @@ import { useDistrictOptions, useProgrammeOptions } from '../reference/useReferen
 import { OFFERING_SORTABLE } from './offeringRules'
 import { OfferingsTable } from './OfferingsTable'
 import { SeasonFilter } from './SeasonFilter'
+import { t } from '../../i18n/i18n'
 
 const toId = (value) => (value ? Number(value) : undefined)
 
@@ -40,15 +41,15 @@ export function OfferingsListPage() {
     <>
       <PageHeader
         photo="tea"
-        title="Offerings"
-        description="Crop programmes offered in each season, with their Field Officer and places."
+        title={t('Offerings')}
+        description={t('Crop programmes offered in each season, with their Field Officer and places.')}
         actions={
           hasPermission('OFFERING_MANAGE') && (
             <Link
               to="/offerings/new"
               className="inline-flex items-center justify-center rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
             >
-              New offering
+              {t('New offering')}
             </Link>
           )
         }
@@ -61,12 +62,12 @@ export function OfferingsListPage() {
           districts={districts.data?.content}
         />
         <Select
-          label="Programme"
+          label={t('Programme')}
           value={programmeId}
-          blockedReason={districtId == null ? 'Choose a district first.' : undefined}
+          blockedReason={districtId == null ? t('Choose a district first.') : undefined}
           onChange={(e) => list.setFilter('programmeId', e.target.value)}
         >
-          <option value="">All programmes</option>
+          <option value="">{t('All programmes')}</option>
           {programmes.data?.content.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -78,7 +79,7 @@ export function OfferingsListPage() {
         query={offerings}
         sort={list.params}
         onSort={list.toggleSort}
-        emptyMessage={filtering ? 'No offerings match these filters.' : 'No offerings yet.'}
+        emptyMessage={filtering ? t('No offerings match these filters.') : t('No offerings yet.')}
       />
       <Pagination page={offerings.data} onPage={list.setPage} onSize={list.setSize} />
     </>

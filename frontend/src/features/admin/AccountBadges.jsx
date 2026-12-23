@@ -1,11 +1,16 @@
 import { Badge } from '../../components/ui/Badge'
+import { t } from '../../i18n/i18n'
 
 /** Enabled or disabled, and whether the email address is verified. */
 export function AccountBadges({ user }) {
   return (
     <span className="inline-flex flex-wrap gap-1">
-      {user.enabled ? <Badge tone="success">Enabled</Badge> : <Badge tone="danger">Disabled</Badge>}
-      {user.emailVerified ? <Badge>Email verified</Badge> : <Badge tone="warning">Email not verified</Badge>}
+      {user.enabled ? <Badge tone="success">{t('Enabled')}</Badge> : <Badge tone="danger">{t('Disabled')}</Badge>}
+      {user.emailVerified ? (
+        <Badge>{t('Email verified')}</Badge>
+      ) : (
+        <Badge tone="warning">{t('Email not verified')}</Badge>
+      )}
     </span>
   )
 }
@@ -16,5 +21,9 @@ export function AccountBadges({ user }) {
  */
 export function FarmerLink({ user }) {
   if (user.role !== 'FARMER') return '—'
-  return user.farmerId != null ? `Farmer #${user.farmerId}` : <Badge tone="warning">Not linked</Badge>
+  return user.farmerId != null ? (
+    t('Farmer #{farmerId}', { farmerId: user.farmerId })
+  ) : (
+    <Badge tone="warning">{t('Not linked')}</Badge>
+  )
 }

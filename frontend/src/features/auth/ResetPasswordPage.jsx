@@ -7,6 +7,7 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { PasswordField } from '../../components/ui/PasswordField'
 import { AuthLayout } from './AuthLayout'
+import { t } from '../../i18n/i18n'
 
 const LINK = 'inline-block text-sm font-semibold text-link hover:underline'
 
@@ -39,11 +40,11 @@ export function ResetPasswordPage() {
 
   if (token === '') {
     return (
-      <AuthLayout title="Choose a new password">
+      <AuthLayout title={t('Choose a new password')}>
         <div className="space-y-4">
-          <Alert tone="error">This link is incomplete. Open the link exactly as it appears in the email.</Alert>
+          <Alert tone="error">{t('This link is incomplete. Open the link exactly as it appears in the email.')}</Alert>
           <Link to="/forgot-password" className={LINK}>
-            Ask for a new link
+            {t('Ask for a new link')}
           </Link>
         </div>
       </AuthLayout>
@@ -52,11 +53,11 @@ export function ResetPasswordPage() {
 
   if (confirmation) {
     return (
-      <AuthLayout title="Your password is changed">
+      <AuthLayout title={t('Your password is changed')}>
         <div className="space-y-4">
           <Alert tone="success">{confirmation}</Alert>
           <Link to="/login" className={LINK}>
-            Go to log in
+            {t('Go to log in')}
           </Link>
         </div>
       </AuthLayout>
@@ -64,37 +65,40 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthLayout title="Choose a new password" intro="Then log in with it. The link from your email works once.">
+    <AuthLayout
+      title={t('Choose a new password')}
+      intro={t('Then log in with it. The link from your email works once.')}
+    >
       <div className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <PasswordField
-            label="New password"
+            label={t('New password')}
             autoComplete="new-password"
             autoFocus
-            hint="12 to 72 characters, without your username in it."
+            hint={t('12 to 72 characters, without your username in it.')}
             error={errors.newPassword?.message}
             {...register('newPassword', {
-              required: 'Enter a new password.',
-              minLength: { value: 12, message: 'Use at least 12 characters.' },
-              maxLength: { value: 72, message: 'Use at most 72 characters.' },
+              required: t('Enter a new password.'),
+              minLength: { value: 12, message: t('Use at least 12 characters.') },
+              maxLength: { value: 72, message: t('Use at most 72 characters.') },
             })}
           />
           <PasswordField
-            label="Confirm new password"
+            label={t('Confirm new password')}
             autoComplete="new-password"
             error={errors.confirmPassword?.message}
             {...register('confirmPassword', {
-              required: 'Type the new password again.',
-              validate: (value) => value === getValues('newPassword') || 'The two new passwords do not match.',
+              required: t('Type the new password again.'),
+              validate: (value) => value === getValues('newPassword') || t('The two new passwords do not match.'),
             })}
           />
           <Button type="submit" fullWidth loading={isSubmitting}>
-            Save new password
+            {t('Save new password')}
           </Button>
         </form>
         <Link to="/forgot-password" className={LINK}>
-          Ask for a new link
+          {t('Ask for a new link')}
         </Link>
       </div>
     </AuthLayout>

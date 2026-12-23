@@ -51,7 +51,7 @@ public class InspectionService extends BaseService {
         requireNotFrozen(offeringId);
         String name = request.name().trim();
         if (inspectionRepository.existsByOfferingIdAndNameIgnoreCase(offeringId, name)) {
-            throw new ConflictException("This offering already has an inspection called '" + name + "'.");
+            throw new ConflictException("This offering already has an inspection called '{0}'.", name);
         }
         requireWeightFits(totalWeight(offeringId).add(request.weight()));
 
@@ -77,7 +77,7 @@ public class InspectionService extends BaseService {
         requireNoScores(inspection);
         String name = request.name().trim();
         if (inspectionRepository.existsByOfferingIdAndNameIgnoreCaseAndIdNot(offeringId, name, inspectionId)) {
-            throw new ConflictException("This offering already has an inspection called '" + name + "'.");
+            throw new ConflictException("This offering already has an inspection called '{0}'.", name);
         }
         requireWeightFits(totalWeight(offeringId).subtract(inspection.getWeight()).add(request.weight()));
 
@@ -139,8 +139,8 @@ public class InspectionService extends BaseService {
 
     private void requireNoScores(Inspection inspection) {
         if (scoreRepository.existsByInspectionId(inspection.getId())) {
-            throw new ConflictException("Scores have already been entered for inspection '"
-                    + inspection.getName() + "'.");
+            throw new ConflictException(
+                    "Scores have already been entered for inspection '{0}'.", inspection.getName());
         }
     }
 
@@ -150,15 +150,16 @@ public class InspectionService extends BaseService {
 
     private static void requireWeightFits(BigDecimal newTotal) {
         if (newTotal.compareTo(HUNDRED) > 0) {
-            throw new BusinessRuleException("The weights of an offering's inspections must add up to 100%; "
-                    + "this change would make them " + newTotal.stripTrailingZeros().toPlainString() + "%.");
+            throw new BusinessRuleException(
+                    "The weights of an offering's inspections must add up to 100%; this change would make them {0}%.",
+                    newTotal.stripTrailingZeros().toPlainString());
         }
     }
 
     private ProgrammeOffering findOffering(Long offeringId) {
         return offeringRepository.findWithDetailsById(offeringId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Programme offering with id " + offeringId + " was not found."));
+                        "Programme offering with id {0} was not found.", offeringId));
     }
 
     private void audit(AuditEventType type, AppUser actor, Long inspectionId, String details) {
@@ -167,6 +168,6 @@ public class InspectionService extends BaseService {
     }
 
     private static ResourceNotFoundException notFound(Long inspectionId) {
-        return new ResourceNotFoundException("Inspection with id " + inspectionId + " was not found.");
+        return new ResourceNotFoundException("Inspection with id {0} was not found.", inspectionId);
     }
 }

@@ -9,6 +9,7 @@ import { ROLE_LABELS } from '../../types/auth'
 import { formatDate } from '../../utils/format'
 import { useDistrictOptions } from '../reference/useReferenceOptions'
 import { AccountBadges, FarmerLink } from './AccountBadges'
+import { t } from '../../i18n/i18n'
 
 const SORTABLE = ['id', 'username', 'role', 'createdAt']
 
@@ -26,22 +27,24 @@ export function UsersListPage() {
   return (
     <>
       <PageHeader
-        title="Users"
-        description="Staff and farmer accounts. Open one to change its role, enable or disable it, or reset its password."
+        title={t('Users')}
+        description={t(
+          'Staff and farmer accounts. Open one to change its role, enable or disable it, or reset its password.',
+        )}
         actions={
           <Link
             to="/admin/users/new"
             className="inline-flex items-center rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
           >
-            Create account
+            {t('Create account')}
           </Link>
         }
       />
       <DataTable
-        caption="User accounts"
+        caption={t('User accounts')}
         columns={[
           {
-            header: 'Username',
+            header: t('Username'),
             sortField: 'username',
             cell: (u) => (
               <Link to={`/admin/users/${u.id}`} className="font-medium text-link hover:underline">
@@ -49,18 +52,18 @@ export function UsersListPage() {
               </Link>
             ),
           },
-          { header: 'Email', cell: (u) => u.email ?? '—' },
-          { header: 'Role', sortField: 'role', cell: (u) => ROLE_LABELS[u.role] ?? u.role },
-          { header: 'District', cell: (u) => districtName(u.districtId) },
-          { header: 'Farmer record', cell: (u) => <FarmerLink user={u} /> },
-          { header: 'Account', cell: (u) => <AccountBadges user={u} /> },
-          { header: 'Created', sortField: 'createdAt', cell: (u) => formatDate(u.createdAt) },
+          { header: t('Email'), cell: (u) => u.email ?? '—' },
+          { header: t('Role'), sortField: 'role', cell: (u) => ROLE_LABELS[u.role] ?? u.role },
+          { header: t('District'), cell: (u) => districtName(u.districtId) },
+          { header: t('Farmer record'), cell: (u) => <FarmerLink user={u} /> },
+          { header: t('Account'), cell: (u) => <AccountBadges user={u} /> },
+          { header: t('Created'), sortField: 'createdAt', cell: (u) => formatDate(u.createdAt) },
         ]}
         rows={users.data?.content}
         rowKey={(u) => u.id}
         loading={users.isPending}
         error={users.error}
-        emptyMessage="There are no user accounts."
+        emptyMessage={t('There are no user accounts.')}
         sort={list.params}
         onSort={list.toggleSort}
       />

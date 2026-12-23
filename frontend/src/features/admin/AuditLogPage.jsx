@@ -8,6 +8,7 @@ import { Pagination } from '../../components/ui/Pagination'
 import { usePagedList } from '../../hooks/usePagedList'
 import { formatDateTime } from '../../utils/format'
 import { humanize } from './accountRules'
+import { t } from '../../i18n/i18n'
 
 const SORTABLE = ['id', 'occurredAt', 'eventType']
 const userLink = (id, text) => (
@@ -28,46 +29,49 @@ export function AuditLogPage() {
   return (
     <>
       <PageHeader
-        title="Audit log"
-        description="Logins, refused requests and every change the backend records. Entries cannot be edited or deleted."
+        title={t('Audit log')}
+        description={t(
+          'Logins, refused requests and every change the backend records. Entries cannot be edited or deleted.',
+        )}
       />
       <DataTable
-        caption="Audit log"
+        caption={t('Audit log')}
         columns={[
           {
-            header: 'When',
+            header: t('When'),
             sortField: 'occurredAt',
             cell: (e) => <span className="whitespace-nowrap">{formatDateTime(e.occurredAt)}</span>,
           },
-          { header: 'Event', sortField: 'eventType', cell: (e) => humanize(e.eventType) },
+          { header: t('Event'), sortField: 'eventType', cell: (e) => humanize(e.eventType) },
           {
-            header: 'Outcome',
-            cell: (e) => (e.success ? <Badge tone="success">Succeeded</Badge> : <Badge tone="danger">Failed</Badge>),
+            header: t('Outcome'),
+            cell: (e) =>
+              e.success ? <Badge tone="success">{t('Succeeded')}</Badge> : <Badge tone="danger">{t('Failed')}</Badge>,
           },
           {
-            header: 'By',
+            header: t('By'),
             cell: (e) =>
               e.actorUserId != null
-                ? userLink(e.actorUserId, e.actorUsername ?? `User #${e.actorUserId}`)
+                ? userLink(e.actorUserId, e.actorUsername ?? t('User #{actorUserId}', { actorUserId: e.actorUserId }))
                 : (e.actorUsername ?? '—'),
           },
           {
-            header: 'Affected',
+            header: t('Affected'),
             cell: (e) =>
               e.targetType === 'USER' && e.targetId != null
-                ? userLink(e.targetId, `User #${e.targetId}`)
+                ? userLink(e.targetId, t('User #{targetId}', { targetId: e.targetId }))
                 : e.targetType
                   ? `${humanize(e.targetType)}${e.targetId != null ? ` #${e.targetId}` : ''}`
                   : '—',
           },
-          { header: 'Details', cell: (e) => e.details ?? '—' },
-          { header: 'IP address', cell: (e) => <span className="font-mono text-xs">{e.ipAddress ?? '—'}</span> },
+          { header: t('Details'), cell: (e) => e.details ?? '—' },
+          { header: t('IP address'), cell: (e) => <span className="font-mono text-xs">{e.ipAddress ?? '—'}</span> },
         ]}
         rows={events.data?.content}
         rowKey={(e) => e.id}
         loading={events.isPending}
         error={events.error}
-        emptyMessage="The audit log is empty."
+        emptyMessage={t('The audit log is empty.')}
         sort={list.params}
         onSort={list.toggleSort}
       />

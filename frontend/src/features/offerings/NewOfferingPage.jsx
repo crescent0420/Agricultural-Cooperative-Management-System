@@ -15,6 +15,8 @@ import { useDistrictOptions, useProgrammeOptions } from '../reference/useReferen
 import { useSeasonOptions } from '../seasons/useSeasonOptions'
 import { hectaresRules, maxParticipantsRules } from './offeringRules'
 import { useFieldOfficers } from './useFieldOfficers'
+import { t } from '../../i18n/i18n'
+import { formatAmount } from '../../utils/format'
 
 const FIELDS = ['programmeId', 'seasonId', 'fieldOfficerId', 'hectaresPerParticipant', 'maxParticipants']
 
@@ -63,7 +65,12 @@ export function NewOfferingPage() {
         maxParticipants: Number(values.maxParticipants),
       })
       await queryClient.invalidateQueries({ queryKey: ['offerings'] })
-      toast.success(`${offering.programmeName} offered in ${offering.seasonName}`)
+      toast.success(
+        t('{programmeName} offered in {seasonName}', {
+          programmeName: offering.programmeName,
+          seasonName: offering.seasonName,
+        }),
+      )
       navigate(`/offerings/${offering.id}`)
     } catch (error) {
       const apiError = toApiError(error)
@@ -76,9 +83,12 @@ export function NewOfferingPage() {
   return (
     <>
       <Link to="/offerings" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
-        ← Offerings
+        {t('← Offerings')}
       </Link>
-      <PageHeader title="New offering" description="Offer a crop programme in a season, with its Field Officer." />
+      <PageHeader
+        title={t('New offering')}
+        description={t('Offer a crop programme in a season, with its Field Officer.')}
+      />
       <form
         onSubmit={submit}
         noValidate
@@ -87,17 +97,17 @@ export function NewOfferingPage() {
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Select
-            label="District"
+            label={t('District')}
             error={errors.districtId?.message}
             {...register('districtId', {
-              required: 'Choose a district.',
+              required: t('Choose a district.'),
               onChange: () => {
                 setValue('programmeId', '')
                 setValue('fieldOfficerId', '')
               },
             })}
           >
-            <option value="">Choose a district…</option>
+            <option value="">{t('Choose a district…')}</option>
             {districts.data?.content.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
@@ -105,18 +115,18 @@ export function NewOfferingPage() {
             ))}
           </Select>
           <Select
-            label="Crop programme"
+            label={t('Crop programme')}
             error={errors.programmeId?.message}
             blockedReason={
               districtId == null
-                ? 'Choose a district first.'
+                ? t('Choose a district first.')
                 : programmes.data?.content.length === 0
-                  ? 'This district has no crop programmes yet (Reference data).'
+                  ? t('This district has no crop programmes yet (Reference data).')
                   : undefined
             }
-            {...register('programmeId', { required: 'Choose a crop programme.' })}
+            {...register('programmeId', { required: t('Choose a crop programme.') })}
           >
-            <option value="">Choose a programme…</option>
+            <option value="">{t('Choose a programme…')}</option>
             {programmes.data?.content.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -126,11 +136,11 @@ export function NewOfferingPage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Select
-            label="Season"
+            label={t('Season')}
             error={errors.seasonId?.message}
-            {...register('seasonId', { required: 'Choose a season.' })}
+            {...register('seasonId', { required: t('Choose a season.') })}
           >
-            <option value="">Choose a season…</option>
+            <option value="">{t('Choose a season…')}</option>
             {seasons.data?.content.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -138,19 +148,19 @@ export function NewOfferingPage() {
             ))}
           </Select>
           <Select
-            label="Field Officer"
+            label={t('Field Officer')}
             error={errors.fieldOfficerId?.message}
             blockedReason={
               districtId == null
-                ? 'Choose a district first.'
+                ? t('Choose a district first.')
                 : noOfficers
-                  ? 'This district has no enabled Field Officer. Ask the administrator to create one.'
+                  ? t('This district has no enabled Field Officer. Ask the administrator to create one.')
                   : undefined
             }
-            hint={districtId != null && !noOfficers ? 'Enabled Field Officers of the chosen district.' : undefined}
-            {...register('fieldOfficerId', { required: 'Choose a Field Officer.' })}
+            hint={districtId != null && !noOfficers ? t('Enabled Field Officers of the chosen district.') : undefined}
+            {...register('fieldOfficerId', { required: t('Choose a Field Officer.') })}
           >
-            <option value="">Choose a Field Officer…</option>
+            <option value="">{t('Choose a Field Officer…')}</option>
             {officers.data?.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.username}
@@ -160,32 +170,39 @@ export function NewOfferingPage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
-            label="Hectares per participant"
+            label={t('Hectares per participant')}
             type="number"
             step="0.01"
             min="0.01"
             inputMode="decimal"
-            hint={season ? `${season.name} allows at most ${season.maxLandHectares} ha per farmer.` : undefined}
+            hint={
+              season
+                ? t('{name} allows at most {maxLandHectares} ha per farmer.', {
+                    name: season.name,
+                    maxLandHectares: formatAmount(season.maxLandHectares),
+                  })
+                : undefined
+            }
             error={errors.hectaresPerParticipant?.message}
             {...register('hectaresPerParticipant', hectaresRules)}
           />
           <TextField
-            label="Maximum participants"
+            label={t('Maximum participants')}
             type="number"
             step="1"
             min="1"
             inputMode="numeric"
-            hint="Set by the seed and fertiliser stock available."
+            hint={t('Set by the seed and fertiliser stock available.')}
             error={errors.maxParticipants?.message}
             {...register('maxParticipants', maxParticipantsRules)}
           />
         </div>
         <div className="flex gap-2 pt-2">
           <Button type="submit" loading={isSubmitting}>
-            Create offering
+            {t('Create offering')}
           </Button>
           <Button variant="secondary" onClick={() => navigate('/offerings')} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
         </div>
       </form>

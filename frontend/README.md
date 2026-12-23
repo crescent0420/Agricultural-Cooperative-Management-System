@@ -42,6 +42,7 @@ src/
   photos/       the banner photos, with who took each one (photos.js)
   routes/       route table and guards
   test/         test setup
+  i18n/         French and Kinyarwanda, and t() which looks a sentence up
   theme/        light and dark mode
   types/        the backend DTO shapes, as JSDoc comments (documentation only)
   utils/        formatting helpers
@@ -49,6 +50,8 @@ src/
 
 ## The look
 
+- **Texts** go through `t('Save')` from `src/i18n/i18n.js`, or `tn` for a number and `tx` for a link inside the sentence.
+  The English sentence is the key into `fr.js` and `rw.js`; `i18n.test.jsx` fails when a translation is missing.
 - **Colours** are tokens in `src/index.css`, one set for light and one for dark mode. Components use only their names
   (`bg-card`, `text-ink`, `text-link` ...), so a new colour is changed in one place. Dark mode follows the device until
   the user presses the button at the bottom of the menu.

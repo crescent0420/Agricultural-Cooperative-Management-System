@@ -11,6 +11,8 @@ import { Button } from '../../components/ui/Button'
 import { DataTable } from '../../components/ui/DataTable'
 import { TextField } from '../../components/ui/TextField'
 import { applyFieldErrors } from '../../utils/formErrors'
+import { t } from '../../i18n/i18n'
+import { formatAmount } from '../../utils/format'
 
 const MAX_BANDS = 10
 const byMinScoreDesc = (a, b) => b.minScore - a.minScore
@@ -47,7 +49,7 @@ export function GradingScalePage() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['grading-scale'] })
       setEditing(false)
-      toast.success('Grading scale saved')
+      toast.success(t('Grading scale saved'))
     },
   })
 
@@ -60,7 +62,7 @@ export function GradingScalePage() {
   const submit = handleSubmit(async ({ bands: values }) => {
     setFailure(null)
     if (!values.some((b) => b.minScore === 0)) {
-      setFailure(new ApiError(400, 'One band must start at 0, so that every score gets a grade.'))
+      setFailure(new ApiError(400, t('One band must start at 0, so that every score gets a grade.')))
       return
     }
     try {
@@ -76,13 +78,13 @@ export function GradingScalePage() {
   return (
     <>
       <PageHeader
-        title="Grading scale"
-        description="How a final score (0 to 100) becomes a quality grade when results are published."
+        title={t('Grading scale')}
+        description={t('How a final score (0 to 100) becomes a quality grade when results are published.')}
         actions={
           canManage &&
           !editing && (
             <Button onClick={startEditing} disabled={scale.isPending}>
-              Edit scale
+              {t('Edit scale')}
             </Button>
           )
         }
@@ -90,17 +92,17 @@ export function GradingScalePage() {
 
       {!editing && (
         <DataTable
-          caption="Grading scale"
+          caption={t('Grading scale')}
           columns={[
-            { header: 'Grade', cell: (b) => <span className="font-semibold">{b.grade}</span> },
-            { header: 'From score', cell: (b) => b.minScore },
-            { header: 'Description', cell: (b) => b.description ?? '—' },
+            { header: t('Grade'), cell: (b) => <span className="font-semibold">{b.grade}</span> },
+            { header: t('From score'), cell: (b) => formatAmount(b.minScore) },
+            { header: t('Description'), cell: (b) => b.description ?? '—' },
           ]}
           rows={bands}
           rowKey={(b) => b.grade}
           loading={scale.isPending}
           error={scale.error ? toApiError(scale.error) : null}
-          emptyMessage="No grading scale has been defined yet."
+          emptyMessage={t('No grading scale has been defined yet.')}
         />
       )}
 
@@ -114,24 +116,24 @@ export function GradingScalePage() {
                 key={field.id}
                 className="grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-[6rem_8rem_1fr_auto] sm:items-start"
               >
-                <legend className="sr-only">Band {index + 1}</legend>
+                <legend className="sr-only">{t('Band {number}', { number: index + 1 })}</legend>
                 <TextField
-                  label="Grade"
+                  label={t('Grade')}
                   error={errors.bands?.[index]?.grade?.message}
                   {...register(`bands.${index}.grade`, {
                     validate: (value) => {
                       const grade = value.trim()
-                      if (!grade) return 'Required.'
-                      if (grade.length > 5) return 'Max 5 characters.'
+                      if (!grade) return t('Required.')
+                      if (grade.length > 5) return t('Max 5 characters.')
                       const same = getValues('bands').filter(
                         (b) => b.grade.trim().toLowerCase() === grade.toLowerCase(),
                       )
-                      return same.length === 1 || 'Used twice.'
+                      return same.length === 1 || t('Used twice.')
                     },
                   })}
                 />
                 <TextField
-                  label="From score"
+                  label={t('From score')}
                   type="number"
                   step="0.01"
                   min={0}
@@ -140,18 +142,18 @@ export function GradingScalePage() {
                   {...register(`bands.${index}.minScore`, {
                     valueAsNumber: true,
                     validate: (value) => {
-                      if (Number.isNaN(value)) return 'Required.'
+                      if (Number.isNaN(value)) return t('Required.')
                       if (value < 0 || value > 100) return '0 to 100.'
                       const same = getValues('bands').filter((b) => b.minScore === value)
-                      return same.length === 1 || 'Used twice.'
+                      return same.length === 1 || t('Used twice.')
                     },
                   })}
                 />
                 <TextField
-                  label="Description (optional)"
+                  label={t('Description (optional)')}
                   error={errors.bands?.[index]?.description?.message}
                   {...register(`bands.${index}.description`, {
-                    maxLength: { value: 100, message: 'Max 100 characters.' },
+                    maxLength: { value: 100, message: t('Max 100 characters.') },
                   })}
                 />
                 <Button
@@ -159,9 +161,9 @@ export function GradingScalePage() {
                   className="sm:mt-8"
                   disabled={rows.fields.length === 1}
                   onClick={() => rows.remove(index)}
-                  aria-label={`Remove band ${index + 1}`}
+                  aria-label={t('Remove band {number}', { number: index + 1 })}
                 >
-                  Remove
+                  {t('Remove')}
                 </Button>
               </fieldset>
             ))}
@@ -172,18 +174,20 @@ export function GradingScalePage() {
               disabled={rows.fields.length >= MAX_BANDS}
               onClick={() => rows.append({ grade: '', minScore: Number.NaN, description: '' })}
             >
-              Add band
+              {t('Add band')}
             </Button>
             <div className="flex gap-2">
               <Button variant="secondary" onClick={() => setEditing(false)} disabled={isSubmitting}>
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button type="submit" loading={isSubmitting}>
-                Save scale
+                {t('Save scale')}
               </Button>
             </div>
           </div>
-          <p className="text-xs text-muted">Up to {MAX_BANDS} bands. Saving replaces the whole scale.</p>
+          <p className="text-xs text-muted">
+            {t('Up to {max} bands. Saving replaces the whole scale.', { max: MAX_BANDS })}
+          </p>
         </form>
       )}
     </>

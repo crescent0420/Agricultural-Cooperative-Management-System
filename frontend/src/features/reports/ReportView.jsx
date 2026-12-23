@@ -1,16 +1,17 @@
 import { Alert } from '../../components/ui/Alert'
 import { Spinner } from '../../components/ui/Spinner'
 import { formatDateTime } from '../../utils/format'
+import { t } from '../../i18n/i18n'
 
 /** Headline numbers, taken from the report's totals (never added up here). */
 export function StatTiles({ tiles }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      {tiles.map((t) => (
-        <div key={t.label} className="rounded-xl border border-line bg-card shadow-xs px-4 py-3">
-          <dt className="text-xs font-medium text-muted">{t.label}</dt>
-          <dd className="mt-1 text-xl font-semibold text-ink">{t.value}</dd>
-          {t.sub && <dd className="text-xs text-muted">{t.sub}</dd>}
+      {tiles.map((tile) => (
+        <div key={tile.label} className="rounded-xl border border-line bg-card shadow-xs px-4 py-3">
+          <dt className="text-xs font-medium text-muted">{tile.label}</dt>
+          <dd className="mt-1 text-xl font-semibold text-ink">{tile.value}</dd>
+          {tile.sub && <dd className="text-xs text-muted">{tile.sub}</dd>}
         </div>
       ))}
     </dl>
@@ -27,7 +28,13 @@ export function StatTiles({ tiles }) {
 export function ReportTable({ caption, columns, rows, rowKey, totals }) {
   const align = (c) => (c.numeric ? 'text-right tabular-nums' : '')
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-xs">
+    // A wide table scrolls sideways; tabIndex lets keyboard users scroll it too.
+    <div
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+      className="overflow-x-auto rounded-xl border border-line bg-card shadow-xs"
+    >
       <table className="min-w-full text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="border-b border-line bg-surface text-xs font-semibold text-muted">
@@ -54,7 +61,7 @@ export function ReportTable({ caption, columns, rows, rowKey, totals }) {
           <tr>
             {columns.map((c, i) => (
               <td key={c.header} className={`px-4 py-2.5 whitespace-nowrap ${align(c)}`}>
-                {i === 0 ? 'Total' : (c.total?.(totals) ?? '')}
+                {i === 0 ? t('Total') : (c.total?.(totals) ?? '')}
               </td>
             ))}
           </tr>
@@ -67,11 +74,16 @@ export function ReportTable({ caption, columns, rows, rowKey, totals }) {
 /** "District: Huye · Season: 2026B" from the scope the backend actually used. */
 function scopeText(scope, names) {
   const parts = [
-    `District: ${scope.districtId != null ? (names.district(scope.districtId) ?? `#${scope.districtId}`) : 'all districts'}`,
+    t('District: {name}', {
+      name:
+        scope.districtId != null ? (names.district(scope.districtId) ?? `#${scope.districtId}`) : t('all districts'),
+    }),
   ]
   if (names.withSeason) {
     parts.push(
-      `Season: ${scope.seasonId != null ? (names.season(scope.seasonId) ?? `#${scope.seasonId}`) : 'all seasons'}`,
+      t('Season: {name}', {
+        name: scope.seasonId != null ? (names.season(scope.seasonId) ?? `#${scope.seasonId}`) : t('all seasons'),
+      }),
     )
   }
   return parts.join(' · ')
@@ -85,7 +97,7 @@ export function ReportView({ query, names, emptyMessage, tiles, chart, table }) 
   if (query.isPending) {
     return (
       <div className="py-10 text-center text-link">
-        <Spinner label="Preparing the report" />
+        <Spinner label={t('Preparing the report')} />
       </div>
     )
   }
@@ -96,11 +108,13 @@ export function ReportView({ query, names, emptyMessage, tiles, chart, table }) 
     <section aria-label={report.report} className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold text-ink">{report.report}</h2>
-        <p className="text-xs text-muted">Generated {formatDateTime(report.generatedAt)}</p>
+        <p className="text-xs text-muted">
+          {t('Generated {generatedAt}', { generatedAt: formatDateTime(report.generatedAt) })}
+        </p>
       </div>
       <p className="text-sm text-muted">{scopeText(report.scope, names)}</p>
       {report.scope.fieldOfficerId != null && (
-        <Alert tone="info">Only the offerings assigned to you are counted.</Alert>
+        <Alert tone="info">{t('Only the offerings assigned to you are counted.')}</Alert>
       )}
       {report.rows.length === 0 ? (
         <p className="rounded-xl border border-line bg-card shadow-xs px-4 py-8 text-center text-muted">
@@ -114,7 +128,7 @@ export function ReportView({ query, names, emptyMessage, tiles, chart, table }) 
         </>
       )}
       <details className="rounded-xl border border-line bg-card shadow-xs px-4 py-3 text-sm">
-        <summary className="cursor-pointer font-medium text-ink">How this report is calculated</summary>
+        <summary className="cursor-pointer font-medium text-ink">{t('How this report is calculated')}</summary>
         <p className="mt-2 text-muted">{report.basis}</p>
       </details>
     </section>

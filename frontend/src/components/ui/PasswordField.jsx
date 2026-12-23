@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { TextField } from './TextField'
+import { t } from '../../i18n/i18n'
 
 /** A password input with a Show / Hide button. */
 export function PasswordField(props) {
@@ -13,9 +14,13 @@ export function PasswordField(props) {
           type="button"
           onClick={() => setVisible((v) => !v)}
           className="rounded px-2 py-1 text-xs font-semibold text-link hover:bg-wash"
-          aria-label={visible ? `Hide ${props.label.toLowerCase()}` : `Show ${props.label.toLowerCase()}`}
+          aria-label={
+            visible
+              ? t('Hide {label}', { label: props.label.toLowerCase() })
+              : t('Show {label}', { label: props.label.toLowerCase() })
+          }
         >
-          {visible ? 'Hide' : 'Show'}
+          {visible ? t('Hide') : t('Show')}
         </button>
       }
     />

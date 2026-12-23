@@ -9,6 +9,7 @@ import { TextArea } from '../../components/ui/TextArea'
 import { TextField } from '../../components/ui/TextField'
 import { applyFieldErrors } from '../../utils/formErrors'
 import { scoreRules, scoreText } from './resultFields'
+import { t } from '../../i18n/i18n'
 
 /**
  * Correct one score of a PUBLISHED result (URD FR-RES-05): inspection, new score, mandatory reason.
@@ -44,15 +45,15 @@ export function CorrectionDialog({ result, onCorrect, onClose }) {
   return (
     <Dialog
       open
-      title="Correct a published score"
+      title={t('Correct a published score')}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" form="correction-form" loading={isSubmitting}>
-            Correct
+            {t('Correct')}
           </Button>
         </>
       }
@@ -60,35 +61,46 @@ export function CorrectionDialog({ result, onCorrect, onClose }) {
       <form id="correction-form" onSubmit={submit} noValidate className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <Select
-          label="Inspection"
+          label={t('Inspection')}
           error={errors.inspectionId?.message}
-          {...register('inspectionId', { required: 'Choose the inspection to correct.' })}
+          {...register('inspectionId', { required: t('Choose the inspection to correct.') })}
         >
-          <option value="">Choose an inspection…</option>
+          <option value="">{t('Choose an inspection…')}</option>
           {result.scores.map((s) => (
             <option key={s.inspectionId} value={s.inspectionId}>
-              {s.inspectionName} (now {scoreText(s.currentScore)} of {s.maxScore})
+              {t('{inspectionName} (now {currentScore} of {maxScore})', {
+                inspectionName: s.inspectionName,
+                currentScore: scoreText(s.currentScore),
+                maxScore: scoreText(s.maxScore),
+              })}
             </option>
           ))}
         </Select>
         <TextField
-          label="Corrected score"
+          label={t('Corrected score')}
           type="number"
           step="0.01"
           min="0"
           inputMode="decimal"
-          hint={chosen ? `0 to ${chosen.maxScore}; now ${scoreText(chosen.currentScore)}.` : undefined}
+          hint={
+            chosen
+              ? t('0 to {maxScore}; now {currentScore}.', {
+                  maxScore: scoreText(chosen.maxScore),
+                  currentScore: scoreText(chosen.currentScore),
+                })
+              : undefined
+          }
           error={errors.correctedScore?.message}
           {...register('correctedScore', scoreRules(chosen?.maxScore ?? 9999.99, { required: true }))}
         />
         <TextArea
-          label="Reason"
+          label={t('Reason')}
           maxLength={500}
-          hint="Kept in the correction history with the original score."
+          hint={t('Kept in the correction history with the original score.')}
           error={errors.reason?.message}
           {...register('reason', {
-            validate: (v) => v.trim().length > 0 || 'Give the reason for the correction.',
-            maxLength: { value: 500, message: 'Use at most 500 characters.' },
+            validate: (v) => v.trim().length > 0 || t('Give the reason for the correction.'),
+            maxLength: { value: 500, message: t('Use at most 500 characters.') },
           })}
         />
       </form>

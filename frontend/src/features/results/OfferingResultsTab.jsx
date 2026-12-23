@@ -11,6 +11,7 @@ import { ForbiddenPage } from '../errors/ForbiddenPage'
 import { useOffering } from '../offerings/useOffering'
 import { RESULT_SORTABLE, RESULT_STATUS_LABELS, scoreText } from './resultFields'
 import { ResultStatusBadge } from './ResultStatusBadge'
+import { t } from '../../i18n/i18n'
 
 /**
  * Offering page, Results tab (URD FR-RES-03). An Agronomist finds the results waiting for approval with the
@@ -31,8 +32,8 @@ export function OfferingResultsTab() {
   return (
     <section className="space-y-3">
       <div className="max-w-xs">
-        <Select label="Status" value={status} onChange={(e) => list.setFilter('status', e.target.value)}>
-          <option value="">All</option>
+        <Select label={t('Status')} value={status} onChange={(e) => list.setFilter('status', e.target.value)}>
+          <option value="">{t('All')}</option>
           {Object.entries(RESULT_STATUS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -41,32 +42,32 @@ export function OfferingResultsTab() {
         </Select>
       </div>
       <DataTable
-        caption="Results"
+        caption={t('Results')}
         columns={[
           {
-            header: 'Farmer',
+            header: t('Farmer'),
             cell: (r) => (
               <Link to={`/results/${r.id}`} className="font-medium text-link hover:underline">
                 {r.farmerName}
               </Link>
             ),
           },
-          { header: 'Membership no.', cell: (r) => <span className="font-mono text-xs">{r.membershipNumber}</span> },
-          { header: 'Status', sortField: 'status', cell: (r) => <ResultStatusBadge status={r.status} /> },
+          { header: t('Membership no.'), cell: (r) => <span className="font-mono text-xs">{r.membershipNumber}</span> },
+          { header: t('Status'), sortField: 'status', cell: (r) => <ResultStatusBadge status={r.status} /> },
           {
-            header: 'Final score',
+            header: t('Final score'),
             sortField: 'finalScore',
             className: 'text-right',
             cell: (r) => scoreText(r.finalScore),
           },
-          { header: 'Grade', cell: (r) => r.grade ?? '—' },
-          { header: 'Published', cell: (r) => formatDateTime(r.publishedAt) },
+          { header: t('Grade'), cell: (r) => r.grade ?? '—' },
+          { header: t('Published'), cell: (r) => formatDateTime(r.publishedAt) },
         ]}
         rows={results.data?.content}
         rowKey={(r) => r.id}
         loading={results.isPending}
         error={results.error}
-        emptyMessage={status ? 'No results with this status.' : 'No scores have been entered yet.'}
+        emptyMessage={status ? t('No results with this status.') : t('No scores have been entered yet.')}
         sort={list.params}
         onSort={list.toggleSort}
       />

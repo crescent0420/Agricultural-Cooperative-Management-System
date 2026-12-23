@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { TextField } from '../../components/ui/TextField'
 import { applyFieldErrors } from '../../utils/formErrors'
+import { t } from '../../i18n/i18n'
 
 const FIELDS = ['name', 'maxScore', 'weight']
 
@@ -43,15 +44,15 @@ export function InspectionDialog({ inspection, freeWeight, onSave, onClose }) {
   return (
     <Dialog
       open
-      title={inspection ? `Edit ${inspection.name}` : 'Add an inspection'}
+      title={inspection ? t('Edit {name}', { name: inspection.name }) : t('Add an inspection')}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" form="inspection-form" loading={isSubmitting}>
-            {inspection ? 'Save' : 'Add'}
+            {inspection ? t('Save') : t('Add')}
           </Button>
         </>
       }
@@ -59,40 +60,40 @@ export function InspectionDialog({ inspection, freeWeight, onSave, onClose }) {
       <form id="inspection-form" onSubmit={submit} noValidate className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <TextField
-          label="Name"
-          placeholder="Soil and land preparation"
+          label={t('Name')}
+          placeholder={t('Soil and land preparation')}
           error={errors.name?.message}
           {...register('name', {
-            validate: (v) => v.trim().length > 0 || 'Enter a name.',
-            maxLength: { value: 100, message: 'Use at most 100 characters.' },
+            validate: (v) => v.trim().length > 0 || t('Enter a name.'),
+            maxLength: { value: 100, message: t('Use at most 100 characters.') },
           })}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
-            label="Maximum score"
+            label={t('Maximum score')}
             type="number"
             step="0.01"
             inputMode="decimal"
             error={errors.maxScore?.message}
             {...register('maxScore', {
-              required: 'Enter the maximum score.',
+              required: t('Enter the maximum score.'),
               validate: (v) =>
                 (/^\d{1,4}(\.\d{1,2})?$/.test(String(v)) && Number(v) >= 0.01) ||
-                'Enter at least 0.01, with at most 4 digits before the point and 2 after.',
+                t('Enter at least 0.01, with at most 4 digits before the point and 2 after.'),
             })}
           />
           <TextField
-            label="Weight (%)"
+            label={t('Weight (%)')}
             type="number"
             step="0.01"
             inputMode="decimal"
-            hint={`${freeWeight}% of the 100% is still free.`}
+            hint={t('{freeWeight}% of the 100% is still free.', { freeWeight })}
             error={errors.weight?.message}
             {...register('weight', {
-              required: 'Enter the weight.',
+              required: t('Enter the weight.'),
               validate: (v) =>
                 (/^\d{1,3}(\.\d{1,2})?$/.test(String(v)) && Number(v) >= 0.01 && Number(v) <= 100) ||
-                'Enter a percentage from 0.01 to 100, with at most 2 decimals.',
+                t('Enter a percentage from 0.01 to 100, with at most 2 decimals.'),
             })}
           />
         </div>

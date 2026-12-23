@@ -9,14 +9,45 @@ import { Alert } from '../../components/ui/Alert'
 import { Spinner } from '../../components/ui/Spinner'
 import { ForbiddenPage } from '../errors/ForbiddenPage'
 import { StatusBadge } from './StatusBadge'
+import { t } from '../../i18n/i18n'
 
 /** The tabs of URD section 15, each shown only to users who may open it. */
 const TABS = [
-  { to: 'details', label: 'Details', permission: 'FARMER_READ' },
-  { to: 'status', label: 'Status', permission: 'FARMER_READ' },
-  { to: 'trainings', label: 'Trainings', permission: 'TRAINING_RECORD_READ' },
-  { to: 'prerequisites', label: 'Missing prerequisites', permission: 'TRAINING_RECORD_READ' },
-  { to: 'results', label: 'Results', permission: 'RESULT_READ' },
+  {
+    to: 'details',
+    get label() {
+      return t('Details')
+    },
+    permission: 'FARMER_READ',
+  },
+  {
+    to: 'status',
+    get label() {
+      return t('Status')
+    },
+    permission: 'FARMER_READ',
+  },
+  {
+    to: 'trainings',
+    get label() {
+      return t('Trainings')
+    },
+    permission: 'TRAINING_RECORD_READ',
+  },
+  {
+    to: 'prerequisites',
+    get label() {
+      return t('Missing prerequisites')
+    },
+    permission: 'TRAINING_RECORD_READ',
+  },
+  {
+    to: 'results',
+    get label() {
+      return t('Results')
+    },
+    permission: 'RESULT_READ',
+  },
 ]
 
 /**
@@ -31,7 +62,7 @@ export function FarmerDetailPage() {
   if (farmer.isPending) {
     return (
       <div className="py-12 text-center text-link">
-        <Spinner label="Loading the farmer" className="size-8" />
+        <Spinner label={t('Loading the farmer')} className="size-8" />
       </div>
     )
   }
@@ -45,7 +76,7 @@ export function FarmerDetailPage() {
     <>
       {hasPermission('FARMER_LIST') && (
         <Link to="/farmers" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
-          ← Farmers
+          {t('← Farmers')}
         </Link>
       )}
       <PageHeader
@@ -59,7 +90,7 @@ export function FarmerDetailPage() {
           </span>
         }
       />
-      <nav aria-label="Farmer" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+      <nav aria-label={t('Farmer')} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
         {TABS.filter((tab) => hasPermission(tab.permission)).map((tab) => (
           <NavLink
             key={tab.to}

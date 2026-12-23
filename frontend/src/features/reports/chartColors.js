@@ -1,3 +1,5 @@
+import { t } from '../../i18n/i18n'
+
 // Chart colours, as variables from index.css, which holds one set for light and one for dark mode. Both sets were
 // checked with the dataviz validator against the card behind them:
 //   node scripts/validate_palette.js "#2a78d6,#eb6834,#1baf7a,#eda100" --mode light --surface "#ffffff"
@@ -29,6 +31,10 @@ export const CHART_LIMIT = 15
 /** "The chart shows 15 of 40 cooperatives; …" or nothing when every row fits. */
 export function limitNote(total, what) {
   return total > CHART_LIMIT
-    ? `The chart shows ${CHART_LIMIT} of ${total} ${what}; the table below lists all of them.`
+    ? t('The chart shows {limit} of {total} {what}; the table below lists all of them.', {
+        limit: CHART_LIMIT,
+        total,
+        what,
+      })
     : undefined
 }

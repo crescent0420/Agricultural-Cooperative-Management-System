@@ -7,6 +7,7 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { AuthLayout } from './AuthLayout'
+import { t, tx } from '../../i18n/i18n'
 
 /** FR-AUTH-04: self-registration. The account becomes usable after email verification. */
 export function RegisterPage() {
@@ -36,14 +37,14 @@ export function RegisterPage() {
 
   if (confirmation) {
     return (
-      <AuthLayout title="Check your email">
+      <AuthLayout title={t('Check your email')}>
         <div className="space-y-4">
           <Alert tone="success">{confirmation}</Alert>
           <p className="text-sm text-muted">
-            Open the verification link in the email, then log in with the one-time password it contains.
+            {t('Open the verification link in the email, then log in with the one-time password it contains.')}
           </p>
           <Link to="/login" className="text-sm font-semibold text-link hover:underline">
-            Go to log in
+            {t('Go to log in')}
           </Link>
         </div>
       </AuthLayout>
@@ -51,43 +52,46 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout title="Create an account" intro="For farmers of the Rwanda Cooperative Union.">
+    <AuthLayout title={t('Create an account')} intro={t('For farmers of the Rwanda Cooperative Union.')}>
       <div className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <TextField
-            label="Username"
+            label={t('Username')}
             autoComplete="username"
-            hint="3 to 50 characters: lowercase letters, digits, dot, underscore or hyphen."
+            hint={t('3 to 50 characters: lowercase letters, digits, dot, underscore or hyphen.')}
             error={errors.username?.message}
             {...register('username', {
-              required: 'Choose a username.',
+              required: t('Choose a username.'),
               pattern: {
                 value: /^[a-z0-9._-]{3,50}$/,
-                message: 'Use 3 to 50 lowercase letters, digits, dots, underscores or hyphens.',
+                message: t('Use 3 to 50 lowercase letters, digits, dots, underscores or hyphens.'),
               },
             })}
           />
           <TextField
-            label="Email address"
+            label={t('Email address')}
             type="email"
             autoComplete="email"
             error={errors.email?.message}
             {...register('email', {
-              required: 'Enter your email address.',
-              maxLength: { value: 254, message: 'This email address is too long.' },
-              pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email address.' },
+              required: t('Enter your email address.'),
+              maxLength: { value: 254, message: t('This email address is too long.') },
+              pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t('Enter a valid email address.') },
             })}
           />
           <Button type="submit" fullWidth loading={isSubmitting}>
-            Create account
+            {t('Create account')}
           </Button>
         </form>
         <p className="text-sm text-muted">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-link hover:underline">
-            Log in
-          </Link>
+          {tx('Already have an account? {link}', {
+            link: (
+              <Link to="/login" className="font-semibold text-link hover:underline">
+                {t('Log in')}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     </AuthLayout>

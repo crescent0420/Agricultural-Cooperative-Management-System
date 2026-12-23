@@ -2,6 +2,7 @@ package com.acms.service;
 
 import com.acms.common.BaseService;
 import com.acms.common.MessageResponse;
+import com.acms.common.Messages;
 import com.acms.dto.RegisterRequest;
 import com.acms.entity.AppUser;
 import com.acms.entity.District;
@@ -52,10 +53,10 @@ public class AccountOnboardingService extends BaseService {
         String username = request.username();
         String email = normaliseEmail(request.email());
         if (appUserRepository.existsByUsername(username)) {
-            throw new ConflictException("Username is already in use.");
+            throw ConflictException.onField("username", "Username is already in use.");
         }
         if (appUserRepository.existsByEmail(email)) {
-            throw new ConflictException("Email address is already in use.");
+            throw ConflictException.onField("email", "Email address is already in use.");
         }
 
         boolean firstUser = appUserRepository.count() == 0;
@@ -89,7 +90,7 @@ public class AccountOnboardingService extends BaseService {
         String verificationToken = newVerificationToken(saved);
         // Sent by AccountEmailSender only AFTER this transaction commits.
         eventPublisher.publishEvent(new CredentialsIssuedEvent(saved.getUsername(), saved.getEmail(),
-                temporaryPassword, verificationToken, firstAdministrator));
+                temporaryPassword, verificationToken, firstAdministrator, Messages.currentLanguage()));
         return saved;
     }
 
@@ -107,7 +108,7 @@ public class AccountOnboardingService extends BaseService {
             verificationToken = newVerificationToken(user);
         }
         eventPublisher.publishEvent(new CredentialsIssuedEvent(user.getUsername(), user.getEmail(),
-                temporaryPassword, verificationToken, false));
+                temporaryPassword, verificationToken, false, Messages.currentLanguage()));
     }
 
     /** The link in the email. Works once, for 24 hours. */

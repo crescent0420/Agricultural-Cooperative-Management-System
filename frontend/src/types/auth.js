@@ -1,3 +1,5 @@
+import { t } from '../i18n/i18n'
+
 // The backend's authentication DTOs and enums, written as JSDoc so editors can show them.
 
 /**
@@ -7,12 +9,24 @@
 
 /** How each role is named on screen. */
 export const ROLE_LABELS = {
-  FARMER: 'Farmer',
-  FIELD_OFFICER: 'Field Officer',
-  DISTRICT_AGRONOMIST: 'District Agronomist',
-  UNION_REGISTRAR: 'Union Registrar',
-  FINANCE_OFFICER: 'Finance Officer',
-  SYSTEM_ADMIN: 'System Administrator',
+  get FARMER() {
+    return t('Farmer')
+  },
+  get FIELD_OFFICER() {
+    return t('Field Officer')
+  },
+  get DISTRICT_AGRONOMIST() {
+    return t('District Agronomist')
+  },
+  get UNION_REGISTRAR() {
+    return t('Union Registrar')
+  },
+  get FINANCE_OFFICER() {
+    return t('Finance Officer')
+  },
+  get SYSTEM_ADMIN() {
+    return t('System Administrator')
+  },
 }
 
 /**

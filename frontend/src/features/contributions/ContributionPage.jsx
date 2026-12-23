@@ -22,6 +22,7 @@ import { ContributionFlags } from './ContributionFlags'
 import { METHOD_LABELS, PAYMENT_SORTABLE } from './contributionFields'
 import { PaymentStatusBadge } from './PaymentStatusBadge'
 import { RecordPaymentDialog } from './RecordPaymentDialog'
+import { t } from '../../i18n/i18n'
 
 const ADJUSTMENTS = { page: 0, size: 100, sortBy: 'adjustedAt', direction: 'desc' }
 
@@ -57,22 +58,25 @@ export function ContributionPage() {
     mutationFn: (payment) => recordPayment(payment),
     onSuccess: async ({ created, payment }) => {
       await refresh()
-      if (created) toast.success(`Payment of ${formatAmount(payment.amount)} recorded; it counts once confirmed`)
-      else toast.success('Already received: the original payment was kept, nothing was added')
+      if (created)
+        toast.success(
+          t('Payment of {amount} recorded; it counts once confirmed', { amount: formatAmount(payment.amount) }),
+        )
+      else toast.success(t('Already received: the original payment was kept, nothing was added'))
     },
   })
   const adjust = useMutation({
     mutationFn: (values) => adjustContribution(id, values),
     onSuccess: async (c) => {
       await refresh()
-      toast.success(`Amount due changed to ${formatAmount(c.amountDue)}`)
+      toast.success(t('Amount due changed to {amountDue}', { amountDue: formatAmount(c.amountDue) }))
     },
   })
 
   if (contribution.isPending) {
     return (
       <div className="py-12 text-center text-link">
-        <Spinner label="Loading the contribution" className="size-8" />
+        <Spinner label={t('Loading the contribution')} className="size-8" />
       </div>
     )
   }
@@ -83,31 +87,31 @@ export function ContributionPage() {
 
   const c = contribution.data
   const back = hasPermission('CONTRIBUTION_LIST')
-    ? { to: '/contributions', label: '← Contributions' }
-    : { to: '/my/contributions', label: '← My contributions' }
+    ? { to: '/contributions', label: t('← Contributions') }
+    : { to: '/my/contributions', label: t('← My contributions') }
   const balance = [
-    { label: 'Amount due', value: formatAmount(c.amountDue) },
-    { label: 'Paid (confirmed)', value: formatAmount(c.confirmedPaid) },
-    { label: 'Pending', value: formatAmount(c.pendingAmount) },
-    { label: 'Outstanding', value: <span className="text-lg font-semibold">{formatAmount(c.outstanding)}</span> },
-    { label: 'Paid', value: <span className="text-lg font-semibold">{c.paidPercent}%</span> },
+    { label: t('Amount due'), value: formatAmount(c.amountDue) },
+    { label: t('Paid (confirmed)'), value: formatAmount(c.confirmedPaid) },
+    { label: t('Pending'), value: formatAmount(c.pendingAmount) },
+    { label: t('Outstanding'), value: <span className="text-lg font-semibold">{formatAmount(c.outstanding)}</span> },
+    { label: t('Paid'), value: <span className="text-lg font-semibold">{c.paidPercent}%</span> },
   ]
 
   const paymentColumns = [
-    { header: 'Requested', sortField: 'requestedAt', cell: (p) => formatDateTime(p.requestedAt) },
+    { header: t('Requested'), sortField: 'requestedAt', cell: (p) => formatDateTime(p.requestedAt) },
     {
-      header: 'Transaction reference',
+      header: t('Transaction reference'),
       cell: (p) => <span className="font-mono text-xs">{p.transactionReference}</span>,
     },
-    { header: 'Amount', sortField: 'amount', className: 'text-right', cell: (p) => formatAmount(p.amount) },
-    { header: 'Method', cell: (p) => METHOD_LABELS[p.method] ?? p.method },
-    { header: 'Status', sortField: 'status', cell: (p) => <PaymentStatusBadge status={p.status} /> },
+    { header: t('Amount'), sortField: 'amount', className: 'text-right', cell: (p) => formatAmount(p.amount) },
+    { header: t('Method'), cell: (p) => METHOD_LABELS[p.method] ?? p.method },
+    { header: t('Status'), sortField: 'status', cell: (p) => <PaymentStatusBadge status={p.status} /> },
     {
-      header: 'Details',
+      header: t('Details'),
       cell: (p) =>
         p.status === 'CONFIRMED' ? (
           <span className="text-xs">
-            Provider ref. <span className="font-mono">{p.providerReference}</span>
+            {t('Provider ref.')} <span className="font-mono">{p.providerReference}</span>
             <span className="block text-muted">{formatDateTime(p.confirmedAt)}</span>
           </span>
         ) : p.status === 'FAILED' ? (
@@ -116,14 +120,14 @@ export function ContributionPage() {
             <span className="block text-muted">{formatDateTime(p.failedAt)}</span>
           </span>
         ) : (
-          <span className="text-xs text-muted">Waiting for confirmation</span>
+          <span className="text-xs text-muted">{t('Waiting for confirmation')}</span>
         ),
     },
   ]
   if (canManage) {
     // URD FR-FIN-06: the buttons appear on PENDING payments only.
     paymentColumns.push({
-      header: 'Actions',
+      header: t('Actions'),
       className: 'text-right',
       cell: (p) =>
         p.status === 'PENDING' && (
@@ -131,16 +135,16 @@ export function ContributionPage() {
             <Button
               variant="link"
               onClick={() => setDialog({ kind: 'confirm', payment: p })}
-              aria-label={`Confirm ${p.transactionReference}`}
+              aria-label={t('Confirm {transactionReference}', { transactionReference: p.transactionReference })}
             >
-              Confirm
+              {t('Confirm')}
             </Button>
             <Button
               variant="link"
               onClick={() => setDialog({ kind: 'fail', payment: p })}
-              aria-label={`Mark ${p.transactionReference} failed`}
+              aria-label={t('Mark {transactionReference} failed', { transactionReference: p.transactionReference })}
             >
-              Mark failed
+              {t('Mark failed')}
             </Button>
           </span>
         ),
@@ -154,19 +158,19 @@ export function ContributionPage() {
       </Link>
       <PageHeader
         title={`${c.farmerName}, ${c.seasonName}`}
-        description={`${c.membershipNumber} · input contribution`}
+        description={t('{membershipNumber} · input contribution', { membershipNumber: c.membershipNumber })}
         actions={
           canManage && (
             <>
               <Button variant="secondary" onClick={() => setDialog({ kind: 'adjust' })}>
-                Adjust amount
+                {t('Adjust amount')}
               </Button>
-              <Button onClick={() => setDialog({ kind: 'record' })}>Record payment</Button>
+              <Button onClick={() => setDialog({ kind: 'record' })}>{t('Record payment')}</Button>
             </>
           )
         }
       />
-      <section aria-label="Balance" className="mb-6 rounded-xl border border-line bg-card shadow-xs p-6">
+      <section aria-label={t('Balance')} className="mb-6 rounded-xl border border-line bg-card shadow-xs p-6">
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
           {balance.map(({ label, value }) => (
             <div key={label}>
@@ -181,15 +185,15 @@ export function ContributionPage() {
       </section>
 
       <section className="mb-6 space-y-3">
-        <h2 className="text-lg font-semibold">Payments</h2>
+        <h2 className="text-lg font-semibold">{t('Payments')}</h2>
         <DataTable
-          caption="Payments"
+          caption={t('Payments')}
           columns={paymentColumns}
           rows={payments.data?.content}
           rowKey={(p) => p.id}
           loading={payments.isPending}
           error={payments.error}
-          emptyMessage="No payments recorded yet."
+          emptyMessage={t('No payments recorded yet.')}
           sort={list.params}
           onSort={list.toggleSort}
         />
@@ -198,20 +202,20 @@ export function ContributionPage() {
 
       {hasPermission('CONTRIBUTION_LIST') && (
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Adjustment history</h2>
+          <h2 className="text-lg font-semibold">{t('Adjustment history')}</h2>
           <DataTable
-            caption="Adjustment history"
+            caption={t('Adjustment history')}
             columns={[
-              { header: 'When', cell: (a) => formatDateTime(a.adjustedAt) },
-              { header: 'Amount', cell: (a) => `${formatAmount(a.oldAmount)} → ${formatAmount(a.newAmount)}` },
-              { header: 'Reason', cell: (a) => a.reason },
-              { header: 'By', cell: (a) => a.adjustedByUsername },
+              { header: t('When'), cell: (a) => formatDateTime(a.adjustedAt) },
+              { header: t('Amount'), cell: (a) => `${formatAmount(a.oldAmount)} → ${formatAmount(a.newAmount)}` },
+              { header: t('Reason'), cell: (a) => a.reason },
+              { header: t('By'), cell: (a) => a.adjustedByUsername },
             ]}
             rows={adjustments.data?.content}
             rowKey={(a) => a.id}
             loading={adjustments.isPending}
             error={adjustments.error}
-            emptyMessage="The amount has never been adjusted."
+            emptyMessage={t('The amount has never been adjusted.')}
           />
         </section>
       )}
@@ -228,20 +232,23 @@ export function ContributionPage() {
           onConfirm={async (providerReference) => {
             await confirmPayment(dialog.payment.id, providerReference)
             await refresh()
-            toast.success('Payment confirmed; the balance is updated')
+            toast.success(t('Payment confirmed; the balance is updated'))
           }}
           onClose={() => setDialog(null)}
         />
       )}
       {dialog?.kind === 'fail' && (
         <ReasonDialog
-          title="Mark this payment as failed?"
-          intro={`${formatAmount(dialog.payment.amount)}, reference ${dialog.payment.transactionReference}. A failed payment never counts and cannot be confirmed later.`}
-          confirmLabel="Mark failed"
+          title={t('Mark this payment as failed?')}
+          intro={t(
+            '{amount}, reference {transactionReference}. A failed payment never counts and cannot be confirmed later.',
+            { amount: formatAmount(dialog.payment.amount), transactionReference: dialog.payment.transactionReference },
+          )}
+          confirmLabel={t('Mark failed')}
           onConfirm={async (reason) => {
             await failPayment(dialog.payment.id, reason)
             await refresh()
-            toast.success('Payment marked as failed')
+            toast.success(t('Payment marked as failed'))
           }}
           onClose={() => setDialog(null)}
         />

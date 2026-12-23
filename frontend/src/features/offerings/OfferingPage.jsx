@@ -12,13 +12,38 @@ import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
 import { ForbiddenPage } from '../errors/ForbiddenPage'
 import { EditOfferingDialog } from './EditOfferingDialog'
+import { t } from '../../i18n/i18n'
 
 /** The tabs of URD section 15. */
 const TABS = [
-  { to: '.', label: 'Overview', permission: 'OFFERING_READ' },
-  { to: 'enrolments', label: 'Enrolments', permission: 'ENROLMENT_LIST_FOR_OFFERING' },
-  { to: 'inspections', label: 'Inspections', permission: 'INSPECTION_READ' },
-  { to: 'results', label: 'Results', permission: 'INSPECTION_READ' },
+  {
+    to: '.',
+    get label() {
+      return t('Overview')
+    },
+    permission: 'OFFERING_READ',
+  },
+  {
+    to: 'enrolments',
+    get label() {
+      return t('Enrolments')
+    },
+    permission: 'ENROLMENT_LIST_FOR_OFFERING',
+  },
+  {
+    to: 'inspections',
+    get label() {
+      return t('Inspections')
+    },
+    permission: 'INSPECTION_READ',
+  },
+  {
+    to: 'results',
+    get label() {
+      return t('Results')
+    },
+    permission: 'INSPECTION_READ',
+  },
 ]
 
 /**
@@ -39,14 +64,14 @@ export function OfferingPage() {
       queryClient.setQueryData(['offerings', 'detail', id], o)
       await queryClient.invalidateQueries({ queryKey: ['offerings', 'list'] })
       await queryClient.invalidateQueries({ queryKey: ['offerings', 'mine'] })
-      toast.success('Offering saved')
+      toast.success(t('Offering saved'))
     },
   })
 
   if (offering.isPending) {
     return (
       <div className="py-12 text-center text-link">
-        <Spinner label="Loading the offering" className="size-8" />
+        <Spinner label={t('Loading the offering')} className="size-8" />
       </div>
     )
   }
@@ -59,20 +84,20 @@ export function OfferingPage() {
   return (
     <>
       <Link to="/offerings" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
-        ← Offerings
+        {t('← Offerings')}
       </Link>
       <PageHeader
         title={`${o.programmeName}, ${o.seasonName}`}
-        description={`${o.districtName} district`}
+        description={t('{districtName} district', { districtName: o.districtName })}
         actions={
           hasPermission('OFFERING_MANAGE') && (
             <Button variant="secondary" onClick={() => setEditing(true)}>
-              Edit
+              {t('Edit')}
             </Button>
           )
         }
       />
-      <nav aria-label="Offering" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+      <nav aria-label={t('Offering')} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
         {TABS.filter((tab) => hasPermission(tab.permission)).map((tab) => (
           <NavLink
             key={tab.label}

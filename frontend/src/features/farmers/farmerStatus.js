@@ -1,21 +1,39 @@
+import { t } from '../../i18n/i18n'
+
 // Farmer statuses as the screens show them.
 
 /** @type {import('../../types/farmer').FarmerStatus[]} */
 export const FARMER_STATUSES = ['ACTIVE', 'SUSPENDED', 'WITHDRAWN', 'RETIRED']
 
 export const STATUS_LABELS = {
-  ACTIVE: 'Active',
-  SUSPENDED: 'Suspended',
-  WITHDRAWN: 'Withdrawn',
-  RETIRED: 'Retired',
+  get ACTIVE() {
+    return t('Active')
+  },
+  get SUSPENDED() {
+    return t('Suspended')
+  },
+  get WITHDRAWN() {
+    return t('Withdrawn')
+  },
+  get RETIRED() {
+    return t('Retired')
+  },
 }
 
 /** What each status means for the farmer, taken from the course brief's rules (enrolment and permits need Active). */
 export const STATUS_MEANINGS = {
-  ACTIVE: 'May enrol in programmes and receive collection permits when the other conditions are met.',
-  SUSPENDED: 'May not enrol or receive a collection permit while suspended.',
-  WITHDRAWN: 'Has left the Union; may not enrol or receive a collection permit. Can be reactivated.',
-  RETIRED: 'Final: the status can no longer be changed.',
+  get ACTIVE() {
+    return t('May enrol in programmes and receive collection permits when the other conditions are met.')
+  },
+  get SUSPENDED() {
+    return t('May not enrol or receive a collection permit while suspended.')
+  },
+  get WITHDRAWN() {
+    return t('Has left the Union; may not enrol or receive a collection permit. Can be reactivated.')
+  },
+  get RETIRED() {
+    return t('Final: the status can no longer be changed.')
+  },
 }
 
 /**

@@ -43,17 +43,13 @@ public class CropProgrammeService extends BaseService {
     public CropProgrammeResponse create(CropProgrammeRequest request) {
         District district = districtRepository.findById(request.districtId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "District with id " + request.districtId()
-                                + " was not found."));
+                        "District with id {0} was not found.", request.districtId()));
 
         String name = request.name().trim();
 
         if (programmeRepository.existsByDistrictIdAndNameIgnoreCase(
                 district.getId(), name)) {
-            throw new ConflictException(
-                    "Programme '" + name
-                            + "' already exists in district "
-                            + district.getName() + ".");
+            throw new ConflictException("Programme '{0}' already exists in district {1}.", name, district.getName());
         }
 
         CropProgramme programme = new CropProgramme(name, district);
@@ -119,9 +115,7 @@ public class CropProgrammeService extends BaseService {
 
         if (programmeRepository.existsByDistrictIdAndNameIgnoreCaseAndIdNot(
                 districtId, name, id)) {
-            throw new ConflictException(
-                    "Programme '" + name
-                            + "' already exists in this district.");
+            throw new ConflictException("Programme '{0}' already exists in this district.", name);
         }
 
         programme.setName(name);
@@ -140,14 +134,12 @@ public class CropProgrammeService extends BaseService {
 
         Training training = trainingRepository.findById(request.trainingId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Training with id " + request.trainingId()
-                                + " was not found."));
+                        "Training with id {0} was not found.", request.trainingId()));
 
         if (programme.hasPrerequisite(training.getId())) {
             throw new ConflictException(
-                    "Training '" + training.getName()
-                            + "' is already a prerequisite of programme '"
-                            + programme.getName() + "'.");
+                    "Training '{0}' is already a prerequisite of programme '{1}'.",
+                    training.getName(), programme.getName());
         }
 
         programme.addPrerequisite(training);
@@ -166,9 +158,7 @@ public class CropProgrammeService extends BaseService {
 
         if (!programme.removePrerequisite(trainingId)) {
             throw new ResourceNotFoundException(
-                    "Training with id " + trainingId
-                            + " is not a prerequisite of programme "
-                            + programmeId + ".");
+                    "Training with id {0} is not a prerequisite of programme {1}.", trainingId, programmeId);
         }
 
         return CropProgrammeResponse.from(programme);
@@ -177,8 +167,9 @@ public class CropProgrammeService extends BaseService {
     /** Changing the training rules would be unfair to farmers already enrolled under the old rules. */
     private void requireNoActiveEnrolments(CropProgramme programme) {
         if (enrolmentRepository.existsByOfferingProgrammeIdAndStatus(programme.getId(), EnrolmentStatus.ENROLLED)) {
-            throw new ConflictException("The prerequisites of programme '" + programme.getName()
-                    + "' cannot change while farmers are enrolled in it.");
+            throw new ConflictException(
+                    "The prerequisites of programme '{0}' cannot change while farmers are enrolled in it.",
+                    programme.getName());
         }
     }
 
@@ -194,7 +185,6 @@ public class CropProgrammeService extends BaseService {
 
     private CropProgramme getOrThrow(Long id) {
         return programmeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Programme with id " + id + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Programme with id {0} was not found.", id));
     }
 }

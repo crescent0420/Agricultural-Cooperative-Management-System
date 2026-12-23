@@ -1,3 +1,5 @@
+import { t } from '../../i18n/i18n'
+
 // Permit numbers: CP-XXXX-XXXX-XXXX, from the 31 characters PermitService uses (no I, L, O, 0 or 1, which
 // are easy to confuse on paper). Decision T2: checked here before sending (URD FR-PER-03).
 
@@ -16,10 +18,12 @@ export function normalizePermitNumber(input) {
 
 /** null when the number is well formed, otherwise what is wrong with it. */
 export function permitNumberProblem(normalized) {
-  if (normalized === '') return 'Enter the permit number.'
+  if (normalized === '') return t('Enter the permit number.')
   if (PERMIT_NUMBER.test(normalized)) return null
   if (/[ILO01]/.test(normalized.replace(/^CP-/, ''))) {
-    return 'Permit numbers never contain I, L, O, 0 or 1, as they are easy to confuse. Check the number on the permit again.'
+    return t(
+      'Permit numbers never contain I, L, O, 0 or 1, as they are easy to confuse. Check the number on the permit again.',
+    )
   }
-  return 'A permit number looks like CP-ABCD-EFGH-JKMN: CP, then three groups of four letters or digits.'
+  return t('A permit number looks like CP-ABCD-EFGH-JKMN: CP, then three groups of four letters or digits.')
 }

@@ -15,10 +15,11 @@ import { formatDateTime } from '../../utils/format'
 import { useDistrictOptions } from '../reference/useReferenceOptions'
 import { AccountBadges, FarmerLink } from './AccountBadges'
 import { ChangeRoleDialog } from './ChangeRoleDialog'
+import { t, tx } from '../../i18n/i18n'
 
 // Project rule: the buttons stay; trying them on one's own account shows why, in yellow (the backend says 409).
-const OWN_ROLE = 'You cannot change your own role.'
-const OWN_DISABLE = 'You cannot disable your own account.'
+const ownRole = () => t('You cannot change your own role.')
+const ownDisable = () => t('You cannot disable your own account.')
 
 /** /admin/users/:id: one account and what the administrator can do with it (FR-ADM-03, 04, 05). */
 export function UserPage() {
@@ -33,13 +34,13 @@ export function UserPage() {
   const [failure, setFailure] = useState(null)
   const [busy, setBusy] = useState(false)
 
-  if (account.isPending) return <PageSpinner label="Loading the account" />
+  if (account.isPending) return <PageSpinner label={t('Loading the account')} />
   if (account.error) return <Alert tone="error">{account.error.message}</Alert>
 
   const user = account.data
   const own = me?.id === user.id
   const unlinkedFarmer = user.role === 'FARMER' && user.farmerId == null
-  const roleLabel = unlinkedFarmer ? 'Link to a farmer record' : 'Change role'
+  const roleLabel = unlinkedFarmer ? t('Link to a farmer record') : t('Change role')
   const districtName =
     user.districtId == null
       ? '—'
@@ -54,8 +55,8 @@ export function UserPage() {
   const open = (name) => {
     setFailure(null)
     setWarning(null)
-    if (name === 'role' && own) return setWarning(OWN_ROLE)
-    if (name === 'enabled' && own && user.enabled) return setWarning(OWN_DISABLE)
+    if (name === 'role' && own) return setWarning(ownRole())
+    if (name === 'enabled' && own && user.enabled) return setWarning(ownDisable())
     setDialog(name)
   }
   const run = async (action) => {
@@ -77,33 +78,35 @@ export function UserPage() {
   return (
     <>
       <Link to="/admin/users" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
-        ← Users
+        {t('← Users')}
       </Link>
-      <PageHeader title={user.username} description={own ? 'This is your own account.' : undefined} />
+      <PageHeader title={user.username} description={own ? t('This is your own account.') : undefined} />
       {unlinkedFarmer && (
         <div className="mb-4">
           <Alert tone="info">
-            This farmer account is not linked to a farmer record yet, so the farmer cannot use the system. Use{' '}
-            <strong>Link to a farmer record</strong>.
+            {tx(
+              'This farmer account is not linked to a farmer record yet, so the farmer cannot use the system. Use {button}.',
+              { button: <strong>{t('Link to a farmer record')}</strong> },
+            )}
           </Alert>
         </div>
       )}
       <section className="mb-4 rounded-xl border border-line bg-card shadow-xs p-6">
         <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
-          <Detail label="Email">{user.email ?? '—'}</Detail>
-          <Detail label="Role">{ROLE_LABELS[user.role] ?? user.role}</Detail>
-          <Detail label="District">{districtName}</Detail>
-          <Detail label="Farmer record">
+          <Detail label={t('Email')}>{user.email ?? '—'}</Detail>
+          <Detail label={t('Role')}>{ROLE_LABELS[user.role] ?? user.role}</Detail>
+          <Detail label={t('District')}>{districtName}</Detail>
+          <Detail label={t('Farmer record')}>
             <FarmerLink user={user} />
           </Detail>
-          <Detail label="Account">
+          <Detail label={t('Account')}>
             <AccountBadges user={user} />
           </Detail>
-          <Detail label="Password">
-            {user.mustChangePassword ? 'One-time password, not changed yet' : 'Set by the user'}
+          <Detail label={t('Password')}>
+            {user.mustChangePassword ? t('One-time password, not changed yet') : t('Set by the user')}
           </Detail>
-          <Detail label="Created">{formatDateTime(user.createdAt)}</Detail>
-          <Detail label="Last changed">{formatDateTime(user.updatedAt)}</Detail>
+          <Detail label={t('Created')}>{formatDateTime(user.createdAt)}</Detail>
+          <Detail label={t('Last changed')}>{formatDateTime(user.updatedAt)}</Detail>
         </dl>
       </section>
       {warning && (
@@ -114,10 +117,10 @@ export function UserPage() {
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => open('role')}>{roleLabel}</Button>
         <Button variant="secondary" onClick={() => open('enabled')}>
-          {user.enabled ? 'Disable account' : 'Enable account'}
+          {user.enabled ? t('Disable account') : t('Enable account')}
         </Button>
         <Button variant="secondary" onClick={() => open('reset')}>
-          Reset password
+          {t('Reset password')}
         </Button>
       </div>
 
@@ -130,16 +133,26 @@ export function UserPage() {
             saved(
               updated,
               unlinkedFarmer && updated.farmerId != null
-                ? `${updated.username} is now linked to Farmer #${updated.farmerId}`
-                : `${updated.username} is now ${ROLE_LABELS[updated.role]}`,
+                ? t('{username} is now linked to Farmer #{farmerId}', {
+                    username: updated.username,
+                    farmerId: updated.farmerId,
+                  })
+                : t('{username} is now {role}', {
+                    username: updated.username,
+                    role: ROLE_LABELS[updated.role],
+                  }),
             )
           }
         />
       )}
       <ConfirmDialog
         open={dialog === 'enabled'}
-        title={user.enabled ? `Disable ${user.username}?` : `Enable ${user.username}?`}
-        confirmLabel={user.enabled ? 'Disable' : 'Enable'}
+        title={
+          user.enabled
+            ? t('Disable {username}?', { username: user.username })
+            : t('Enable {username}?', { username: user.username })
+        }
+        confirmLabel={user.enabled ? t('Disable') : t('Enable')}
         busy={busy}
         onCancel={closeDialog}
         onConfirm={() =>
@@ -155,13 +168,16 @@ export function UserPage() {
           </div>
         )}
         {user.enabled
-          ? `${user.username} will be refused from their next request and cannot log in until the account is enabled again. Nothing they recorded is deleted.`
-          : `${user.username} will be able to log in again.`}
+          ? t(
+              '{username} will be refused from their next request and cannot log in until the account is enabled again. Nothing they recorded is deleted.',
+              { username: user.username },
+            )
+          : t('{username} will be able to log in again.', { username: user.username })}
       </ConfirmDialog>
       <ConfirmDialog
         open={dialog === 'reset'}
-        title={`Reset ${user.username}'s password?`}
-        confirmLabel="Email a new password"
+        title={t("Reset {username}'s password?", { username: user.username })}
+        confirmLabel={t('Email a new password')}
         busy={busy}
         onCancel={closeDialog}
         onConfirm={() =>
@@ -178,8 +194,12 @@ export function UserPage() {
             <Alert tone="error">{failure.message}</Alert>
           </div>
         )}
-        A new one-time password is emailed to {user.email ?? 'the user'}. The current password stops working, and the
-        user must choose a new one at the next login.
+        {t(
+          'A new one-time password is emailed to {email}. The current password stops working, and the user must choose a new one at the next login.',
+          {
+            email: user.email ?? t('the user'),
+          },
+        )}
       </ConfirmDialog>
     </>
   )

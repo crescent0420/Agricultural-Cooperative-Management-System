@@ -4,13 +4,26 @@ import { formatAmount, formatCount, formatPercent } from '../../utils/format'
 import { CHART_LIMIT, limitNote, SERIES } from './chartColors'
 import { StackedBars } from './ReportCharts'
 import { ReportTable, ReportView } from './ReportView'
+import { t } from '../../i18n/i18n'
 
 // Paid + outstanding = amount due. Pending payments are part of "outstanding" until the Finance Officer confirms them.
 const MONEY = [
-  { key: 'confirmedPaid', label: 'Confirmed paid', color: SERIES.blue },
-  { key: 'outstanding', label: 'Outstanding', color: SERIES.orange },
+  {
+    key: 'confirmedPaid',
+    get label() {
+      return t('Confirmed paid')
+    },
+    color: SERIES.blue,
+  },
+  {
+    key: 'outstanding',
+    get label() {
+      return t('Outstanding')
+    },
+    color: SERIES.orange,
+  },
 ]
-const rwf = (v) => `${formatAmount(v)} RWF`
+const rwf = (v) => t('{v} RWF', { v: formatAmount(v) })
 
 /** FR-REP-03: outstanding contributions per season and district. */
 export function ContributionsReport({ filters, names }) {
@@ -24,102 +37,112 @@ export function ContributionsReport({ filters, names }) {
     <ReportView
       query={query}
       names={{ ...names, withSeason: true }}
-      emptyMessage="No contributions match these filters."
-      tiles={(t) => [
+      emptyMessage={t('No contributions match these filters.')}
+      tiles={(totals) => [
         {
-          label: 'Amount due (RWF)',
-          value: formatAmount(t.amountDue),
-          sub: `${formatCount(t.contributions)} contributions`,
+          label: t('Amount due (RWF)'),
+          value: formatAmount(totals.amountDue),
+          sub: t('{contributions} contributions', { contributions: formatCount(totals.contributions) }),
         },
-        { label: 'Confirmed paid (RWF)', value: formatAmount(t.confirmedPaid) },
-        { label: 'Outstanding (RWF)', value: formatAmount(t.outstanding) },
-        { label: 'Collected', value: formatPercent(t.collectedPercent) },
-        { label: 'Pending payments (RWF)', value: formatAmount(t.pendingPayments), sub: 'not counted as paid yet' },
+        { label: t('Confirmed paid (RWF)'), value: formatAmount(totals.confirmedPaid) },
+        { label: t('Outstanding (RWF)'), value: formatAmount(totals.outstanding) },
+        { label: t('Collected'), value: formatPercent(totals.collectedPercent) },
         {
-          label: 'Fully paid',
-          value: formatCount(t.fullyPaid),
-          sub: `${formatCount(t.partlyPaid)} partly · ${formatCount(t.unpaid)} unpaid`,
+          label: t('Pending payments (RWF)'),
+          value: formatAmount(totals.pendingPayments),
+          sub: t('not counted as paid yet'),
+        },
+        {
+          label: t('Fully paid'),
+          value: formatCount(totals.fullyPaid),
+          sub: t('{partlyPaid} partly · {unpaid} unpaid', {
+            partlyPaid: formatCount(totals.partlyPaid),
+            unpaid: formatCount(totals.unpaid),
+          }),
         },
       ]}
       chart={({ rows }) => (
         <StackedBars
-          label="Confirmed paid and outstanding (RWF) per season and district"
+          label={t('Confirmed paid and outstanding (RWF) per season and district')}
           data={rows.slice(0, CHART_LIMIT).map((r) => ({
             ...r,
             confirmedPaid: Number(r.confirmedPaid),
             outstanding: Number(r.outstanding),
             label: name(r),
             fullLabel: name(r),
-            detail: `${formatPercent(r.collectedPercent)} collected · ${rwf(r.pendingPayments)} pending`,
+            detail: t('{collectedPercent} collected · {pendingPayments} pending', {
+              collectedPercent: formatPercent(r.collectedPercent),
+              pendingPayments: rwf(r.pendingPayments),
+            }),
           }))}
           series={MONEY}
           format={formatAmount}
-          total={{ label: 'Amount due', value: (r) => r.amountDue }}
-          note={limitNote(rows.length, 'season and district rows')}
+          total={{ label: t('Amount due'), value: (r) => r.amountDue }}
+          note={limitNote(rows.length, t('season and district rows'))}
         />
       )}
       table={({ rows, totals }) => (
         <ReportTable
-          caption="Outstanding contributions per season and district"
+          caption={t('Outstanding contributions per season and district')}
           rows={rows}
           rowKey={(r) => `${r.seasonId}-${r.districtId}`}
           totals={totals}
           columns={[
-            { header: 'Season', cell: (r) => r.seasonName },
-            { header: 'District', cell: (r) => r.districtName },
+            { header: t('Season'), cell: (r) => r.seasonName },
+            { header: t('District'), cell: (r) => r.districtName },
             {
-              header: 'Contributions',
+              header: t('Contributions'),
               numeric: true,
               cell: (r) => formatCount(r.contributions),
-              total: (t) => formatCount(t.contributions),
+              total: (totals) => formatCount(totals.contributions),
             },
             {
-              header: 'Due (RWF)',
+              header: t('Due (RWF)'),
               numeric: true,
               cell: (r) => formatAmount(r.amountDue),
-              total: (t) => formatAmount(t.amountDue),
+              total: (totals) => formatAmount(totals.amountDue),
             },
             {
-              header: 'Confirmed paid',
+              header: t('Confirmed paid'),
               numeric: true,
               cell: (r) => formatAmount(r.confirmedPaid),
-              total: (t) => formatAmount(t.confirmedPaid),
+              total: (totals) => formatAmount(totals.confirmedPaid),
             },
             {
-              header: 'Pending',
+              header: t('Pending'),
               numeric: true,
               cell: (r) => formatAmount(r.pendingPayments),
-              total: (t) => formatAmount(t.pendingPayments),
+              total: (totals) => formatAmount(totals.pendingPayments),
             },
             {
-              header: 'Outstanding',
+              header: t('Outstanding'),
               numeric: true,
               cell: (r) => formatAmount(r.outstanding),
-              total: (t) => formatAmount(t.outstanding),
+              total: (totals) => formatAmount(totals.outstanding),
             },
             {
-              header: 'Collected',
+              header: t('Collected'),
               numeric: true,
               cell: (r) => formatPercent(r.collectedPercent),
-              total: (t) => formatPercent(t.collectedPercent),
+              total: (totals) => formatPercent(totals.collectedPercent),
             },
             {
-              header: 'Fully paid',
+              header: t('Fully paid'),
               numeric: true,
               cell: (r) => formatCount(r.fullyPaid),
-              total: (t) => formatCount(t.fullyPaid),
+              total: (totals) => formatCount(totals.fullyPaid),
             },
             {
-              header: 'Partly paid',
+              header: t('Partly paid'),
               numeric: true,
               cell: (r) => formatCount(r.partlyPaid),
-              total: (t) => formatCount(t.partlyPaid),
+              total: (totals) => formatCount(totals.partlyPaid),
             },
             {
-              header: 'Unpaid',
+              header: t('Unpaid'),
               numeric: true,
               cell: (r) => formatCount(r.unpaid),
-              total: (t) => formatCount(t.unpaid),
+              total: (totals) => formatCount(totals.unpaid),
             },
           ]}
         />

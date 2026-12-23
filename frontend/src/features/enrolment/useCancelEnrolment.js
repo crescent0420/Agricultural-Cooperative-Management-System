@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { cancelEnrolment } from '../../api/enrolments'
 import { useAuth } from '../../auth/useAuth'
 import { useToast } from '../../components/toast/useToast'
+import { t } from '../../i18n/i18n'
 
 /**
  * Cancelling, shared by every screen that offers it. E1: EnrolmentService.cancel requires a reason from
@@ -19,7 +20,12 @@ export function useCancelEnrolment() {
         queryClient.invalidateQueries({ queryKey: ['enrolments'] }),
         queryClient.invalidateQueries({ queryKey: ['offerings'] }),
       ])
-      toast.success(`Enrolment in ${e.programmeName} (${e.seasonName}) cancelled`)
+      toast.success(
+        t('Enrolment in {programmeName} ({seasonName}) cancelled', {
+          programmeName: e.programmeName,
+          seasonName: e.seasonName,
+        }),
+      )
     },
   })
   return { cancel: mutation.mutateAsync, reasonRequired: user?.role !== 'FARMER' }

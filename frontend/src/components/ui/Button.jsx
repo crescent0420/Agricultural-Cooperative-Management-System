@@ -1,4 +1,5 @@
 import { Spinner } from './Spinner'
+import { t } from '../../i18n/i18n'
 
 const VARIANTS = {
   // White on brand-700 is 5.4:1, in light and dark mode.
@@ -33,7 +34,7 @@ export function Button({
       className={`inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${padding} ${VARIANTS[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...rest}
     >
-      {loading && <Spinner label="Please wait" className="size-4" />}
+      {loading && <Spinner label={t('Please wait')} className="size-4" />}
       {children}
     </button>
   )

@@ -1,6 +1,7 @@
 package com.acms.service;
 
 import com.acms.common.BaseService;
+import com.acms.common.Messages;
 import com.acms.common.ReportMath;
 import com.acms.dto.report.FarmerCountTotals;
 import com.acms.dto.report.FarmersPerCooperativeRow;
@@ -88,7 +89,8 @@ public class ReportService extends BaseService {
                 sum(rows, FarmersPerCooperativeRow::withdrawn),
                 sum(rows, FarmersPerCooperativeRow::retired),
                 sum(rows, FarmersPerCooperativeRow::total));
-        return new ReportResponse<>("Farmers per cooperative", FARMERS_BASIS, scope, Instant.now(), rows, totals);
+        return new ReportResponse<>(Messages.say("Farmers per cooperative"),
+                Messages.say(FARMERS_BASIS), scope, Instant.now(), rows, totals);
     }
 
     // ---------- 2. enrolments and capacity per programme offering ----------
@@ -108,8 +110,8 @@ public class ReportService extends BaseService {
                 sum(rows, OfferingCapacityRow::placesLeft),
                 ReportMath.percent(enrolled, max),
                 total(rows, OfferingCapacityRow::hectaresEnrolled));
-        return new ReportResponse<>("Enrolments and capacity per programme offering", CAPACITY_BASIS, scope,
-                Instant.now(), rows, totals);
+        return new ReportResponse<>(Messages.say("Enrolments and capacity per programme offering"),
+                Messages.say(CAPACITY_BASIS), scope, Instant.now(), rows, totals);
     }
 
     // ---------- 3. outstanding contributions per season ----------
@@ -130,8 +132,8 @@ public class ReportService extends BaseService {
                 sum(rows, OutstandingContributionRow::fullyPaid),
                 sum(rows, OutstandingContributionRow::partlyPaid),
                 sum(rows, OutstandingContributionRow::unpaid));
-        return new ReportResponse<>("Outstanding contributions per season", CONTRIBUTIONS_BASIS, scope,
-                Instant.now(), rows, totals);
+        return new ReportResponse<>(Messages.say("Outstanding contributions per season"),
+                Messages.say(CONTRIBUTIONS_BASIS), scope, Instant.now(), rows, totals);
     }
 
     // ---------- 4. grade distribution per programme offering ----------
@@ -157,8 +159,8 @@ public class ReportService extends BaseService {
                 sum(rows, GradeDistributionRow::notYetPublished),
                 ReportMath.average(scoreSum, published),
                 ReportQueries.gradeCounts(queries.gradingScale(), counts, published));
-        return new ReportResponse<>("Grade distribution per programme offering", GRADES_BASIS, scope,
-                Instant.now(), rows, totals);
+        return new ReportResponse<>(Messages.say("Grade distribution per programme offering"),
+                Messages.say(GRADES_BASIS), scope, Instant.now(), rows, totals);
     }
 
     // ---------- who sees what ----------

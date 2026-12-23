@@ -17,6 +17,8 @@ import { TextField } from '../../components/ui/TextField'
 import { ForbiddenPage } from '../errors/ForbiddenPage'
 import { scoreRules } from './resultFields'
 import { ResultStatusBadge } from './ResultStatusBadge'
+import { t } from '../../i18n/i18n'
+import { formatAmount } from '../../utils/format'
 
 const A_FARMERS_RESULTS = { page: 0, size: 100, sortBy: 'id', direction: 'desc' }
 
@@ -64,7 +66,7 @@ export function ScoreEntryPage() {
   if (enrolment.isPending || inspections.isPending || pending) {
     return (
       <div className="py-12 text-center text-link">
-        <Spinner label="Loading the scores" className="size-8" />
+        <Spinner label={t('Loading the scores')} className="size-8" />
       </div>
     )
   }
@@ -101,9 +103,13 @@ function ScoreForm({ enrolment, inspectionList, result }) {
   const status = result?.status ?? 'DRAFT'
   const notEditable =
     enrolment.status !== 'ENROLLED'
-      ? 'This enrolment was cancelled; no scores can be entered.'
+      ? t('This enrolment was cancelled; no scores can be entered.')
       : status !== 'DRAFT'
-        ? `This result is ${status === 'SUBMITTED' ? 'submitted and waiting for the District Agronomist' : 'published'}; scores can be changed only while it is a draft.`
+        ? status === 'SUBMITTED'
+          ? t(
+              'This result is submitted and waiting for the District Agronomist; scores can be changed only while it is a draft.',
+            )
+          : t('This result is published; scores can be changed only while it is a draft.')
         : undefined
 
   const entriesFrom = (values) =>
@@ -121,7 +127,7 @@ function ScoreForm({ enrolment, inspectionList, result }) {
   const save = async (values) => {
     const entries = entriesFrom(values)
     if (entries.length === 0) {
-      setFailure({ message: 'Enter at least one score.' })
+      setFailure({ message: t('Enter at least one score.') })
       return null
     }
     setFailure(null)
@@ -137,7 +143,7 @@ function ScoreForm({ enrolment, inspectionList, result }) {
   }
 
   const onSave = handleSubmit(async (values) => {
-    if (await save(values)) toast.success('Scores saved as a draft')
+    if (await save(values)) toast.success(t('Scores saved as a draft'))
   })
 
   // Project rule: when the scores cannot change, saying so waits until the user tries.
@@ -168,7 +174,12 @@ function ScoreForm({ enrolment, inspectionList, result }) {
       queryClient.setQueryData(['results', 'detail', submitted.id], submitted)
       await refresh()
       setConfirming(false)
-      toast.success(`Result submitted for approval: ${submitted.finalScore} (${submitted.grade})`)
+      toast.success(
+        t('Result submitted for approval: {finalScore} ({grade})', {
+          finalScore: formatAmount(submitted.finalScore),
+          grade: submitted.grade,
+        }),
+      )
     } catch (error) {
       setSubmitError(toApiError(error))
     } finally {
@@ -182,17 +193,17 @@ function ScoreForm({ enrolment, inspectionList, result }) {
         to={`/offerings/${enrolment.offeringId}/enrolments`}
         className="mb-3 inline-block text-sm font-semibold text-link hover:underline"
       >
-        ← Offering enrolments
+        {t('← Offering enrolments')}
       </Link>
       <PageHeader
-        title={`Scores: ${enrolment.farmerName}`}
+        title={t('Scores: {farmerName}', { farmerName: enrolment.farmerName })}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
             {enrolment.programmeName}, {enrolment.seasonName} · {enrolment.membershipNumber}
             <ResultStatusBadge status={status} />
             {result && (
               <Link to={`/results/${result.id}`} className="font-semibold text-link hover:underline">
-                Open the result
+                {t('Open the result')}
               </Link>
             )}
           </span>
@@ -200,7 +211,7 @@ function ScoreForm({ enrolment, inspectionList, result }) {
       />
       {inspectionList.inspections.length === 0 ? (
         <Alert tone="warning">
-          This offering has no inspections yet. Define them on the offering&apos;s Inspections tab.
+          {t("This offering has no inspections yet. Define them on the offering's Inspections tab.")}
         </Alert>
       ) : (
         <form
@@ -219,7 +230,10 @@ function ScoreForm({ enrolment, inspectionList, result }) {
               min="0"
               max={i.maxScore}
               inputMode="decimal"
-              hint={`0 to ${i.maxScore} · weight ${i.weight}%`}
+              hint={t('0 to {maxScore} · weight {weight}%', {
+                maxScore: formatAmount(i.maxScore),
+                weight: formatAmount(i.weight),
+              })}
               blockedReason={notEditable}
               error={errors[`s${i.id}`]?.message}
               {...register(`s${i.id}`, scoreRules(i.maxScore))}
@@ -227,16 +241,16 @@ function ScoreForm({ enrolment, inspectionList, result }) {
           ))}
           <div className="flex flex-wrap gap-2 pt-2">
             <Button type="submit" variant="secondary" loading={isSubmitting}>
-              Save draft
+              {t('Save draft')}
             </Button>
-            <Button onClick={blockedTry(trySubmit)}>Submit for approval</Button>
+            <Button onClick={blockedTry(trySubmit)}>{t('Submit for approval')}</Button>
           </div>
         </form>
       )}
       <ConfirmDialog
         open={confirming}
-        title={`Submit the result of ${enrolment.farmerName}?`}
-        confirmLabel="Submit"
+        title={t('Submit the result of {farmerName}?', { farmerName: enrolment.farmerName })}
+        confirmLabel={t('Submit')}
         busy={busy}
         onConfirm={doSubmit}
         onCancel={() => setConfirming(false)}
@@ -244,8 +258,9 @@ function ScoreForm({ enrolment, inspectionList, result }) {
         <div className="space-y-3">
           {submitError && <Alert tone="error">{submitError.message}</Alert>}
           <p>
-            The District Agronomist will review it. You will not be able to change the scores unless it is returned to
-            you, and the offering&apos;s inspections can no longer change.
+            {t(
+              "The District Agronomist will review it. You will not be able to change the scores unless it is returned to you, and the offering's inspections can no longer change.",
+            )}
           </p>
         </div>
       </ConfirmDialog>

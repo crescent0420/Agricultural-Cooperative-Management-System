@@ -7,6 +7,7 @@ import { Dialog } from '../../components/ui/Dialog'
 import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
 import { applyFieldErrors } from '../../utils/formErrors'
+import { t } from '../../i18n/i18n'
 
 /**
  * Create or rename dialog shared by districts, cooperatives, crop programmes and trainings.
@@ -50,7 +51,7 @@ export function NameDialog({ title, submitLabel, maxLength, initial, warning, di
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" form="name-dialog-form" loading={isSubmitting}>
             {submitLabel}
@@ -62,20 +63,20 @@ export function NameDialog({ title, submitLabel, maxLength, initial, warning, di
         {warning && <Alert tone="warning">{warning}</Alert>}
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <TextField
-          label="Name"
+          label={t('Name')}
           error={errors.name?.message}
           {...register('name', {
-            validate: (value) => value.trim().length > 0 || 'Enter a name.',
-            maxLength: { value: maxLength, message: `Use at most ${maxLength} characters.` },
+            validate: (value) => value.trim().length > 0 || t('Enter a name.'),
+            maxLength: { value: maxLength, message: t('Use at most {maxLength} characters.', { maxLength }) },
           })}
         />
         {districts && (
           <Select
-            label="District"
+            label={t('District')}
             error={errors.districtId?.message}
-            {...register('districtId', { required: 'Choose a district.' })}
+            {...register('districtId', { required: t('Choose a district.') })}
           >
-            <option value="">Choose a district…</option>
+            <option value="">{t('Choose a district…')}</option>
             {districts.map((district) => (
               <option key={district.id} value={district.id}>
                 {district.name}

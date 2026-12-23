@@ -5,6 +5,7 @@ import { listSeasons } from '../../api/seasons'
 import { Badge } from '../../components/ui/Badge'
 import { formatCount, formatDate } from '../../utils/format'
 import { CardList, DashboardCard } from './DashboardCard'
+import { t, tn } from '../../i18n/i18n'
 
 /** The card shows at most this many open seasons; "See all" opens /seasons filtered the same way. */
 export const OPEN_SEASONS_SHOWN = 5
@@ -28,12 +29,12 @@ export function OpenSeasonsCard() {
   const seeAll = `/seasons?enrolment=open${name ? `&name=${encodeURIComponent(name)}` : ''}`
 
   return (
-    <DashboardCard title="Enrolment windows" query={seasons}>
+    <DashboardCard title={t('Enrolment windows')} query={seasons}>
       {(page) => (
         <div className="space-y-3">
           <form
             role="search"
-            aria-label="Search open seasons"
+            aria-label={t('Search open seasons')}
             className="flex gap-2"
             onSubmit={(e) => {
               e.preventDefault()
@@ -41,36 +42,44 @@ export function OpenSeasonsCard() {
             }}
           >
             <label htmlFor="open-season-search" className="sr-only">
-              Season name
+              {t('Season name')}
             </label>
             <input
               id="open-season-search"
               type="search"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Search a season…"
+              placeholder={t('Search a season…')}
               className="min-w-0 flex-1 rounded-lg border border-line px-3 py-1.5 text-sm focus:border-link focus:outline-none"
             />
             <button
               type="submit"
               className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-link hover:bg-surface"
             >
-              Search
+              {t('Search')}
             </button>
           </form>
           <p className="text-sm text-muted">
             {name
-              ? `${formatCount(page.totalElements)} open ${page.totalElements === 1 ? 'season matches' : 'seasons match'} “${name}”`
-              : `${formatCount(page.totalElements)} ${page.totalElements === 1 ? 'season has' : 'seasons have'} an open enrolment window`}
+              ? tn(page.totalElements, '{count} open season matches “{name}”', '{count} open seasons match “{name}”', {
+                  count: formatCount(page.totalElements),
+                  name,
+                })
+              : tn(
+                  page.totalElements,
+                  '{count} season has an open enrolment window',
+                  '{count} seasons have an open enrolment window',
+                  { count: formatCount(page.totalElements) },
+                )}
           </p>
           <CardList
-            empty={name ? 'No open season matches this search.' : 'No enrolment window is open.'}
+            empty={name ? t('No open season matches this search.') : t('No enrolment window is open.')}
             rows={page.content.map((s) => ({
               key: s.id,
               main: s.name,
               detail: `${formatDate(s.startsOn)} – ${formatDate(s.endsOn)}`,
               to: `/seasons/${s.id}`,
-              side: <Badge tone="success">Enrolment open</Badge>,
+              side: <Badge tone="success">{t('Enrolment open')}</Badge>,
             }))}
           />
           <Link
@@ -78,8 +87,8 @@ export function OpenSeasonsCard() {
             className="inline-block text-sm font-semibold text-link hover:underline"
           >
             {page.totalElements > OPEN_SEASONS_SHOWN
-              ? `See all ${formatCount(page.totalElements)} →`
-              : 'Open seasons →'}
+              ? t('See all {count} →', { count: formatCount(page.totalElements) })
+              : t('Open seasons →')}
           </Link>
         </div>
       )}

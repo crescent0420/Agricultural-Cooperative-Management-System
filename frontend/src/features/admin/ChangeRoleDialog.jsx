@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { conflictField, scopeFields } from './accountRules'
 import { AccountRoleFields } from './AccountRoleFields'
+import { t } from '../../i18n/i18n'
 
 /**
  * Change a user's role and what it is attached to (FR-ADM-03). For a farmer account without a farmer record
@@ -27,7 +28,7 @@ export function ChangeRoleDialog({ user, title, onClose, onChanged }) {
       // The current record is kept unless another is picked; its name is not readable by the admin (A2).
       farmer:
         user.farmerId != null
-          ? { id: user.farmerId, fullName: `Farmer #${user.farmerId}`, membershipNumber: '' }
+          ? { id: user.farmerId, fullName: t('Farmer #{farmerId}', { farmerId: user.farmerId }), membershipNumber: '' }
           : null,
     },
   })
@@ -42,7 +43,7 @@ export function ChangeRoleDialog({ user, title, onClose, onChanged }) {
       onChanged(updated)
     } catch (error) {
       const apiError = toApiError(error)
-      if (apiError.status === 409 && conflictField(apiError.message) === 'farmer') {
+      if (conflictField(apiError) === 'farmer') {
         setError('farmer', { message: apiError.message })
       } else {
         setFailure(apiError)
@@ -58,10 +59,10 @@ export function ChangeRoleDialog({ user, title, onClose, onChanged }) {
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button onClick={submit} loading={isSubmitting}>
-            Save
+            {t('Save')}
           </Button>
         </>
       }
@@ -69,7 +70,9 @@ export function ChangeRoleDialog({ user, title, onClose, onChanged }) {
       <form onSubmit={submit} noValidate className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <AccountRoleFields register={register} control={control} errors={errors} />
-        <p className="text-sm text-muted">The change applies from {user.username}&apos;s next request.</p>
+        <p className="text-sm text-muted">
+          {t("The change applies from {username}'s next request.", { username: user.username })}
+        </p>
       </form>
     </Dialog>
   )

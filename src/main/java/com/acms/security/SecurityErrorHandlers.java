@@ -1,5 +1,6 @@
 package com.acms.security;
 
+import com.acms.common.Messages;
 import com.acms.entity.AppUser;
 import com.acms.enums.AuditEventType;
 import com.acms.exception.GlobalExceptionHandler;
@@ -36,7 +37,7 @@ public class SecurityErrorHandlers {
                         request,
                         response,
                         HttpStatus.UNAUTHORIZED,
-                        "Authentication is required or the access token is invalid."
+                        Messages.say("Authentication is required or the access token is invalid.")
                 );
     }
 
@@ -48,7 +49,7 @@ public class SecurityErrorHandlers {
                     request,
                     response,
                     HttpStatus.FORBIDDEN,
-                    "You do not have permission to perform this action."
+                    Messages.say("You do not have permission to perform this action.")
             );
         };
     }

@@ -1,5 +1,7 @@
+import { t } from '../../i18n/i18n'
+
 /** A small turning circle; the label is read by screen readers. */
-export function Spinner({ label = 'Loading', className = 'size-5' }) {
+export function Spinner({ label = t('Loading'), className = 'size-5' }) {
   return (
     <span role="status" className="inline-flex items-center">
       <svg className={`animate-spin ${className}`} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -12,7 +14,7 @@ export function Spinner({ label = 'Loading', className = 'size-5' }) {
 }
 
 /** Full-screen loading state, e.g. while a stored session is checked. */
-export function PageSpinner({ label = 'Loading' }) {
+export function PageSpinner({ label = t('Loading') }) {
   return (
     <div className="flex min-h-screen items-center justify-center text-link">
       <Spinner label={label} className="size-8" />

@@ -156,7 +156,11 @@ describe('Administration (FR-ADM-01..07)', () => {
     })
 
     it('shows a username already in use (409) under that field', async () => {
-      vi.mocked(usersApi.createUser).mockRejectedValue(new ApiError(409, 'Username is already in use.'))
+      vi.mocked(usersApi.createUser).mockRejectedValue(
+        new ApiError(409, 'Username is already in use.', [
+          { field: 'username', message: 'Username is already in use.' },
+        ]),
+      )
       renderRoute('/admin/users/new')
       const user = userEvent.setup()
       await user.type(await screen.findByLabelText('Username'), 'demo.officer')

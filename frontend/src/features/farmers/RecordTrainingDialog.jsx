@@ -8,6 +8,7 @@ import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
 import { applyFieldErrors } from '../../utils/formErrors'
 import { todayIso } from '../../utils/format'
+import { t } from '../../i18n/i18n'
 
 /**
  * Record a completed training (URD FR-FAR-07). The date may not be in the future (@PastOrPresent);
@@ -37,15 +38,15 @@ export function RecordTrainingDialog({ trainings, onSave, onClose }) {
   return (
     <Dialog
       open
-      title="Record a completed training"
+      title={t('Record a completed training')}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" form="record-training-form" loading={isSubmitting}>
-            Record
+            {t('Record')}
           </Button>
         </>
       }
@@ -53,26 +54,26 @@ export function RecordTrainingDialog({ trainings, onSave, onClose }) {
       <form id="record-training-form" onSubmit={submit} noValidate className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <Select
-          label="Training"
+          label={t('Training')}
           error={errors.trainingId?.message}
-          {...register('trainingId', { required: 'Choose a training.' })}
+          {...register('trainingId', { required: t('Choose a training.') })}
         >
-          <option value="">Choose a training…</option>
-          {trainings.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
+          <option value="">{t('Choose a training…')}</option>
+          {trainings.map((training) => (
+            <option key={training.id} value={training.id}>
+              {training.name}
             </option>
           ))}
         </Select>
         <TextField
-          label="Completed on"
+          label={t('Completed on')}
           type="date"
           max={today}
           error={errors.completedOn?.message}
           {...register('completedOn', {
-            required: 'Enter the completion date.',
+            required: t('Enter the completion date.'),
             // "YYYY-MM-DD" strings compare in date order.
-            validate: (value) => value <= today || 'The completion date cannot be in the future.',
+            validate: (value) => value <= today || t('The completion date cannot be in the future.'),
           })}
         />
       </form>

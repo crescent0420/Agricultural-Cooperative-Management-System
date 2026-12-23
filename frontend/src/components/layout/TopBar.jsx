@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Icon } from '../ui/Icon'
 import { Logo } from './Logo'
+import { t } from '../../i18n/i18n'
 
 /** Phones and tablets: the ACMS sign and the button that opens the menu. Computers show the sidebar instead. */
 export function TopBar({ menuOpen, onToggleMenu }) {
@@ -16,7 +17,7 @@ export function TopBar({ menuOpen, onToggleMenu }) {
         aria-controls="mobile-menu"
         className="-mr-2 grid size-11 place-items-center rounded-lg hover:bg-active focus-visible:outline-2 focus-visible:outline-ink"
       >
-        <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
+        <span className="sr-only">{menuOpen ? t('Close menu') : t('Open menu')}</span>
         <Icon name={menuOpen ? 'x' : 'menu'} className="size-6" />
       </button>
     </header>

@@ -48,7 +48,7 @@ public class DistrictService extends BaseService {
         District district = getOrThrow(id);
         String name = request.name().trim();
         if (districtRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
-            throw new ConflictException("District '" + name + "' already exists.");
+            throw new ConflictException("District '{0}' already exists.", name);
         }
         district.setName(name);
         return DistrictResponse.from(district);
@@ -56,6 +56,6 @@ public class DistrictService extends BaseService {
 
     private District getOrThrow(Long id) {
         return districtRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("District with id " + id + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("District with id {0} was not found.", id));
     }
 }

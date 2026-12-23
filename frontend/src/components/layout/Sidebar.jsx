@@ -5,8 +5,10 @@ import { useAuth } from '../../auth/useAuth'
 import { visibleMenu } from '../../navigation/visibleMenu'
 import { ROLE_LABELS } from '../../types/auth'
 import { Icon } from '../ui/Icon'
+import { LanguageSelect } from './LanguageSelect'
 import { Logo } from './Logo'
 import { ThemeButton } from './ThemeButton'
+import { t } from '../../i18n/i18n'
 
 const ROW =
   'flex w-full items-center gap-2.5 rounded-lg text-sm font-medium text-ink hover:bg-active focus-visible:outline-2 focus-visible:outline-ink'
@@ -47,16 +49,16 @@ export function Sidebar({ onNavigate, small = false, onResize }) {
           <button
             type="button"
             onClick={onResize}
-            title={small ? 'Make the sidebar wider' : 'Make the sidebar smaller'}
+            title={small ? t('Make the sidebar wider') : t('Make the sidebar smaller')}
             className="grid size-11 place-items-center rounded-lg hover:bg-active focus-visible:outline-2 focus-visible:outline-ink"
           >
             <Icon name={small ? 'panel-left-open' : 'panel-left-close'} className="size-6" />
-            <span className="sr-only">{small ? 'Make the sidebar wider' : 'Make the sidebar smaller'}</span>
+            <span className="sr-only">{small ? t('Make the sidebar wider') : t('Make the sidebar smaller')}</span>
           </button>
         </div>
       )}
 
-      <nav aria-label="Main" className="space-y-3">
+      <nav aria-label={t('Main')} className="space-y-3">
         {groups.map((group) => (
           <div key={group.label ?? 'main'}>
             {group.label && (
@@ -90,14 +92,15 @@ export function Sidebar({ onNavigate, small = false, onResize }) {
             {roleLine}
           </p>
         </div>
-        <Link to="/change-password" onClick={onNavigate} title={tip('Change password')} className={row}>
+        <Link to="/change-password" onClick={onNavigate} title={tip(t('Change password'))} className={row}>
           <Icon name="key-round" />
-          <span className={words}>Change password</span>
+          <span className={words}>{t('Change password')}</span>
         </Link>
+        <LanguageSelect className={`${row} has-focus-visible:outline-2 has-focus-visible:outline-ink`} small={small} />
         <ThemeButton className={row} small={small} />
-        <button type="button" onClick={logout} title={tip('Log out')} className={row}>
+        <button type="button" onClick={logout} title={tip(t('Log out'))} className={row}>
           <Icon name="log-out" />
-          <span className={words}>Log out</span>
+          <span className={words}>{t('Log out')}</span>
         </button>
       </div>
     </div>

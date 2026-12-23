@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ApiError } from '../../api/errors'
 import { conflictField, humanize, roleScope, scopeFields } from './accountRules'
 
 describe('account rules (UserService.resolveScope)', () => {
@@ -13,10 +14,12 @@ describe('account rules (UserService.resolveScope)', () => {
   })
 
   it('places a 409 under the field it is about, and makes event codes readable', () => {
-    expect(conflictField('Username is already in use.')).toBe('username')
-    expect(conflictField('Email address is already in use.')).toBe('email')
-    expect(conflictField('This farmer already has a login account.')).toBe('farmer')
-    expect(conflictField('Something else.')).toBeNull()
+    const conflict = (field) => new ApiError(409, 'Any language.', field ? [{ field, message: 'Any language.' }] : [])
+    expect(conflictField(conflict('username'))).toBe('username')
+    expect(conflictField(conflict('email'))).toBe('email')
+    expect(conflictField(conflict('farmerId'))).toBe('farmer')
+    expect(conflictField(conflict())).toBeNull()
+    expect(conflictField(new ApiError(400, 'Not a conflict.', [{ field: 'username', message: '' }]))).toBeNull()
     expect(humanize('LOGIN_FAILURE')).toBe('Login failure')
     expect(humanize(null)).toBe('—')
   })

@@ -1,7 +1,9 @@
+import { t } from '../../i18n/i18n'
+
 /** The checklist lines: green tick, red cross, or grey dots while a line is still being checked. */
 export function EligibilityChecklist({ items }) {
   return (
-    <ul aria-label="Eligibility" className="space-y-1.5 text-sm">
+    <ul aria-label={t('Eligibility')} className="space-y-1.5 text-sm">
       {items.map((item) => (
         <li key={item.label} className="flex items-start gap-2">
           <span
@@ -13,7 +15,9 @@ export function EligibilityChecklist({ items }) {
             {item.ok === null ? '…' : item.ok ? '✓' : '✕'}
           </span>
           <span>
-            <span className="sr-only">{item.ok === null ? 'Not known yet: ' : item.ok ? 'Yes: ' : 'No: '}</span>
+            <span className="sr-only">
+              {item.ok === null ? t('Not known yet: ') : item.ok ? t('Yes: ') : t('No: ')}
+            </span>
             <span className="font-medium">{item.label}.</span>{' '}
             <span className={item.ok === false ? 'text-danger' : 'text-muted'}>{item.reason}</span>
           </span>

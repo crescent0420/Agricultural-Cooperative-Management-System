@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { TextField } from '../../components/ui/TextField'
 import { applyFieldErrors } from '../../utils/formErrors'
+import { t } from '../../i18n/i18n'
 
 const FIELDS = ['name', 'startsOn', 'endsOn', 'maxLandHectares', 'distributionDate']
 
@@ -46,15 +47,15 @@ export function SeasonDialog({ season, onSave, onClose }) {
   return (
     <Dialog
       open
-      title={season ? `Edit ${season.name}` : 'New season'}
+      title={season ? t('Edit {name}', { name: season.name }) : t('New season')}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" form="season-form" loading={isSubmitting}>
-            {season ? 'Save' : 'Create'}
+            {season ? t('Save') : t('Create')}
           </Button>
         </>
       }
@@ -62,58 +63,58 @@ export function SeasonDialog({ season, onSave, onClose }) {
       <form id="season-form" onSubmit={submit} noValidate className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <TextField
-          label="Name"
+          label={t('Name')}
           placeholder="2027A"
           error={errors.name?.message}
           {...register('name', {
-            validate: (v) => v.trim().length > 0 || 'Enter a name.',
-            maxLength: { value: 100, message: 'Use at most 100 characters.' },
+            validate: (v) => v.trim().length > 0 || t('Enter a name.'),
+            maxLength: { value: 100, message: t('Use at most 100 characters.') },
           })}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
-            label="Starts on"
+            label={t('Starts on')}
             type="date"
             error={errors.startsOn?.message}
-            {...register('startsOn', { required: 'Enter the start date.' })}
+            {...register('startsOn', { required: t('Enter the start date.') })}
           />
           <TextField
-            label="Ends on"
+            label={t('Ends on')}
             type="date"
             error={errors.endsOn?.message}
             {...register('endsOn', {
-              required: 'Enter the end date.',
+              required: t('Enter the end date.'),
               validate: (v) =>
-                !getValues('startsOn') || v > getValues('startsOn') || 'The end must be after the start.',
+                !getValues('startsOn') || v > getValues('startsOn') || t('The end must be after the start.'),
             })}
           />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
-            label="Maximum land per farmer (ha)"
+            label={t('Maximum land per farmer (ha)')}
             type="number"
             step="0.01"
             min="0.01"
             inputMode="decimal"
             error={errors.maxLandHectares?.message}
             {...register('maxLandHectares', {
-              required: 'Enter the land limit.',
+              required: t('Enter the land limit.'),
               validate: (v) =>
                 (/^\d{1,6}(\.\d{1,2})?$/.test(String(v)) && Number(v) > 0) ||
-                'Enter more than 0, with at most 2 decimals.',
+                t('Enter more than 0, with at most 2 decimals.'),
             })}
           />
           <TextField
-            label="Distribution date"
+            label={t('Distribution date')}
             type="date"
-            hint="When inputs are handed out; inside the season."
+            hint={t('When inputs are handed out; inside the season.')}
             error={errors.distributionDate?.message}
             {...register('distributionDate', {
-              required: 'Enter the distribution date.',
+              required: t('Enter the distribution date.'),
               validate: (v) => {
                 const { startsOn, endsOn } = getValues()
-                if (startsOn && v < startsOn) return 'The distribution date must be inside the season.'
-                if (endsOn && v > endsOn) return 'The distribution date must be inside the season.'
+                if (startsOn && v < startsOn) return t('The distribution date must be inside the season.')
+                if (endsOn && v > endsOn) return t('The distribution date must be inside the season.')
                 return true
               },
             })}

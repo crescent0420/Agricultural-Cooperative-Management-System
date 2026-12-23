@@ -1,5 +1,6 @@
 import { useAuth } from '../../auth/useAuth'
 import { Select } from '../../components/ui/Select'
+import { t } from '../../i18n/i18n'
 
 /**
  * District filter for cooperatives and programmes. District staff (users with a district: Field Officers,
@@ -12,13 +13,13 @@ export function DistrictFilter({ value, onChange, districts }) {
   return (
     <div className="max-w-xs">
       <Select
-        label="District"
+        label={t('District')}
         value={ownDistrict !== null ? String(ownDistrict) : value}
         disabled={ownDistrict !== null}
-        hint={ownDistrict !== null ? 'You see your own district only.' : undefined}
+        hint={ownDistrict !== null ? t('You see your own district only.') : undefined}
         onChange={(e) => onChange(e.target.value)}
       >
-        <option value="">All districts</option>
+        <option value="">{t('All districts')}</option>
         {districts?.map((d) => (
           <option key={d.id} value={d.id}>
             {d.name}

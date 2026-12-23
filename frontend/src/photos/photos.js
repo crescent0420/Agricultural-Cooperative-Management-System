@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 import harvest from './harvest.webp'
 import maize from './maize.webp'
 import tea from './tea.webp'
@@ -16,7 +17,9 @@ export const PHOTOS = {
   terraces: {
     src: terraces,
     position: '50% 45%',
-    title: 'A hill with terraces',
+    get title() {
+      return t('A hill with terraces')
+    },
     author: 'Peace Batuma',
     page: commons('A hill with terraces.jpg'),
     licence: BY_SA,
@@ -24,7 +27,9 @@ export const PHOTOS = {
   maize: {
     src: maize,
     position: '75% 28%',
-    title: 'Maize at sunset',
+    get title() {
+      return t('Maize at sunset')
+    },
     author: 'Peace Batuma',
     page: commons('Fresh maize plantation with Sunset view.jpg'),
     licence: BY_SA,
@@ -32,7 +37,9 @@ export const PHOTOS = {
   harvest: {
     src: harvest,
     position: '50% 44%',
-    title: 'A harvest celebration',
+    get title() {
+      return t('A harvest celebration')
+    },
     author: 'Nibeza',
     page: commons('Harvest celebration in Rwanda.jpg'),
     licence: CC0,
@@ -40,7 +47,9 @@ export const PHOTOS = {
   tea: {
     src: tea,
     position: '45% 62%',
-    title: 'Picking tea in Nyabihu',
+    get title() {
+      return t('Picking tea in Nyabihu')
+    },
     author: 'Germain92',
     page: commons('Tea Harvest in Rwanda.jpg'),
     licence: CC0,

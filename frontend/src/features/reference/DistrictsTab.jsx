@@ -10,6 +10,7 @@ import { Select } from '../../components/ui/Select'
 import { usePagedList } from '../../hooks/usePagedList'
 import { NameDialog } from './NameDialog'
 import { useProvinceOptions } from './useReferenceOptions'
+import { t } from '../../i18n/i18n'
 
 const SORTABLE = ['id', 'name', 'createdAt']
 
@@ -18,9 +19,10 @@ const SORTABLE = ['id', 'name', 'createdAt']
  * by exact name. A district renamed away from its official name is kept, and the official one is added again
  * beside it, so a rename should only correct a spelling to the official name.
  */
-export const DISTRICT_RENAME_WARNING =
-  "District names come from Rwanda's official list. Only correct a spelling to the official name: " +
-  'any other name makes the system add the official district again at its next start-up, as a separate, empty district.'
+const districtRenameWarning = () =>
+  t(
+    "District names come from Rwanda's official list. Only correct a spelling to the official name: any other name makes the system add the official district again at its next start-up, as a separate, empty district.",
+  )
 
 /** FR-REF-01 (list, filter by province) and FR-REF-02 (rename, Registrar). */
 export function DistrictsTab() {
@@ -42,21 +44,21 @@ export function DistrictsTab() {
     mutationFn: ({ id, name }) => renameDistrict(id, name),
     onSuccess: async (district) => {
       await queryClient.invalidateQueries({ queryKey: ['districts'] })
-      toast.success(`District renamed to ${district.name}`)
+      toast.success(t('District renamed to {name}', { name: district.name }))
     },
   })
 
   const columns = [
-    { header: 'Name', sortField: 'name', cell: (d) => <span className="font-medium">{d.name}</span> },
-    { header: 'Province', cell: (d) => d.provinceName ?? '—' },
+    { header: t('Name'), sortField: 'name', cell: (d) => <span className="font-medium">{d.name}</span> },
+    { header: t('Province'), cell: (d) => d.provinceName ?? '—' },
   ]
   if (canManage) {
     columns.push({
-      header: 'Actions',
+      header: t('Actions'),
       className: 'text-right',
       cell: (d) => (
-        <Button variant="link" onClick={() => setRenaming(d)} aria-label={`Rename ${d.name}`}>
-          Rename
+        <Button variant="link" onClick={() => setRenaming(d)} aria-label={t('Rename {name}', { name: d.name })}>
+          {t('Rename')}
         </Button>
       ),
     })
@@ -65,8 +67,8 @@ export function DistrictsTab() {
   return (
     <>
       <div className="mb-4 max-w-xs">
-        <Select label="Province" value={provinceId} onChange={(e) => list.setFilter('provinceId', e.target.value)}>
-          <option value="">All provinces</option>
+        <Select label={t('Province')} value={provinceId} onChange={(e) => list.setFilter('provinceId', e.target.value)}>
+          <option value="">{t('All provinces')}</option>
           {provinces.data?.content.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -75,24 +77,24 @@ export function DistrictsTab() {
         </Select>
       </div>
       <DataTable
-        caption="Districts"
+        caption={t('Districts')}
         columns={columns}
         rows={districts.data?.content}
         rowKey={(d) => d.id}
         loading={districts.isPending}
         error={districts.error}
-        emptyMessage="No districts match this filter."
+        emptyMessage={t('No districts match this filter.')}
         sort={list.params}
         onSort={list.toggleSort}
       />
       <Pagination page={districts.data} onPage={list.setPage} onSize={list.setSize} />
       {renaming && (
         <NameDialog
-          title={`Rename ${renaming.name}`}
-          submitLabel="Save"
+          title={t('Rename {name}', { name: renaming.name })}
+          submitLabel={t('Save')}
           maxLength={100}
           initial={{ name: renaming.name }}
-          warning={DISTRICT_RENAME_WARNING}
+          warning={districtRenameWarning()}
           onSubmit={({ name }) => rename.mutateAsync({ id: renaming.id, name })}
           onClose={() => setRenaming(null)}
         />

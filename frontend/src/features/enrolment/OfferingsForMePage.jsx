@@ -16,6 +16,8 @@ import { SeasonFilter } from '../offerings/SeasonFilter'
 import { ALL_SEASONS } from '../seasons/useSeasonOptions'
 import { eligibilityChecklist, rankOfferings } from './eligibility'
 import { OfferingCard } from './OfferingCard'
+import { t, tx } from '../../i18n/i18n'
+import { formatAmount } from '../../utils/format'
 
 const ALL = { page: 0, size: 100, sortBy: 'createdAt', direction: 'desc' }
 
@@ -107,7 +109,13 @@ export function OfferingsForMePage() {
         queryClient.invalidateQueries({ queryKey: ['enrolments'] }),
         queryClient.invalidateQueries({ queryKey: ['offerings'] }),
       ])
-      toast.success(`Enrolled in ${e.programmeName}, ${e.seasonName} (${e.hectares} ha)`)
+      toast.success(
+        t('Enrolled in {programmeName}, {seasonName} ({hectares} ha)', {
+          programmeName: e.programmeName,
+          seasonName: e.seasonName,
+          hectares: formatAmount(e.hectares),
+        }),
+      )
     },
     onError: (error) => setEnrolError(toApiError(error)),
   })
@@ -121,8 +129,8 @@ export function OfferingsForMePage() {
     <>
       <PageHeader
         photo="tea"
-        title="Offerings for me"
-        description="Crop programmes offered in your district. Check what you need, then enrol."
+        title={t('Offerings for me')}
+        description={t('Crop programmes offered in your district. Check what you need, then enrol.')}
       />
       <div className="mb-4 max-w-xs">
         <SeasonFilter value={seasonId} onChange={(v) => setSearchParams(v ? { seasonId: v } : {}, { replace: true })} />
@@ -132,16 +140,16 @@ export function OfferingsForMePage() {
         <Alert tone="error">{toApiError(loadError).message}</Alert>
       ) : offerings.data?.length === 0 ? (
         <p className="rounded-xl border border-line bg-card shadow-xs px-4 py-8 text-center text-muted">
-          No offerings in your district {seasonId ? 'for this season' : 'yet'}.
+          {seasonId ? t('No offerings in your district for this season.') : t('No offerings in your district yet.')}
         </p>
       ) : !ready ? (
         <div className="py-12 text-center text-link">
-          <Spinner label="Checking the offerings for you" className="size-8" />
+          <Spinner label={t('Checking the offerings for you')} className="size-8" />
         </div>
       ) : (
         <>
           <p className="mb-3 text-sm text-muted">
-            Ordered by how many requirements you meet: those you can enrol in come first.
+            {t('Ordered by how many requirements you meet: those you can enrol in come first.')}
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             {ranked.map((row) => (
@@ -160,8 +168,15 @@ export function OfferingsForMePage() {
 
       <ConfirmDialog
         open={choice !== null}
-        title={choice ? `Enrol in ${choice.programmeName}, ${choice.seasonName}?` : ''}
-        confirmLabel="Enrol"
+        title={
+          choice
+            ? t('Enrol in {programmeName}, {seasonName}?', {
+                programmeName: choice.programmeName,
+                seasonName: choice.seasonName,
+              })
+            : ''
+        }
+        confirmLabel={t('Enrol')}
         busy={doEnrol.isPending}
         onConfirm={() => doEnrol.mutate(choice)}
         onCancel={() => setChoice(null)}
@@ -169,8 +184,13 @@ export function OfferingsForMePage() {
         <div className="space-y-3">
           {enrolError && <Alert tone="error">{enrolError.message}</Alert>}
           <p>
-            You will farm <strong>{choice?.hectaresPerParticipant} ha</strong> under this programme, with Field Officer{' '}
-            {choice?.fieldOfficerUsername}. You can cancel while the enrolment window is open.
+            {tx(
+              'You will farm {land} under this programme, with Field Officer {officer}. You can cancel while the enrolment window is open.',
+              {
+                land: <strong>{formatAmount(choice?.hectaresPerParticipant)} ha</strong>,
+                officer: choice?.fieldOfficerUsername,
+              },
+            )}
           </p>
         </div>
       </ConfirmDialog>

@@ -10,13 +10,16 @@ import { TextField } from '../../components/ui/TextField'
 import { formatAmount } from '../../utils/format'
 import { applyFieldErrors } from '../../utils/formErrors'
 import { amountRules, METHOD_LABELS } from './contributionFields'
+import { t, tx } from '../../i18n/i18n'
 
-const NO_ANSWER =
-  'No answer came back, so the payment may or may not have been recorded. Press Retry: it sends the same ' +
-  'transaction reference, so the payment can never be recorded twice.'
-const LOCKED =
-  'This payment was already sent once with these details. To record a different amount or method, close this ' +
-  'dialog and start a new payment.'
+const noAnswer = () =>
+  t(
+    'No answer came back, so the payment may or may not have been recorded. Press Retry: it sends the same transaction reference, so the payment can never be recorded twice.',
+  )
+const locked = () =>
+  t(
+    'This payment was already sent once with these details. To record a different amount or method, close this dialog and start a new payment.',
+  )
 
 /**
  * Record a payment (URD FR-FIN-05). The transaction reference is made once, when the dialog opens, and every
@@ -51,7 +54,7 @@ export function RecordPaymentDialog({ contribution, onRecord, onClose }) {
       // the Vite dev proxy into 500): the payment may or may not exist, so the only safe step is the same request.
       if (apiError.status === 0 || apiError.status >= 500) {
         setSentWithoutAnswer(true)
-        setFailure({ message: NO_ANSWER })
+        setFailure({ message: noAnswer() })
       } else if (!applyFieldErrors(apiError, setError, ['amount', 'method'])) {
         setFailure(apiError)
       }
@@ -61,15 +64,15 @@ export function RecordPaymentDialog({ contribution, onRecord, onClose }) {
   return (
     <Dialog
       open
-      title="Record a payment"
+      title={t('Record a payment')}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Close
+            {t('Close')}
           </Button>
           <Button type="submit" form="payment-form" loading={isSubmitting}>
-            {sentWithoutAnswer ? 'Retry' : 'Save'}
+            {sentWithoutAnswer ? t('Retry') : t('Save')}
           </Button>
         </>
       }
@@ -77,24 +80,30 @@ export function RecordPaymentDialog({ contribution, onRecord, onClose }) {
       <form id="payment-form" onSubmit={submit} noValidate className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <p className="text-sm">
-          {contribution.farmerName}, {contribution.seasonName}:{' '}
-          <strong>{formatAmount(contribution.outstanding)}</strong> outstanding, of which{' '}
-          {formatAmount(contribution.pendingAmount)} is waiting for confirmation.
+          {tx(
+            '{farmerName}, {seasonName}: {outstanding} outstanding, of which {pending} is waiting for confirmation.',
+            {
+              farmerName: contribution.farmerName,
+              seasonName: contribution.seasonName,
+              outstanding: <strong>{formatAmount(contribution.outstanding)}</strong>,
+              pending: formatAmount(contribution.pendingAmount),
+            },
+          )}
         </p>
         <TextField
-          label="Amount"
+          label={t('Amount')}
           inputMode="decimal"
-          blockedReason={sentWithoutAnswer ? LOCKED : undefined}
+          blockedReason={sentWithoutAnswer ? locked() : undefined}
           error={errors.amount?.message}
-          {...register('amount', amountRules('the amount'))}
+          {...register('amount', amountRules(t('the amount')))}
         />
         <Select
-          label="Method"
-          blockedReason={sentWithoutAnswer ? LOCKED : undefined}
+          label={t('Method')}
+          blockedReason={sentWithoutAnswer ? locked() : undefined}
           error={errors.method?.message}
-          {...register('method', { required: 'Choose how it was paid.' })}
+          {...register('method', { required: t('Choose how it was paid.') })}
         >
-          <option value="">Choose…</option>
+          <option value="">{t('Choose…')}</option>
           {Object.entries(METHOD_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -102,7 +111,9 @@ export function RecordPaymentDialog({ contribution, onRecord, onClose }) {
           ))}
         </Select>
         <p className="text-xs text-muted">
-          Transaction reference <span className="font-mono">{reference}</span>. It counts only after confirmation.
+          {tx('Transaction reference {reference}. It counts only after confirmation.', {
+            reference: <span className="font-mono">{reference}</span>,
+          })}
         </p>
       </form>
     </Dialog>

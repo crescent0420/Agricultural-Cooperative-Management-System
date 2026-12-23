@@ -13,11 +13,27 @@ import { TextField } from '../../components/ui/TextField'
 import { usePagedList } from '../../hooks/usePagedList'
 import { formatDateTime } from '../../utils/format'
 import { FarmerPicker } from '../contributions/FarmerPicker'
+import { t } from '../../i18n/i18n'
 
 const OUTCOMES = {
-  ISSUED: { label: 'Issued', tone: 'success' },
-  ALREADY_ISSUED: { label: 'Already issued', tone: 'neutral' },
-  REFUSED: { label: 'Refused', tone: 'danger' },
+  ISSUED: {
+    get label() {
+      return t('Issued')
+    },
+    tone: 'success',
+  },
+  ALREADY_ISSUED: {
+    get label() {
+      return t('Already issued')
+    },
+    tone: 'neutral',
+  },
+  REFUSED: {
+    get label() {
+      return t('Refused')
+    },
+    tone: 'danger',
+  },
 }
 const SORTABLE = ['id', 'attemptedAt']
 
@@ -47,15 +63,18 @@ export function PermitAttemptsPage() {
   const farmerCell = (a) =>
     hasPermission('FARMER_READ') ? (
       <Link to={`/farmers/${a.farmerId}`} className="font-medium text-link hover:underline">
-        Farmer #{a.farmerId}
+        {t('Farmer #{farmerId}', { farmerId: a.farmerId })}
       </Link>
     ) : (
-      `Farmer #${a.farmerId}`
+      t('Farmer #{farmerId}', { farmerId: a.farmerId })
     )
 
   return (
     <>
-      <PageHeader title="Permit attempts" description="Every request for a collection permit, issued or refused." />
+      <PageHeader
+        title={t('Permit attempts')}
+        description={t('Every request for a collection permit, issued or refused.')}
+      />
       <div className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-3">
         <FarmerPicker
           value={farmer}
@@ -75,18 +94,18 @@ export function PermitAttemptsPage() {
           className="flex items-end gap-2"
         >
           <TextField
-            label="Enrolment number"
+            label={t('Enrolment number')}
             className="flex-1"
             inputMode="numeric"
             value={enrolmentText}
             onChange={(e) => setEnrolmentText(e.target.value.replace(/\D/g, ''))}
           />
           <Button type="submit" variant="secondary">
-            Filter
+            {t('Filter')}
           </Button>
         </form>
-        <Select label="Outcome" value={outcome} onChange={(e) => list.setFilter('outcome', e.target.value)}>
-          <option value="">All outcomes</option>
+        <Select label={t('Outcome')} value={outcome} onChange={(e) => list.setFilter('outcome', e.target.value)}>
+          <option value="">{t('All outcomes')}</option>
           {Object.entries(OUTCOMES).map(([value, { label }]) => (
             <option key={value} value={value}>
               {label}
@@ -95,23 +114,23 @@ export function PermitAttemptsPage() {
         </Select>
       </div>
       <DataTable
-        caption="Permit attempts"
+        caption={t('Permit attempts')}
         columns={[
-          { header: 'When', sortField: 'attemptedAt', cell: (a) => formatDateTime(a.attemptedAt) },
-          { header: 'Farmer', cell: farmerCell },
-          { header: 'Enrolment', cell: (a) => `#${a.enrolmentId}` },
-          { header: 'By', cell: (a) => a.username },
+          { header: t('When'), sortField: 'attemptedAt', cell: (a) => formatDateTime(a.attemptedAt) },
+          { header: t('Farmer'), cell: farmerCell },
+          { header: t('Enrolment'), cell: (a) => `#${a.enrolmentId}` },
+          { header: t('By'), cell: (a) => a.username },
           {
-            header: 'Outcome',
+            header: t('Outcome'),
             cell: (a) => <Badge tone={OUTCOMES[a.outcome]?.tone}>{OUTCOMES[a.outcome]?.label ?? a.outcome}</Badge>,
           },
-          { header: 'Reason', cell: (a) => a.reason ?? '—' },
+          { header: t('Reason'), cell: (a) => a.reason ?? '—' },
         ]}
         rows={attempts.data?.content}
         rowKey={(a) => a.id}
         loading={attempts.isPending}
         error={attempts.error}
-        emptyMessage="No permit attempts match these filters."
+        emptyMessage={t('No permit attempts match these filters.')}
         sort={list.params}
         onSort={list.toggleSort}
       />

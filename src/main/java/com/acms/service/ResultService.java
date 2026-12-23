@@ -1,6 +1,7 @@
 package com.acms.service;
 
 import com.acms.common.BaseService;
+import com.acms.common.Messages;
 import com.acms.common.PagedResponse;
 import com.acms.common.Paging;
 import com.acms.dto.ResultCorrectionResponse;
@@ -81,7 +82,7 @@ public class ResultService extends BaseService {
     @Transactional
     public ResultResponse enterScores(Long enrolmentId, List<ScoreEntry> entries) {
         Enrolment enrolment = enrolmentRepository.findWithDetailsById(enrolmentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Enrolment with id " + enrolmentId + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Enrolment with id {0} was not found.", enrolmentId));
         ProgrammeOffering offering = enrolment.getOffering();
         AppUser user = farmerAccessService.getCurrentUser();
         OfferingAccess.requireAssignedFieldOfficer(user, offering);
@@ -94,14 +95,14 @@ public class ResultService extends BaseService {
         Set<Long> seen = new HashSet<>();
         for (ScoreEntry entry : entries) {
             if (!seen.add(entry.inspectionId())) {
-                throw new BadRequestException("Inspection " + entry.inspectionId() + " appears twice.");
+                throw new BadRequestException("Inspection {0} appears twice.", entry.inspectionId());
             }
             requireValidScore(inspections, entry.inspectionId(), entry.score());
         }
 
         InspectionResult result = resultRepository.findByEnrolmentIdForUpdate(enrolmentId)
                 .orElseGet(() -> resultRepository.saveAndFlush(new InspectionResult(enrolment, user)));
-        requireStage(result, ResultStatus.DRAFT, "Scores can be changed only while the result is a DRAFT");
+        requireStage(result, ResultStatus.DRAFT, "Scores can be changed only while the result is a DRAFT; this result is {0}.{1}");
 
         Map<Long, InspectionScore> existing = scoreRepository.findByResultId(result.getId()).stream()
                 .collect(Collectors.toMap(s -> s.getInspection().getId(), Function.identity()));
@@ -128,7 +129,7 @@ public class ResultService extends BaseService {
         InspectionResult result = resultRepository.findByIdForUpdate(resultId).orElseThrow(() -> notFound(resultId));
         AppUser user = farmerAccessService.getCurrentUser();
         OfferingAccess.requireAssignedFieldOfficer(user, result.getEnrolment().getOffering());
-        requireStage(result, ResultStatus.DRAFT, "Only a DRAFT result can be submitted");
+        requireStage(result, ResultStatus.DRAFT, "Only a DRAFT result can be submitted; this result is {0}.{1}");
 
         List<Inspection> inspections = inspectionRepository.findByOfferingIdOrderByIdAsc(offeringId);
         if (inspections.isEmpty()) {
@@ -136,14 +137,15 @@ public class ResultService extends BaseService {
         }
         BigDecimal totalWeight = InspectionService.sumWeights(inspections);
         if (totalWeight.compareTo(InspectionService.HUNDRED) != 0) {
-            throw new BusinessRuleException("The inspection weights of this offering add up to "
-                    + totalWeight.stripTrailingZeros().toPlainString() + "%; they must add up to exactly 100%.");
+            throw new BusinessRuleException(
+                    "The inspection weights of this offering add up to {0}%; they must add up to exactly 100%.",
+                    totalWeight.stripTrailingZeros().toPlainString());
         }
         Map<Long, BigDecimal> scores = currentScores(result);
         List<String> missing = inspections.stream().filter(i -> !scores.containsKey(i.getId()))
                 .map(Inspection::getName).toList();
         if (!missing.isEmpty()) {
-            throw new BusinessRuleException("Scores are missing for: " + String.join(", ", missing) + ".");
+            throw new BusinessRuleException("Scores are missing for: {0}.", String.join(", ", missing));
         }
 
         BigDecimal finalScore = finalScore(inspections, scores);
@@ -159,7 +161,7 @@ public class ResultService extends BaseService {
     @Transactional
     public ResultResponse approve(Long resultId) {
         InspectionResult result = lockForAgronomist(resultId);
-        requireStage(result, ResultStatus.SUBMITTED, "Only a SUBMITTED result can be approved");
+        requireStage(result, ResultStatus.SUBMITTED, "Only a SUBMITTED result can be approved; this result is {0}.{1}");
         AppUser user = farmerAccessService.getCurrentUser();
 
         // The grade comes from the scale in force at publication; the farmer then keeps it.
@@ -176,7 +178,7 @@ public class ResultService extends BaseService {
     @Transactional
     public ResultResponse returnToDraft(Long resultId, String reason) {
         InspectionResult result = lockForAgronomist(resultId);
-        requireStage(result, ResultStatus.SUBMITTED, "Only a SUBMITTED result can be returned");
+        requireStage(result, ResultStatus.SUBMITTED, "Only a SUBMITTED result can be returned; this result is {0}.{1}");
         AppUser user = farmerAccessService.getCurrentUser();
         result.returnToDraft();
         resultRepository.flush();
@@ -193,7 +195,7 @@ public class ResultService extends BaseService {
     public ResultResponse correct(Long resultId, Long inspectionId, BigDecimal correctedScore, String reason) {
         InspectionResult result = lockForAgronomist(resultId);
         requireStage(result, ResultStatus.PUBLISHED,
-                "Only a PUBLISHED result is corrected (a SUBMITTED one is returned to DRAFT instead)");
+                "Only a PUBLISHED result is corrected (a SUBMITTED one is returned to DRAFT instead); this result is {0}.{1}");
         AppUser user = farmerAccessService.getCurrentUser();
 
         List<Inspection> inspectionList = inspectionRepository.findByOfferingIdOrderByIdAsc(
@@ -205,7 +207,7 @@ public class ResultService extends BaseService {
         Map<Long, BigDecimal> scores = currentScores(result);
         BigDecimal previous = scores.get(inspectionId);
         if (previous.compareTo(correctedScore) == 0) {
-            throw new BadRequestException("The score is already " + previous + ".");
+            throw new BadRequestException("The score is already {0}.", previous);
         }
         scores.put(inspectionId, correctedScore);
         BigDecimal newFinal = finalScore(inspectionList, scores);
@@ -246,7 +248,8 @@ public class ResultService extends BaseService {
                                                            int page, int size, String sortBy, String direction) {
         Pageable pageable = Paging.of(page, size, sortBy, direction, SORTABLE_FIELDS);
         ProgrammeOffering offering = offeringRepository.findWithDetailsById(offeringId)
-                .orElseThrow(() -> new ResourceNotFoundException("Programme offering with id " + offeringId + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Programme offering with id {0} was not found.", offeringId));
         OfferingAccess.requireStaffView(farmerAccessService.getCurrentUser(), offering);
         return page(InspectionResultSpecifications.search(offeringId, null, null, null, status), pageable);
     }
@@ -355,18 +358,19 @@ public class ResultService extends BaseService {
         if (result.getStatus() != needed) {
             String hint = result.getStatus() == ResultStatus.PUBLISHED
                     ? " It is PUBLISHED: only an authorised correction can change it." : "";
-            throw new ConflictException(message + "; this result is " + result.getStatus() + "." + hint);
+            throw new ConflictException(message, result.getStatus(), new Messages.Text(hint));
         }
     }
 
     private static void requireValidScore(Map<Long, Inspection> inspections, Long inspectionId, BigDecimal score) {
         Inspection inspection = inspections.get(inspectionId);
         if (inspection == null) {
-            throw new BusinessRuleException("Inspection " + inspectionId + " does not belong to this offering.");
+            throw new BusinessRuleException("Inspection {0} does not belong to this offering.", inspectionId);
         }
         if (score.compareTo(inspection.getMaxScore()) > 0) {
-            throw new BusinessRuleException("The score for '" + inspection.getName() + "' must be between 0 and "
-                    + inspection.getMaxScore() + "; got " + score + ".");
+            throw new BusinessRuleException(
+                    "The score for '{0}' must be between 0 and {1}; got {2}.",
+                    inspection.getName(), inspection.getMaxScore(), score);
         }
     }
 
@@ -388,6 +392,6 @@ public class ResultService extends BaseService {
     }
 
     private static ResourceNotFoundException notFound(Long resultId) {
-        return new ResourceNotFoundException("Result with id " + resultId + " was not found.");
+        return new ResourceNotFoundException("Result with id {0} was not found.", resultId);
     }
 }
