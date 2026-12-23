@@ -40,7 +40,11 @@ export function VerifyPermitPage() {
   const v = result?.verification
   return (
     <>
-      <PageHeader title="Verify a permit" description="Type the number printed on the farmer's permit." />
+      <PageHeader
+        photo="harvest"
+        title="Verify a permit"
+        description="Type the number printed on the farmer's permit."
+      />
       <form onSubmit={check} noValidate className="mb-6 flex max-w-xl flex-wrap items-start gap-3">
         <TextField
           label="Permit number"
@@ -63,7 +67,7 @@ export function VerifyPermitPage() {
           aria-label="Verification result"
           aria-live="polite"
           className={`mb-6 max-w-3xl rounded-xl border-4 p-6 ${
-            v?.valid ? 'border-success bg-brand-50' : 'border-danger bg-danger/5'
+            v?.valid ? 'border-success bg-wash' : 'border-danger bg-danger/5'
           }`}
         >
           <p className={`text-4xl font-extrabold sm:text-5xl ${v?.valid ? 'text-success' : 'text-danger'}`}>

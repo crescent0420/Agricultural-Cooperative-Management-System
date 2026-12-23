@@ -132,8 +132,8 @@ After 5 wrong passwords, login for that username is refused for 15 minutes from 
 (`429`, with a `Retry-After` header).
 
 Forgot your password? `POST /api/auth/forgot-password` with your email address sends a link that works once, for
-30 minutes. `POST /api/auth/reset-password` with the token from that link sets the new password. The web page that the
-link opens is not built yet.
+30 minutes. `POST /api/auth/reset-password` with the token from that link sets the new password. In the web app, press
+**Forgot your password?** on the login page; the link in the email opens the page to choose the new one.
 
 **Every answer has the same envelope**, success or error:
 
@@ -250,7 +250,7 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `EntityTimestampsTest` | `created_at` and `updated_at` are set on create, only `updated_at` moves on update, and every entity table has both |
 | `ProjectStructureTest` | (unit) every entity extends `BaseEntity`, and every status or type enum is in `com.acms.enums` |
 
-### Web app (271 component tests)
+### Web app (282 component tests)
 
 ```powershell
 Set-Location frontend

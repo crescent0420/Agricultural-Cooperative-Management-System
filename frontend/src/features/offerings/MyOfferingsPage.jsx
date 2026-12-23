@@ -20,6 +20,7 @@ export function MyOfferingsPage() {
   return (
     <>
       <PageHeader
+        photo="tea"
         title="My assigned offerings"
         description="The offerings you are the Field Officer for: you inspect and score their farmers."
       />

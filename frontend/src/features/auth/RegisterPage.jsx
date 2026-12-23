@@ -42,7 +42,7 @@ export function RegisterPage() {
           <p className="text-sm text-muted">
             Open the verification link in the email, then log in with the one-time password it contains.
           </p>
-          <Link to="/login" className="text-sm font-semibold text-brand-600 hover:underline">
+          <Link to="/login" className="text-sm font-semibold text-link hover:underline">
             Go to log in
           </Link>
         </div>
@@ -85,7 +85,7 @@ export function RegisterPage() {
         </form>
         <p className="text-sm text-muted">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-brand-600 hover:underline">
+          <Link to="/login" className="font-semibold text-link hover:underline">
             Log in
           </Link>
         </p>

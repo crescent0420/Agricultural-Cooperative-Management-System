@@ -17,6 +17,7 @@ export function MyContributionsPage() {
   return (
     <>
       <PageHeader
+        photo="harvest"
         title="My contributions"
         description="Paying at least 30% of a season's contribution lets you enrol; paying 100% lets you collect inputs."
       />

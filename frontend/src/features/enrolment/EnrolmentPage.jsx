@@ -30,7 +30,7 @@ export function EnrolmentPage() {
 
   if (enrolment.isPending) {
     return (
-      <div className="py-12 text-center text-brand-700">
+      <div className="py-12 text-center text-link">
         <Spinner label="Loading the enrolment" className="size-8" />
       </div>
     )
@@ -50,7 +50,7 @@ export function EnrolmentPage() {
       label: 'Farmer',
       value:
         hasPermission('FARMER_READ') && isStaff ? (
-          <Link to={`/farmers/${e.farmerId}`} className="font-medium text-brand-700 hover:underline">
+          <Link to={`/farmers/${e.farmerId}`} className="font-medium text-link hover:underline">
             {e.farmerName}
           </Link>
         ) : (
@@ -61,7 +61,7 @@ export function EnrolmentPage() {
     {
       label: 'Crop programme',
       value: isStaff ? (
-        <Link to={`/offerings/${e.offeringId}`} className="font-medium text-brand-700 hover:underline">
+        <Link to={`/offerings/${e.offeringId}`} className="font-medium text-link hover:underline">
           {e.programmeName}
         </Link>
       ) : (
@@ -80,7 +80,7 @@ export function EnrolmentPage() {
 
   return (
     <>
-      <Link to={back.to} className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline">
+      <Link to={back.to} className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
         {back.label}
       </Link>
       <PageHeader
@@ -99,11 +99,11 @@ export function EnrolmentPage() {
           )
         }
       />
-      <section className="rounded-lg border border-line bg-white p-6">
+      <section className="rounded-xl border border-line bg-card shadow-xs p-6">
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map(({ label, value }) => (
             <div key={label}>
-              <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{label}</dt>
+              <dt className="text-xs font-semibold text-muted">{label}</dt>
               <dd className="mt-1 text-ink">{value}</dd>
             </div>
           ))}

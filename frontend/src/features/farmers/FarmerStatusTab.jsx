@@ -29,7 +29,7 @@ export function FarmerStatusTab() {
   })
 
   return (
-    <section className="space-y-4 rounded-lg border border-line bg-white p-6">
+    <section className="space-y-4 rounded-xl border border-line bg-card shadow-xs p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-3 text-lg font-semibold">
           Status <StatusBadge status={farmer.status} />

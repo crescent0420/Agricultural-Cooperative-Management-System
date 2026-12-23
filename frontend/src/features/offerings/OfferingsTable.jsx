@@ -21,7 +21,7 @@ export function OfferingsTable({ query, sort, onSort, emptyMessage }) {
         {
           header: 'Programme',
           cell: (o) => (
-            <Link to={`/offerings/${o.id}`} className="font-medium text-brand-700 hover:underline">
+            <Link to={`/offerings/${o.id}`} className="font-medium text-link hover:underline">
               {o.programmeName}
             </Link>
           ),

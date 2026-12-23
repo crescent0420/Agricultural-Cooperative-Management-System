@@ -49,7 +49,7 @@ export function ResultPage() {
 
   if (result.isPending) {
     return (
-      <div className="py-12 text-center text-brand-700">
+      <div className="py-12 text-center text-link">
         <Spinner label="Loading the result" className="size-8" />
       </div>
     )
@@ -93,7 +93,7 @@ export function ResultPage() {
       <Link
         key="scores"
         to={`/enrolments/${r.enrolmentId}/scores`}
-        className="inline-flex items-center rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface"
+        className="inline-flex min-h-11 items-center rounded-lg border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface"
       >
         Edit scores
       </Link>,
@@ -111,7 +111,7 @@ export function ResultPage() {
 
   return (
     <>
-      <Link to={back.to} className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline">
+      <Link to={back.to} className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
         {back.label}
       </Link>
       <PageHeader
@@ -119,11 +119,11 @@ export function ResultPage() {
         description={`${r.farmerName} · ${r.membershipNumber}`}
         actions={actions.length > 0 && actions}
       />
-      <section className="mb-6 rounded-lg border border-line bg-white p-6">
+      <section className="mb-6 rounded-xl border border-line bg-card shadow-xs p-6">
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
           {facts.map(({ label, value }) => (
             <div key={label}>
-              <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{label}</dt>
+              <dt className="text-xs font-semibold text-muted">{label}</dt>
               <dd className="mt-1 text-ink">{value}</dd>
             </div>
           ))}

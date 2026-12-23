@@ -15,7 +15,7 @@ export function Pagination({ page, onPage, onSize }) {
           <select
             value={page.size}
             onChange={(event) => onSize(Number(event.target.value))}
-            className="rounded-lg border border-line bg-white px-2 py-1.5 text-ink"
+            className="rounded-lg border border-edge bg-field px-2 py-1.5 text-ink"
           >
             {[10, 20, 50, 100].map((size) => (
               <option key={size} value={size}>

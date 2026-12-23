@@ -12,7 +12,7 @@ export function PasswordField(props) {
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          className="rounded px-2 py-1 text-xs font-semibold text-brand-600 hover:bg-brand-50"
+          className="rounded px-2 py-1 text-xs font-semibold text-link hover:bg-wash"
           aria-label={visible ? `Hide ${props.label.toLowerCase()}` : `Show ${props.label.toLowerCase()}`}
         >
           {visible ? 'Hide' : 'Show'}

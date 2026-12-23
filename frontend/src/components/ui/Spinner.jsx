@@ -14,7 +14,7 @@ export function Spinner({ label = 'Loading', className = 'size-5' }) {
 /** Full-screen loading state, e.g. while a stored session is checked. */
 export function PageSpinner({ label = 'Loading' }) {
   return (
-    <div className="flex min-h-screen items-center justify-center text-brand-700">
+    <div className="flex min-h-screen items-center justify-center text-link">
       <Spinner label={label} className="size-8" />
     </div>
   )

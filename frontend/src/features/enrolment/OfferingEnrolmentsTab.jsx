@@ -41,7 +41,7 @@ export function OfferingEnrolmentsTab() {
     {
       header: 'Membership no.',
       cell: (e) => (
-        <Link to={`/enrolments/${e.id}`} className="font-mono text-xs text-brand-700 hover:underline">
+        <Link to={`/enrolments/${e.id}`} className="font-mono text-xs text-link hover:underline">
           {e.membershipNumber}
         </Link>
       ),
@@ -50,7 +50,7 @@ export function OfferingEnrolmentsTab() {
       header: 'Farmer',
       cell: (e) =>
         hasPermission('FARMER_READ') ? (
-          <Link to={`/farmers/${e.farmerId}`} className="font-medium text-brand-700 hover:underline">
+          <Link to={`/farmers/${e.farmerId}`} className="font-medium text-link hover:underline">
             {e.farmerName}
           </Link>
         ) : (
@@ -72,7 +72,7 @@ export function OfferingEnrolmentsTab() {
         <Link
           to={`/enrolments/${e.id}/scores`}
           aria-label={`Scores of ${e.farmerName}`}
-          className="font-semibold text-brand-700 hover:underline"
+          className="font-semibold text-link hover:underline"
         >
           Scores
         </Link>

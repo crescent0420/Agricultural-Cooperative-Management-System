@@ -76,7 +76,7 @@ export function UserPage() {
 
   return (
     <>
-      <Link to="/admin/users" className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline">
+      <Link to="/admin/users" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
         ← Users
       </Link>
       <PageHeader title={user.username} description={own ? 'This is your own account.' : undefined} />
@@ -88,7 +88,7 @@ export function UserPage() {
           </Alert>
         </div>
       )}
-      <section className="mb-4 rounded-lg border border-line bg-white p-6">
+      <section className="mb-4 rounded-xl border border-line bg-card shadow-xs p-6">
         <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <Detail label="Email">{user.email ?? '—'}</Detail>
           <Detail label="Role">{ROLE_LABELS[user.role] ?? user.role}</Detail>

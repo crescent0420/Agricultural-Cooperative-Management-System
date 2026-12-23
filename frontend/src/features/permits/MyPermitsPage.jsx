@@ -33,13 +33,13 @@ export function MyPermitsPage() {
         />
       </div>
       {permits.isPending ? (
-        <div className="py-12 text-center text-brand-700">
+        <div className="py-12 text-center text-link">
           <Spinner label="Loading your permits" className="size-8" />
         </div>
       ) : permits.error ? (
         <Alert tone="error">{permits.error.message}</Alert>
       ) : list.length === 0 ? (
-        <p className="rounded-lg border border-line bg-white px-4 py-8 text-center text-muted">
+        <p className="rounded-xl border border-line bg-card shadow-xs px-4 py-8 text-center text-muted">
           No permits yet. Get one from My enrolments once your contribution is fully paid.
         </p>
       ) : (

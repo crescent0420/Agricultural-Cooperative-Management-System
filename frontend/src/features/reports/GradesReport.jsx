@@ -34,7 +34,7 @@ export function GradesReport({ filters, names }) {
             formatPercent={formatPercent}
           />
         ) : (
-          <p className="rounded-lg border border-line bg-white px-4 py-6 text-center text-sm text-muted">
+          <p className="rounded-xl border border-line bg-card shadow-xs px-4 py-6 text-center text-sm text-muted">
             No results are published yet, so there is no grade distribution to show.
           </p>
         )

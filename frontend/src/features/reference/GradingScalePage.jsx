@@ -112,7 +112,7 @@ export function GradingScalePage() {
             {rows.fields.map((field, index) => (
               <fieldset
                 key={field.id}
-                className="grid gap-3 rounded-lg border border-line bg-white p-4 sm:grid-cols-[6rem_8rem_1fr_auto] sm:items-start"
+                className="grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-[6rem_8rem_1fr_auto] sm:items-start"
               >
                 <legend className="sr-only">Band {index + 1}</legend>
                 <TextField

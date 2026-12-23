@@ -45,7 +45,7 @@ export function OfferingPage() {
 
   if (offering.isPending) {
     return (
-      <div className="py-12 text-center text-brand-700">
+      <div className="py-12 text-center text-link">
         <Spinner label="Loading the offering" className="size-8" />
       </div>
     )
@@ -58,7 +58,7 @@ export function OfferingPage() {
   const o = offering.data
   return (
     <>
-      <Link to="/offerings" className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline">
+      <Link to="/offerings" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
         ← Offerings
       </Link>
       <PageHeader
@@ -80,7 +80,7 @@ export function OfferingPage() {
             end
             className={({ isActive }) =>
               `-mb-px border-b-2 px-4 py-2 text-sm font-semibold whitespace-nowrap ${
-                isActive ? 'border-brand-600 text-brand-700' : 'border-transparent text-muted hover:text-ink'
+                isActive ? 'border-link text-link' : 'border-transparent text-muted hover:text-ink'
               }`
             }
           >

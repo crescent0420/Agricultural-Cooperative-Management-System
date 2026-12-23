@@ -7,7 +7,7 @@ export async function logIn(page, username, password = DEMO_PASSWORD) {
   await page.getByLabel('Username').fill(username)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Log in' }).click()
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
+  await expect(page.getByText(`Welcome, ${username} ·`)).toBeVisible()
 }
 
 /** The main menu (desktop width). */

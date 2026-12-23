@@ -45,7 +45,7 @@ describe('AppShell', () => {
     })
   })
 
-  it('shows the username, role and district name in the header', async () => {
+  it('shows the username, role and district name in the sidebar', async () => {
     logInAs(fieldOfficer)
     renderRoute('/')
     expect(await screen.findByText('Field Officer · Huye')).toBeInTheDocument()
@@ -88,11 +88,40 @@ describe('AppShell', () => {
     expect(document.getElementById('mobile-menu')).not.toBeInTheDocument()
   })
 
-  it('logs out from the header', async () => {
+  it('logs out from the sidebar', async () => {
     logInAs(fieldOfficer)
     renderRoute('/')
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Log out' }))
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
     expect(sessionStorage.getItem('acms.session')).toBeNull()
+  })
+
+  it('makes the sidebar smaller, keeps the names for screen readers, and remembers it', async () => {
+    logInAs(fieldOfficer)
+    const { unmount } = renderRoute('/')
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Make the sidebar smaller' }))
+    expect(screen.getByRole('link', { name: 'Seasons' })).toHaveAttribute('title', 'Seasons')
+    unmount()
+
+    renderRoute('/')
+    expect(await screen.findByRole('button', { name: 'Make the sidebar wider' })).toBeInTheDocument()
+  })
+
+  it('switches to dark mode and back, and remembers the choice', async () => {
+    logInAs(fieldOfficer)
+    renderRoute('/')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Dark mode' }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    expect(localStorage.getItem('acms.theme')).toBe('dark')
+    await user.click(screen.getByRole('button', { name: 'Light mode' }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+  })
+
+  it('names the photographers', async () => {
+    logInAs(fieldOfficer)
+    renderRoute('/')
+    expect(await screen.findByText('Photo credits')).toBeInTheDocument()
+    expect(screen.getAllByText(/Peace Batuma/)).not.toHaveLength(0)
   })
 })

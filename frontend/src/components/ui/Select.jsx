@@ -24,7 +24,7 @@ export function Select({ label, error, warning, hint, blockedReason, id, classNa
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(selectId, { hint, warning: shownWarning, error })}
         aria-disabled={attempt.blocked || undefined}
-        className={`block w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-200 disabled:bg-surface disabled:text-muted aria-disabled:cursor-not-allowed aria-disabled:bg-surface aria-disabled:text-muted ${error ? 'border-danger' : 'border-line'}`}
+        className={`block w-full rounded-lg border bg-field px-3 min-h-11 py-2.5 text-sm text-ink outline-none focus:border-link focus:ring-2 focus:ring-wash-edge disabled:bg-surface disabled:text-muted aria-disabled:cursor-not-allowed aria-disabled:bg-surface aria-disabled:text-muted ${error ? 'border-danger' : 'border-edge'}`}
         {...selectProps}
         {...attempt.handlers}
       >

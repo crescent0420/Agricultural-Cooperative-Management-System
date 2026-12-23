@@ -37,7 +37,7 @@ export function MyEnrolmentsPage() {
     {
       header: 'Programme',
       cell: (e) => (
-        <Link to={`/enrolments/${e.id}`} className="font-medium text-brand-700 hover:underline">
+        <Link to={`/enrolments/${e.id}`} className="font-medium text-link hover:underline">
           {e.programmeName}
         </Link>
       ),
@@ -87,7 +87,11 @@ export function MyEnrolmentsPage() {
 
   return (
     <>
-      <PageHeader title="My enrolments" description="The crop programmes you are enrolled in, season by season." />
+      <PageHeader
+        photo="maize"
+        title="My enrolments"
+        description="The crop programmes you are enrolled in, season by season."
+      />
       <div className="mb-4 grid max-w-xl gap-3 sm:grid-cols-2">
         <SeasonFilter value={seasonId} onChange={(v) => list.setFilter('seasonId', v)} />
         <Select label="Status" value={status} onChange={(e) => list.setFilter('status', e.target.value)}>

@@ -1,5 +1,5 @@
 const TONES = {
-  success: 'bg-brand-50 text-brand-700 ring-brand-200',
+  success: 'bg-wash text-link ring-wash-edge',
   warning: 'bg-accent-500/15 text-warning ring-accent-500/40',
   danger: 'bg-danger/5 text-danger ring-danger/30',
   neutral: 'bg-surface text-muted ring-line',

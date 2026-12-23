@@ -45,7 +45,7 @@ export function ProgrammesTab() {
       header: 'Name',
       sortField: 'name',
       cell: (p) => (
-        <Link to={`/reference/programmes/${p.id}`} className="font-medium text-brand-600 hover:underline">
+        <Link to={`/reference/programmes/${p.id}`} className="font-medium text-link hover:underline">
           {p.name}
         </Link>
       ),

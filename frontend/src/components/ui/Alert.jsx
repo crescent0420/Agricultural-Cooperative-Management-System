@@ -1,6 +1,6 @@
 const TONES = {
-  info: 'border-brand-200 bg-brand-50 text-ink',
-  success: 'border-brand-200 bg-brand-50 text-brand-700',
+  info: 'border-wash-edge bg-wash text-ink',
+  success: 'border-wash-edge bg-wash text-link',
   warning: 'border-accent-500 bg-accent-500/10 text-warning',
   error: 'border-danger/40 bg-danger/5 text-danger',
 }

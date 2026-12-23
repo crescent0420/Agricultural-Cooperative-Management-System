@@ -1,9 +1,11 @@
 import { Navigate } from 'react-router'
 import { AppShell } from '../components/layout/AppShell'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { NotLinkedPage } from '../features/auth/NotLinkedPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { VerifyEmailPage } from '../features/auth/VerifyEmailPage'
 import { NotFoundPage } from '../features/errors/NotFoundPage'
 import { PageError } from '../features/errors/PageError'
@@ -176,6 +178,8 @@ export const routes = [
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
       { path: '/verify-email', element: <VerifyEmailPage /> },
       {
         element: <RequireAuth />,

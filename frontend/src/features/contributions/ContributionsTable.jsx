@@ -9,7 +9,7 @@ export function ContributionsTable({ query, sort, onSort, emptyMessage, showFarm
     showFarmer && {
       header: 'Farmer',
       cell: (c) => (
-        <Link to={`/contributions/${c.id}`} className="font-medium text-brand-700 hover:underline">
+        <Link to={`/contributions/${c.id}`} className="font-medium text-link hover:underline">
           {c.farmerName}
           <span className="block font-mono text-xs font-normal text-muted">{c.membershipNumber}</span>
         </Link>
@@ -21,7 +21,7 @@ export function ContributionsTable({ query, sort, onSort, emptyMessage, showFarm
         showFarmer ? (
           c.seasonName
         ) : (
-          <Link to={`/contributions/${c.id}`} className="font-medium text-brand-700 hover:underline">
+          <Link to={`/contributions/${c.id}`} className="font-medium text-link hover:underline">
             {c.seasonName}
           </Link>
         ),

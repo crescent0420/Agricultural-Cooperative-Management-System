@@ -27,3 +27,16 @@ export function register(username, email) {
 export function verifyEmail(token) {
   return apiGetForMessage('/auth/verify-email', { token })
 }
+
+/**
+ * POST /api/auth/forgot-password (public): asks for an email with a reset link. The message is the same whether or
+ * not the address has an account, so nobody can use this page to find out who has one.
+ */
+export function forgotPassword(email) {
+  return apiPostForMessage('/auth/forgot-password', { email })
+}
+
+/** POST /api/auth/reset-password (public): 400 for an invalid, used or expired link, or a password that is too weak. */
+export function resetPassword(token, newPassword) {
+  return apiPostForMessage('/auth/reset-password', { token, newPassword })
+}

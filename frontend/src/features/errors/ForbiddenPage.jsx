@@ -9,7 +9,7 @@ export function ForbiddenPage() {
       <p className="mt-2 text-muted">
         Your role does not include access to this page. If you need it for your work, ask the system administrator.
       </p>
-      <Link to="/" className="mt-6 inline-block font-semibold text-brand-600 hover:underline">
+      <Link to="/" className="mt-6 inline-block font-semibold text-link hover:underline">
         Back to the dashboard
       </Link>
     </section>

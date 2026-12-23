@@ -10,7 +10,7 @@ export function LazyOutlet({ context }) {
   return (
     <Suspense
       fallback={
-        <div className="py-10 text-center text-brand-700">
+        <div className="py-10 text-center text-link">
           <Spinner label="Loading the page" />
         </div>
       }

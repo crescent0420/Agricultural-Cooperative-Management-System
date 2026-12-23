@@ -43,7 +43,7 @@ export function GetPermitDialog({ enrolment, onClose }) {
       }
     >
       {state.status === 'asking' && (
-        <div className="py-6 text-center text-brand-700">
+        <div className="py-6 text-center text-link">
           <Spinner label="Asking for the permit" className="size-8" />
         </div>
       )}
@@ -56,7 +56,7 @@ export function GetPermitDialog({ enrolment, onClose }) {
               : 'You already have this permit for this enrolment. It is the same number as before.'}
           </p>
           <PermitCard permit={state.permit} />
-          <Link to="/my/permits" className="inline-block text-sm font-semibold text-brand-700 hover:underline">
+          <Link to="/my/permits" className="inline-block text-sm font-semibold text-link hover:underline">
             See and print my permits
           </Link>
         </div>

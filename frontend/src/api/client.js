@@ -14,7 +14,13 @@ export const apiClient = axios.create({
 let unauthorizedHandler = null
 
 /** Calls made without a session, whose 401 is an ordinary answer (e.g. wrong password), not an expiry. */
-const PUBLIC_CALLS = new Set(['/auth/login', '/auth/register', '/auth/verify-email'])
+const PUBLIC_CALLS = new Set([
+  '/auth/login',
+  '/auth/register',
+  '/auth/verify-email',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+])
 
 /** AuthProvider registers what happens when a logged-in call answers 401 (the session has expired). */
 export function setUnauthorizedHandler(handler) {

@@ -64,7 +64,7 @@ test.describe('1. Accounts', () => {
     await page.getByLabel('New password', { exact: true }).fill(password)
     await page.getByLabel('Confirm new password', { exact: true }).fill(password)
     await page.getByRole('button', { name: 'Save new password' }).click()
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
+    await expect(page.getByText(`Welcome, ${username} ·`)).toBeVisible()
     await expect(page.getByRole('region', { name: 'My profile' }).getByText(farmer.membershipNumber)).toBeVisible()
 
     // In the backend: the account is linked to the farmer, and only the new password works.

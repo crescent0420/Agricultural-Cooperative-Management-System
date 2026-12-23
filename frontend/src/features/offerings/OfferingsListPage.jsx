@@ -39,6 +39,7 @@ export function OfferingsListPage() {
   return (
     <>
       <PageHeader
+        photo="tea"
         title="Offerings"
         description="Crop programmes offered in each season, with their Field Officer and places."
         actions={
@@ -52,7 +53,7 @@ export function OfferingsListPage() {
           )
         }
       />
-      <div className="mb-4 grid gap-3 rounded-lg border border-line bg-white p-4 sm:grid-cols-3">
+      <div className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-3">
         <SeasonFilter value={seasonId} onChange={(v) => list.setFilter('seasonId', v)} />
         <DistrictFilter
           value={list.filter('districtId')}

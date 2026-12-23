@@ -44,7 +44,7 @@ export function UsersListPage() {
             header: 'Username',
             sortField: 'username',
             cell: (u) => (
-              <Link to={`/admin/users/${u.id}`} className="font-medium text-brand-700 hover:underline">
+              <Link to={`/admin/users/${u.id}`} className="font-medium text-link hover:underline">
                 {u.username}
               </Link>
             ),

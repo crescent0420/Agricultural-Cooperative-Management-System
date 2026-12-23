@@ -37,7 +37,7 @@ export function FarmerPicker({ label = 'Farmer', value, onChange, error, hint })
         </span>
         <div
           aria-labelledby={`${id}-label`}
-          className="flex items-center justify-between gap-3 rounded-lg border border-line bg-white px-3 py-2"
+          className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card shadow-xs px-3 py-2"
         >
           <span className="text-sm">
             <span className="font-medium">{value.fullName}</span>{' '}
@@ -67,13 +67,13 @@ export function FarmerPicker({ label = 'Farmer', value, onChange, error, hint })
         onChange={(e) => setText(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className={`block w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-brand-600 focus:ring-2 focus:ring-brand-200 ${error ? 'border-danger' : 'border-line'}`}
+        className={`block w-full rounded-lg border bg-field px-3 min-h-11 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-link focus:ring-2 focus:ring-wash-edge ${error ? 'border-danger' : 'border-edge'}`}
       />
       <FieldMessages id={id} hint={hint} error={error} />
       {term.length >= 2 && (
         <ul
           aria-label={`Farmers matching ${term}`}
-          className="mt-1 max-h-60 overflow-y-auto rounded-lg border border-line bg-white text-sm"
+          className="mt-1 max-h-60 overflow-y-auto rounded-xl border border-line bg-card shadow-xs text-sm"
         >
           {results.isPending ? (
             <li className="px-3 py-2 text-muted">Searching…</li>
@@ -88,7 +88,7 @@ export function FarmerPicker({ label = 'Farmer', value, onChange, error, hint })
                     setText('')
                     onChange({ id: f.id, fullName: f.fullName, membershipNumber: f.membershipNumber })
                   }}
-                  className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-brand-50 focus:bg-brand-50 focus:outline-none"
+                  className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-wash focus:bg-wash focus:outline-none"
                 >
                   <span className="font-medium">{f.fullName}</span>
                   <span className="font-mono text-xs text-muted">

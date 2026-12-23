@@ -18,7 +18,7 @@ export function MyProfilePage() {
     <>
       <PageHeader title="My profile" description="Your membership record with the Rwanda Cooperative Union." />
       {profile.isPending ? (
-        <div className="py-12 text-center text-brand-700">
+        <div className="py-12 text-center text-link">
           <Spinner label="Loading your profile" className="size-8" />
         </div>
       ) : profile.error ? (

@@ -7,7 +7,7 @@ import { AuthLayout } from './AuthLayout'
 
 function LogInLink() {
   return (
-    <Link to="/login" className="inline-block text-sm font-semibold text-brand-600 hover:underline">
+    <Link to="/login" className="inline-block text-sm font-semibold text-link hover:underline">
       Go to log in
     </Link>
   )
@@ -48,7 +48,7 @@ export function VerifyEmailPage() {
   if (verification.isPending) {
     return (
       <AuthLayout title="Confirm your email address">
-        <div className="py-6 text-brand-700">
+        <div className="py-6 text-link">
           <Spinner label="Confirming your email address" />
         </div>
       </AuthLayout>

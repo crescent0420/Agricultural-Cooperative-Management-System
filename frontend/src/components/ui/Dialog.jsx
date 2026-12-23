@@ -33,14 +33,14 @@ export function Dialog({ open, title, onClose, children, footer }) {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center p-4 sm:items-center">
-      <button type="button" aria-label="Close" data-close className="absolute inset-0 bg-ink/40" onClick={onClose} />
+      <button type="button" aria-label="Close" data-close className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-lg rounded-lg bg-white p-6 shadow-xl outline-none"
+        className="relative w-full max-w-lg rounded-lg bg-card p-6 shadow-xl outline-none"
       >
         <h2 id={titleId} className="text-lg font-semibold text-ink">
           {title}

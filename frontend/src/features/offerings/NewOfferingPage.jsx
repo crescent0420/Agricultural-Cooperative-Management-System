@@ -75,11 +75,15 @@ export function NewOfferingPage() {
 
   return (
     <>
-      <Link to="/offerings" className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline">
+      <Link to="/offerings" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
         ← Offerings
       </Link>
       <PageHeader title="New offering" description="Offer a crop programme in a season, with its Field Officer." />
-      <form onSubmit={submit} noValidate className="max-w-2xl space-y-4 rounded-lg border border-line bg-white p-6">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="max-w-2xl space-y-4 rounded-xl border border-line bg-card shadow-xs p-6"
+      >
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Select

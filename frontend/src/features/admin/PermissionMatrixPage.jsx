@@ -35,20 +35,21 @@ export function PermissionMatrixPage() {
       />
       {/* relative: the hidden "Yes"/"No" texts are positioned absolutely; without it they escaped the scroll box
           and made the whole page wider than a phone (found by the responsive end-to-end test). */}
-      <div className="relative overflow-x-auto rounded-lg border border-line bg-white">
+      <div
+        role="region"
+        aria-label="Permission table"
+        tabIndex={0}
+        className="relative overflow-x-auto rounded-xl border border-line bg-card shadow-xs"
+      >
         <table className="min-w-full text-left text-sm">
           <caption className="sr-only">Permission matrix</caption>
-          <thead className="border-b border-line bg-surface text-xs font-semibold tracking-wide text-muted uppercase">
+          <thead className="border-b border-line bg-surface text-xs font-semibold text-muted">
             <tr>
               <th scope="col" className="px-4 py-3">
                 Permission
               </th>
               {roles.map((role) => (
-                <th
-                  key={role}
-                  scope="col"
-                  className={`px-3 py-3 text-center ${mine(role) ? 'bg-brand-50 text-brand-700' : ''}`}
-                >
+                <th key={role} scope="col" className={`px-3 py-3 text-center ${mine(role) ? 'bg-wash text-link' : ''}`}>
                   {ROLE_LABELS[role] ?? role}
                   {mine(role) && <span className="block text-[10px] normal-case">(you)</span>}
                 </th>
@@ -72,9 +73,9 @@ export function PermissionMatrixPage() {
                     {roles.map((role) => {
                       const has = row.roles.includes(role)
                       return (
-                        <td key={role} className={`px-3 py-2 text-center ${mine(role) ? 'bg-brand-50' : ''}`}>
+                        <td key={role} className={`px-3 py-2 text-center ${mine(role) ? 'bg-wash' : ''}`}>
                           {has ? (
-                            <span className="font-semibold text-brand-700">
+                            <span className="font-semibold text-link">
                               <span aria-hidden="true">✓</span>
                               <span className="sr-only">Yes</span>
                             </span>

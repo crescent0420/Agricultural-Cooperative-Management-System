@@ -63,11 +63,15 @@ export function RegisterFarmerPage() {
 
   return (
     <>
-      <Link to="/farmers" className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline">
+      <Link to="/farmers" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
         ← Farmers
       </Link>
       <PageHeader title="Register farmer" description="The membership number is created by the system when you save." />
-      <form onSubmit={submit} noValidate className="max-w-2xl space-y-4 rounded-lg border border-line bg-white p-6">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="max-w-2xl space-y-4 rounded-xl border border-line bg-card shadow-xs p-6"
+      >
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <TextField
           label="Full name"

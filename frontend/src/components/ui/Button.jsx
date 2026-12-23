@@ -1,10 +1,10 @@
 import { Spinner } from './Spinner'
 
 const VARIANTS = {
-  // brand-700 (not brand-500) keeps white text at 6.5:1 contrast.
-  primary: 'bg-brand-700 text-white hover:bg-brand-800 focus-visible:outline-brand-700',
-  secondary: 'border border-line bg-white text-ink hover:bg-surface focus-visible:outline-brand-700',
-  link: 'text-brand-600 underline-offset-2 hover:underline focus-visible:outline-brand-700',
+  // White on brand-700 is 5.4:1, in light and dark mode.
+  primary: 'bg-brand-700 text-white hover:bg-brand-800 focus-visible:outline-ink',
+  secondary: 'border border-line bg-card text-ink hover:border-ink focus-visible:outline-ink',
+  link: 'text-link underline-offset-2 hover:underline focus-visible:outline-ink',
 }
 
 /**
@@ -24,7 +24,7 @@ export function Button({
   children,
   ...rest
 }) {
-  const padding = variant === 'link' ? '' : 'px-4 py-2.5'
+  const padding = variant === 'link' ? '' : 'min-h-11 px-4 py-2'
   return (
     <button
       type={type}

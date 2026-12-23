@@ -67,7 +67,7 @@ export function SeasonPage() {
 
   if (season.isPending) {
     return (
-      <div className="py-12 text-center text-brand-700">
+      <div className="py-12 text-center text-link">
         <Spinner label="Loading the season" className="size-8" />
       </div>
     )
@@ -89,7 +89,7 @@ export function SeasonPage() {
 
   return (
     <>
-      <Link to="/seasons" className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline">
+      <Link to="/seasons" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
         ← Seasons
       </Link>
       <PageHeader
@@ -121,7 +121,7 @@ export function SeasonPage() {
           </Alert>
         </div>
       )}
-      <section className="mb-6 rounded-lg border border-line bg-white p-6">
+      <section className="mb-6 rounded-xl border border-line bg-card shadow-xs p-6">
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { label: 'Starts on', value: formatDate(s.startsOn) },
@@ -130,7 +130,7 @@ export function SeasonPage() {
             { label: 'Distribution date', value: formatDate(s.distributionDate) },
           ].map(({ label, value }) => (
             <div key={label}>
-              <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{label}</dt>
+              <dt className="text-xs font-semibold text-muted">{label}</dt>
               <dd className="mt-1 text-ink">{value}</dd>
             </div>
           ))}

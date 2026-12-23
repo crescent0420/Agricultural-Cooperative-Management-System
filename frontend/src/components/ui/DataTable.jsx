@@ -16,10 +16,10 @@ export function DataTable({ caption, columns, rows, rowKey, loading, error, empt
   if (error) return <Alert tone="error">{error.message}</Alert>
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-white">
+    <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-xs">
       <table className="min-w-full text-left text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-line bg-surface text-xs font-semibold tracking-wide text-muted uppercase">
+        <thead className="border-b border-line bg-surface text-xs font-semibold text-muted">
           <tr>
             {columns.map((column) => {
               const sorted = column.sortField && sort?.sortBy === column.sortField
@@ -34,7 +34,7 @@ export function DataTable({ caption, columns, rows, rowKey, loading, error, empt
                     <button
                       type="button"
                       onClick={() => onSort(column.sortField)}
-                      className="inline-flex items-center gap-1 uppercase hover:text-ink"
+                      className="inline-flex items-center gap-1 hover:text-ink"
                     >
                       {column.header}
                       <span aria-hidden="true">{sorted ? (sort?.direction === 'asc' ? '▲' : '▼') : '↕'}</span>
@@ -50,7 +50,7 @@ export function DataTable({ caption, columns, rows, rowKey, loading, error, empt
         <tbody className="divide-y divide-line">
           {loading ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-8 text-center text-brand-700">
+              <td colSpan={columns.length} className="px-4 py-8 text-center text-link">
                 <Spinner label="Loading" />
               </td>
             </tr>

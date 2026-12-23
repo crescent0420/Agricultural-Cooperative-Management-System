@@ -63,7 +63,7 @@ export function CapacityReport({ filters, names }) {
               header: 'Offering',
               cell: (r) =>
                 canOpen ? (
-                  <Link to={`/offerings/${r.offeringId}`} className="font-medium text-brand-700 hover:underline">
+                  <Link to={`/offerings/${r.offeringId}`} className="font-medium text-link hover:underline">
                     {r.programmeName}
                   </Link>
                 ) : (
