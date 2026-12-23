@@ -1,7 +1,8 @@
 # ACMS frontend
 
 React 19 + JavaScript + Vite web interface for the ACMS Spring Boot API.
-Requirements: see the URD; design: see the Frontend Architecture document.
+Requirements: see [`docs/requirements.md`](../docs/requirements.md). Comments such as `URD FR-ENR-04` point to the
+detailed User Requirements Document, which is kept outside this repository.
 
 ## Requirements
 

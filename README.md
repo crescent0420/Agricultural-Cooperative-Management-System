@@ -1,18 +1,21 @@
 # ACMS: Agricultural Cooperative Management System
 
-A REST API for the Rwanda Cooperative Union. It follows a farmer from registration to the publication of the season's
+A web application for the Rwanda Cooperative Union: a React app on top of a Spring Boot REST API. It follows a farmer from registration to the publication of the season's
 quality grades, and keeps reliable agricultural and financial records on the way: crop programmes and enrolment,
 input contributions and payments, field inspections and results, collection permits, and management reports.
-There is no graphical interface; every function is an HTTP endpoint (Swagger UI and Postman collections included).
+Every function is also an HTTP endpoint that can be tried in Swagger UI or Postman.
+
+What the system must do, and the business rules it enforces, are in [`docs/requirements.md`](docs/requirements.md).
 
 | | |
 |---|---|
-| Language and framework | Java 25, Spring Boot 4.1 (Web MVC, Data JPA, Security, Validation, Mail) |
+| Web app (`frontend/`) | React 19, Vite, Tailwind CSS, TanStack Query, React Router |
+| Backend | Java 25, Spring Boot 4.1 (Web MVC, Data JPA, Security, Validation, Mail) |
 | Database | PostgreSQL 18, schema managed by Flyway (timestamped migrations); Hibernate only validates it |
 | Security | JWT bearer tokens (Spring Security resource server), BCrypt passwords, a role-to-permission matrix |
-| Tests | JUnit 5, Spring Boot Test with MockMvc, against a separate PostgreSQL test database |
+| Tests | Backend: JUnit 5, Spring Boot Test with MockMvc, against a separate PostgreSQL test database. Web app: Vitest and Testing Library, plus Playwright end-to-end tests |
 | API documentation | OpenAPI / Swagger UI, Postman collections |
-| Optional | Docker (the application and a Mailpit test mail server) |
+| Optional | Docker: the API and a Mailpit test mail server for development, or the complete system for production ([`docs/deployment.md`](docs/deployment.md)) |
 
 ---
 
@@ -37,6 +40,7 @@ Field Officers and District Agronomists only see their own district. The full ma
 * **Java 25** (for example Eclipse Temurin). Maven is not needed: the project includes the Maven wrapper (`mvnw`).
 * **PostgreSQL 18** on your computer. The scripts expect `C:\Program Files\PostgreSQL\18\bin`; another folder can
   be given with `-PgBin "<folder>"`.
+* **Node.js 22.22 or newer** and npm, for the web app.
 * Optional: **Docker Desktop** (see [`README.Docker.md`](README.Docker.md)) and **Postman**.
 
 All commands below are for Windows PowerShell, run from the project folder (the folder that contains `pom.xml`).
@@ -102,6 +106,17 @@ docker compose logs app --tail 30        # expect "Started AcmsApplication"
 ```
 
 Details in [`README.Docker.md`](README.Docker.md).
+
+**The web app.** With the API running, open a second PowerShell window:
+
+```powershell
+Set-Location frontend
+npm install          # once, and again after package.json changes
+npm run dev
+```
+
+Then open `http://localhost:5173`. The web app passes its `/api` calls to `http://localhost:8081`, so keep
+`SERVER_PORT=8081` (or change the address in `frontend/vite.config.js`). More in [`frontend/README.md`](frontend/README.md).
 
 ---
 
@@ -174,6 +189,8 @@ Seeded data: *Huye Maize Growers Cooperative* (Aline Uwase, Jean Habimana, Claud
 
 ## 7. Automated tests
 
+### Backend (144 tests)
+
 ```powershell
 .\mvnw clean test
 ```
@@ -208,6 +225,17 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `ReferenceDataFileTest` | (unit) the data file lists the 30 districts in 5 provinces; a broken file stops the start-up with the line number |
 | `EntityTimestampsTest` | `created_at` and `updated_at` are set on create, only `updated_at` moves on update, and every entity table has both |
 | `ProjectStructureTest` | (unit) every entity extends `BaseEntity`, and every status or type enum is in `com.acms.enums` |
+
+### Web app (271 component tests)
+
+```powershell
+Set-Location frontend
+npm run test:run     # component tests; no backend needed
+npm run lint
+```
+
+The 46 end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
+set-up is in [`frontend/e2e/README.md`](frontend/e2e/README.md).
 
 ---
 
@@ -281,7 +309,9 @@ src/main/java/com/acms
 src/main/resources/db/migration   Flyway migrations
 src/main/resources/seed           reference data read at start-up (provinces and districts)
 src/test/java/com/acms            automated tests
-docs/                             permission matrix, reports
+frontend/                         the React web app (its own README explains the folders)
+deploy/                           production set-up: web app, API and database behind HTTPS
+docs/                             requirements, endpoints, ERD, permission matrix, reports, deployment, demo plan
 postman/                          API test collections
 scripts/                          Windows helper scripts (.bat, each running a .ps1)
 database/                         database creation script and SQL exports
@@ -289,10 +319,12 @@ database/                         database creation script and SQL exports
 
 ## 11. Documentation
 
+* [`docs/requirements.md`](docs/requirements.md): what the system must do, for whom, and the business rules
 * [`docs/demo-plan.md`](docs/demo-plan.md): the 15-minute demonstration, step by step
 * [`docs/endpoints.md`](docs/endpoints.md): every endpoint with its method, URI, purpose, roles, success and error codes
 * [`docs/erd.md`](docs/erd.md): the entity-relationship diagram (images: `docs/erd-core.png`, `docs/erd-full.png`)
 * [`docs/permission-matrix.md`](docs/permission-matrix.md): which role holds which permission
 * [`docs/reports.md`](docs/reports.md): the data and the calculation behind each management report
 * [`README.Docker.md`](README.Docker.md): running with Docker
+* [`frontend/README.md`](frontend/README.md): the web app
 * [`docs/deployment.md`](docs/deployment.md): production on one machine (React app, API, PostgreSQL, HTTPS, real email) with `deploy/compose.yaml`
