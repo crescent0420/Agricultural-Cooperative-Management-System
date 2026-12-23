@@ -19,7 +19,6 @@ export default {
   'Close search': 'Gufunga ishakiro',
   'Open search': 'Gufungura ishakiro',
   'Recent searches': 'Ibyashakishijwe vuba',
-  'The pages you open from here will be listed here next time.': 'Amapaji ufungurira hano azagaragara hano ubutaha.',
   // components/layout/LanguageSelect.jsx
   Language: 'Ururimi',
   // components/layout/LazyOutlet.jsx

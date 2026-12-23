@@ -51,8 +51,8 @@ describe('FeatureSearch', () => {
     const field = await screen.findByRole('combobox', { name: 'Search a page or action…' })
     const user = userEvent.setup()
     await user.click(field)
-    expect(screen.queryAllByRole('option')).toHaveLength(0)
-    expect(screen.getByText('The pages you open from here will be listed here next time.')).toBeInTheDocument()
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(field).toHaveAttribute('aria-expanded', 'false')
 
     await user.type(field, 'seasons{Enter}')
     await user.type(field, 'profile set{Enter}')
@@ -69,7 +69,7 @@ describe('FeatureSearch', () => {
 
     await user.click(field)
     await user.click(screen.getByRole('button', { name: 'Clear' }))
-    expect(within(screen.getByRole('listbox', { name: 'Recent searches' })).queryAllByRole('option')).toHaveLength(0)
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
     expect(field).toHaveFocus()
   })
 

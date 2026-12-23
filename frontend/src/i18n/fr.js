@@ -19,8 +19,6 @@ export default {
   'Close search': 'Fermer la recherche',
   'Open search': 'Ouvrir la recherche',
   'Recent searches': 'Recherches récentes',
-  'The pages you open from here will be listed here next time.':
-    "Les pages que vous ouvrez d'ici seront affichées ici la prochaine fois.",
   // components/layout/LanguageSelect.jsx
   Language: 'Langue',
   // components/layout/LazyOutlet.jsx

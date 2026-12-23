@@ -28,6 +28,8 @@ export function FeatureSearch() {
   const found = typing
     ? searchFeatures(features, query)
     : recent.map((to) => features.find((feature) => feature.to === to)).filter(Boolean)
+  // Nothing typed and nothing remembered: there is nothing to show under the field.
+  const showList = open && (typing || found.length > 0)
 
   useEffect(() => {
     const onKey = (event) => {
@@ -92,7 +94,7 @@ export function FeatureSearch() {
             role="combobox"
             aria-label={t('Search a page or action…')}
             placeholder={t('Search a page or action…')}
-            aria-expanded={open}
+            aria-expanded={showList}
             aria-controls="feature-list"
             aria-autocomplete="list"
             aria-activedescendant={open && found.length > 0 ? `feature-${active}` : undefined}
@@ -116,7 +118,7 @@ export function FeatureSearch() {
             Ctrl K
           </kbd>
 
-          {open && (
+          {showList && (
             <div className="absolute inset-x-0 top-full mt-2 max-h-[min(24rem,calc(100dvh-5rem))] overflow-y-auto rounded-xl border border-line bg-card p-2 shadow-lg">
               {!typing && found.length > 0 && (
                 <div className="flex min-h-9 items-center justify-between gap-2 pl-3">
@@ -158,10 +160,7 @@ export function FeatureSearch() {
                 ))}
               </ul>
               <p role="status" className={found.length === 0 ? 'px-3 py-2 text-sm text-muted' : 'sr-only'}>
-                {found.length === 0 &&
-                  (typing
-                    ? t('Nothing found. Try another word.')
-                    : t('The pages you open from here will be listed here next time.'))}
+                {found.length === 0 && t('Nothing found. Try another word.')}
               </p>
             </div>
           )}
