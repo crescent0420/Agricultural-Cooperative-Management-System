@@ -19,6 +19,7 @@ import com.acms.repository.AppUserRepository;
 import com.acms.repository.EnrolmentWindowRepository;
 import com.acms.repository.SeasonRepository;
 import com.acms.repository.SeasonSpecifications;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -43,6 +44,7 @@ public class SeasonService extends BaseService {
     private final EnrolmentWindowRepository windowRepository;
     private final AppUserRepository appUserRepository;
     private final AuditLogService auditLogService;
+    private final Clock clock;   // Kigali time, see TimeConfig
 
     // ---------- seasons ----------
 
@@ -106,7 +108,7 @@ public class SeasonService extends BaseService {
     public EnrolmentWindowResponse openWindow(Long seasonId, Long actorUserId) {
         // Lock the season row first: two registrars clicking "open" at once are handled one after the other.
         Season season = seasonRepository.findByIdForUpdate(seasonId).orElseThrow(() -> notFound(seasonId));
-        if (season.hasEnded(LocalDate.now())) {
+        if (season.hasEnded(LocalDate.now(clock))) {
             throw new BusinessRuleException("This season ended on " + season.getEndsOn()
                     + "; an enrolment window can no longer be opened.");
         }

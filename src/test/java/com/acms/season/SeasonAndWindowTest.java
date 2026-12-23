@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.acms.config.TimeConfig;
 import com.acms.entity.AppUser;
 import com.acms.enums.Role;
 import com.acms.exception.ConflictException;
@@ -51,7 +52,7 @@ class SeasonAndWindowTest extends IntegrationTestBase {
 
     /** A season that runs from today for 90 days. */
     private String seasonJson(String name) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         return json("name", name, "startsOn", today.toString(), "endsOn", today.plusDays(90).toString(),
                 "maxLandHectares", 2.5, "distributionDate", today.plusDays(30).toString());
     }
@@ -117,7 +118,7 @@ class SeasonAndWindowTest extends IntegrationTestBase {
     @Test
     @DisplayName("Invalid seasons are refused: bad dates (400), duplicate name (409), non-registrar (403)")
     void validation() throws Exception {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         String endsBeforeStart = json("name", unique("bad1"), "startsOn", today.toString(),
                 "endsOn", today.minusDays(1).toString(), "maxLandHectares", 1, "distributionDate", today.toString());
         String distributionOutside = json("name", unique("bad2"), "startsOn", today.toString(),
@@ -194,7 +195,7 @@ class SeasonAndWindowTest extends IntegrationTestBase {
     @Test
     @DisplayName("A window cannot be opened for a season that has already ended (422)")
     void endedSeason() throws Exception {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(TimeConfig.KIGALI);
         long id = postForId("/api/seasons", registrarToken, json("name", unique("Old season"),
                 "startsOn", today.minusDays(100).toString(), "endsOn", today.minusDays(10).toString(),
                 "maxLandHectares", 1, "distributionDate", today.minusDays(50).toString()));

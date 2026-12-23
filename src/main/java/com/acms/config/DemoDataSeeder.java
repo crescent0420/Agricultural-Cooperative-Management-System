@@ -15,8 +15,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.util.ArrayList;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -45,11 +44,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Component
 @Order(2)   // after ReferenceDataSeeder: the demo accounts need the districts
+@Slf4j
 public class DemoDataSeeder implements ApplicationRunner {
 
     public static final String EMAIL_DOMAIN = "acms.example";
-    private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);
-
     /** username, role, district (null = the whole Union) */
     private record Account(String username, Role role, String district) {
     }

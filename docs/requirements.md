@@ -63,6 +63,9 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 | BR-02 | A new account must verify its email and replace its one-time password before it can do anything else. | `RegistrationFlowTest` |
 | BR-03 | Field Officers and District Agronomists belong to exactly one district. A farmer record has at most one login. | No direct test yet |
 | BR-24 | A forgotten password is reset with an emailed link that works once, for 30 minutes. At most one link per account every 2 minutes. The answer never says whether the address has an account. | `PasswordResetTest` |
+| BR-25 | After 5 wrong passwords for a username from one internet address, or 20 from all addresses together, login is refused for 15 minutes. A password reset ends the wait. | `LoginLimitTest`, `LoginAttemptLimiterTest` |
+| BR-26 | "Today" always means today in Kigali, for example when a season ends or a permit is still valid. | `KigaliTimeTest` |
+| BR-27 | A password has 12 to 72 characters, does not contain the username, and differs from the current one. | `PasswordResetTest` |
 
 **Farmers**
 
@@ -143,6 +146,4 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 | Need | Today |
 |---|---|
 | A web page for a forgotten password | The API sends the reset link and accepts the new password; the page that the link opens comes with the frontend step |
-| Repeated wrong passwords are slowed down or blocked | Failed logins are recorded but not limited |
-| Dates follow Kigali time on every server | Dates follow the server's own time zone, which is UTC in Docker |
 | Tests run automatically on every pull request | Tests are run by hand |

@@ -146,13 +146,15 @@ class PasswordResetTest extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("A refused password (short, contains the username, unchanged) does not use up the link")
+    @DisplayName("A refused password (too short, too long, contains the username, unchanged) does not use up the link")
     void weakPasswordKeepsTheLink() throws Exception {
         AppUser user = farmer();
         String link = linkFor(user);
         reset(link, "short").andExpect(status().isBadRequest());
         reset(link, "my-" + user.getUsername() + "-2026").andExpect(status().isBadRequest());
         reset(link, PASSWORD).andExpect(status().isBadRequest());
+        reset(link, "x".repeat(73)).andExpect(status().isBadRequest());   // login accepts at most 72
+        reset(link, "é".repeat(40)).andExpect(status().isBadRequest());   // 80 bytes: more than BCrypt can use
         reset(link, NEW_PASSWORD).andExpect(status().isOk());
     }
 

@@ -21,6 +21,7 @@ import com.acms.repository.ProgrammeOfferingRepository;
 import com.acms.repository.ProgrammeOfferingSpecifications;
 import com.acms.repository.SeasonRepository;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -50,6 +51,7 @@ public class ProgrammeOfferingService extends BaseService {
     private final AppUserRepository appUserRepository;
     private final FarmerAccessService farmerAccessService;
     private final AuditLogService auditLogService;
+    private final Clock clock;   // Kigali time, see TimeConfig
 
     // ---------- changes (Union Registrar) ----------
 
@@ -183,7 +185,7 @@ public class ProgrammeOfferingService extends BaseService {
     // ---------- rules ----------
 
     private void requireSeasonNotEnded(Season season) {
-        if (season.hasEnded(LocalDate.now())) {
+        if (season.hasEnded(LocalDate.now(clock))) {
             throw new BusinessRuleException("Season '" + season.getName() + "' ended on " + season.getEndsOn()
                     + "; its offerings can no longer be created or changed.");
         }

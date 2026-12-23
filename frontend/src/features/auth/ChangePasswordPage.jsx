@@ -10,7 +10,7 @@ import { AuthLayout } from './AuthLayout'
 
 /**
  * FR-AUTH-02 (forced, after a one-time password) and FR-AUTH-03 (voluntary).
- * The backend rules: new password 12-128 characters and different from the current one.
+ * The backend rules: new password 12-72 characters and different from the current one.
  */
 export function ChangePasswordPage() {
   const { user, changePassword, logout } = useAuth()
@@ -62,12 +62,12 @@ export function ChangePasswordPage() {
           <PasswordField
             label="New password"
             autoComplete="new-password"
-            hint="12 to 128 characters, different from the current password."
+            hint="12 to 72 characters, different from the current password."
             error={errors.newPassword?.message}
             {...register('newPassword', {
               required: 'Enter a new password.',
               minLength: { value: 12, message: 'Use at least 12 characters.' },
-              maxLength: { value: 128, message: 'Use at most 128 characters.' },
+              maxLength: { value: 72, message: 'Use at most 72 characters.' },
               validate: (value) =>
                 value !== getValues('currentPassword') || 'The new password must differ from the current one.',
             })}

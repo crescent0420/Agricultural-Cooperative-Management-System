@@ -11,6 +11,7 @@ import com.acms.exception.BadRequestException;
 import com.acms.mail.PasswordResetRequestedEvent;
 import com.acms.repository.AppUserRepository;
 import com.acms.repository.PasswordResetTokenRepository;
+import com.acms.security.LoginAttemptLimiter;
 import com.acms.security.PasswordRules;
 import com.acms.security.SecureTokens;
 import java.time.Duration;
@@ -41,6 +42,7 @@ public class PasswordResetService extends BaseService {
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditLogService auditLogService;
+    private final LoginAttemptLimiter loginAttemptLimiter;
 
     /**
      * Always gives the same answer, so this endpoint does not tell a stranger which addresses have an account.
@@ -93,6 +95,7 @@ public class PasswordResetService extends BaseService {
         // The link arrived in this inbox, which is exactly what the verification link proves. Without this,
         // someone who never clicked that link would have a new password but still could not log in.
         user.markEmailVerified();
+        loginAttemptLimiter.forget(user.getUsername());   // a blocked user can log in with the new password at once
 
         auditLogService.recordInCurrentTransaction(AuditEventType.PASSWORD_RESET, true,
                 user.getId(), user.getUsername(), "USER", user.getId(),

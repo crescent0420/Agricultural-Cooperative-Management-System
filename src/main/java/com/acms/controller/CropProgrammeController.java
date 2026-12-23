@@ -12,6 +12,7 @@ import com.acms.service.CropProgrammeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,13 +28,10 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = ApiTags.REFERENCE_DATA)
 @RestController
 @RequestMapping("/api/programmes")
+@RequiredArgsConstructor
 public class CropProgrammeController extends BaseController {
 
     private final CropProgrammeService programmeService;
-
-    public CropProgrammeController(CropProgrammeService programmeService) {
-        this.programmeService = programmeService;
-    }
 
     @Operation(
             summary = "Create a crop programme in a district",

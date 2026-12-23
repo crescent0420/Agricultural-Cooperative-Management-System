@@ -22,6 +22,7 @@ import com.acms.repository.ContributionObligationRepository;
 import com.acms.repository.EnrolmentRepository;
 import com.acms.repository.PermitAttemptRepository;
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +62,7 @@ public class PermitService extends BaseService {
     private final ContributionPolicy contributionPolicy;
     private final PermitAttemptRecorder recorder;
     private final FarmerAccessService farmerAccessService;
+    private final Clock clock;   // Kigali time, see TimeConfig
 
     public record PermitResult(CollectionPermitResponse permit, boolean created) {
     }
@@ -120,7 +122,7 @@ public class PermitService extends BaseService {
             throw new BusinessRuleException("Only Active farmers may collect inputs; this farmer is "
                     + farmer.getStatus() + ".");
         }
-        if (!LocalDate.now().isBefore(season.getDistributionDate())) {
+        if (!LocalDate.now(clock).isBefore(season.getDistributionDate())) {
             throw new BusinessRuleException("Permits are issued only before the distribution day ("
                     + season.getDistributionDate() + ").");
         }
@@ -154,7 +156,7 @@ public class PermitService extends BaseService {
         if (farmer.getStatus() != FarmerStatus.ACTIVE) {
             problems.add("The farmer is " + farmer.getStatus() + ", not Active.");
         }
-        if (LocalDate.now().isAfter(season.getDistributionDate())) {
+        if (LocalDate.now(clock).isAfter(season.getDistributionDate())) {
             problems.add("The distribution day (" + season.getDistributionDate() + ") has passed.");
         }
         var obligationId = obligationRepository.findIdByFarmerAndSeason(farmer.getId(), season.getId());

@@ -28,6 +28,7 @@ import com.acms.service.TrainingService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,6 +70,7 @@ public class DemoSeasonSeeder {
     private final InspectionService inspectionService;
     private final ResultService resultService;
     private final PermitService permitService;
+    private final Clock clock;   // Kigali time, see TimeConfig
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -115,7 +117,7 @@ public class DemoSeasonSeeder {
     // ---------- season 1: inputs were distributed, the crops are being inspected ----------
 
     private void harvestSeason(Programmes programmes) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         Long season = season(HARVEST_SEASON, today.minusDays(100), today.plusDays(60), today.minusDays(80));
         Long maize = offering(programmes.maize(), season, "demo.officer", 20);
         Long soya = offering(programmes.soya(), season, "demo.officer", 10);
@@ -167,7 +169,7 @@ public class DemoSeasonSeeder {
     // ---------- season 2: farmers are paying and enrolling ----------
 
     private void openSeason(Programmes programmes) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         Long season = season(OPEN_SEASON, today.plusDays(30), today.plusDays(180), today.plusDays(45));
         Long maize = offering(programmes.maize(), season, "demo.officer", 20);
         Long beans = offering(programmes.beans(), season, "demo.officer", 10);
@@ -225,7 +227,7 @@ public class DemoSeasonSeeder {
         Long farmerId = person(farmer).farmerId();
         for (Long trainingId : trainings) {
             as(registrar.userId(), () -> farmerTrainingService.record(farmerId,
-                    new FarmerTrainingRequest(trainingId, LocalDate.now().minusDays(120))));
+                    new FarmerTrainingRequest(trainingId, LocalDate.now(clock).minusDays(120))));
         }
     }
 

@@ -13,7 +13,7 @@ Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a
 | Method | URI | Purpose | Roles | Success | Errors (besides 401/403) |
 |---|---|---|---|---|---|
 | GET | `/api/audit-logs` | Security audit log (logins, refusals, changes) *(paged)* | Admin | 200 | — |
-| POST | `/api/auth/login` | Log in; returns the access token | anyone (no login) | 200 | 400, 401 wrong credentials, 422 email not verified |
+| POST | `/api/auth/login` | Log in; returns the access token | anyone (no login) | 200 | 400, 401 wrong credentials, 422 email not verified, 429 too many wrong passwords (see `Retry-After`) |
 | POST | `/api/auth/register` | Self-registration; the very first user becomes System Admin | anyone (no login) | 201 | 400, 409 duplicate username/email |
 | GET | `/api/auth/verify-email` | Confirms an email address; called once by the web app's `/verify-email` page, which the link in the email opens | anyone (no login) | 200 | 400 invalid/expired token |
 | POST | `/api/auth/forgot-password` | Emails a link to choose a new password (works once, 30 minutes; at most one email per account every 2 minutes); the same answer whether or not the address has an account | anyone (no login) | 200 | 400 invalid email address |

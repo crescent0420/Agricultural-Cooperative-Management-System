@@ -14,6 +14,7 @@ import com.acms.exception.ConflictException;
 import com.acms.mail.CredentialsIssuedEvent;
 import com.acms.repository.AppUserRepository;
 import com.acms.repository.EmailVerificationTokenRepository;
+import com.acms.security.LoginAttemptLimiter;
 import com.acms.security.SecureTokens;
 import java.time.Duration;
 import java.time.Instant;
@@ -39,6 +40,7 @@ public class AccountOnboardingService extends BaseService {
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditLogService auditLogService;
+    private final LoginAttemptLimiter loginAttemptLimiter;
 
     /** Public sign-up. The very first account becomes System Administrator; everyone after that is a FARMER. */
     @Transactional
@@ -96,6 +98,7 @@ public class AccountOnboardingService extends BaseService {
     public void reissueCredentials(AppUser user) {
         String temporaryPassword = SecureTokens.temporaryPassword();
         user.resetToTemporaryPassword(passwordEncoder.encode(temporaryPassword));
+        loginAttemptLimiter.forget(user.getUsername());   // a blocked user can log in with the new password at once
         appUserRepository.save(user);
 
         String verificationToken = null;

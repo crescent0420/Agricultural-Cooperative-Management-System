@@ -17,6 +17,7 @@ import com.acms.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -47,12 +48,13 @@ public class AuthController extends BaseController {
 
                     - **Access:** public, no token needed
                     - **Success:** 200
-                    - **Errors** (besides 401/403): 400, 401 wrong credentials, 422 email not verified
+                    - **Errors** (besides 401/403): 400, 401 wrong credentials, 422 email not verified,
+                      429 too many wrong passwords (the Retry-After header says how many seconds to wait)
                     """)
     @SecurityRequirements
     @PostMapping("/login")
-    public ApiResponse<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ok("Logged in", authenticationService.login(request));
+    public ApiResponse<LoginResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+        return ok("Logged in", authenticationService.login(request, httpRequest.getRemoteAddr()));
     }
 
     /** Public sign-up: the first account ever is System Administrator, later ones are FARMER. */
