@@ -2,6 +2,7 @@ import axios from 'axios'
 import { getToken } from '../auth/tokenStore'
 import { getLanguage } from '../i18n/i18n'
 import { toApiError } from './errors'
+import { serverHasStarted, waitForServerStart } from './serverStart'
 
 /**
  * The ONLY place that talks HTTP. Pages call the functions in api/<module>.js, which use these helpers.
@@ -42,8 +43,13 @@ apiClient.interceptors.request.use((config) => {
 })
 
 apiClient.interceptors.response.use(
-  (response) => response,
-  (error) => {
+  (response) => {
+    serverHasStarted()
+    return response
+  },
+  async (error) => {
+    const answer = await waitForServerStart(error, (config) => apiClient.request(config))
+    if (answer) return answer
     const apiError = toApiError(error)
     // Any 401 outside the public calls means the session is over: the token was rejected, or it reached its
     // 30-minute end here first (getToken() then sends none). A 401 from login means "wrong username or

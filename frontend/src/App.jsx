@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Fragment, useState, useSyncExternalStore } from 'react'
 import { AuthProvider } from './auth/AuthProvider'
+import { ServerStartNotice } from './components/ServerStartNotice'
 import { ToastProvider } from './components/toast/ToastProvider'
 import { getLanguage, onLanguageChange } from './i18n/i18n'
 import { AppRouter } from './routes/AppRouter'
@@ -30,6 +31,7 @@ function App() {
               can be left half in one language and half in the other. */}
           <Fragment key={language}>
             <AppRouter />
+            <ServerStartNotice />
           </Fragment>
         </ToastProvider>
       </AuthProvider>

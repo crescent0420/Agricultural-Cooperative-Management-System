@@ -6,6 +6,9 @@ export default {
     'Le serveur ACMS est injoignable. Vérifiez votre connexion ou réessayez dans un instant.',
   'The request failed (HTTP {status}).': 'La demande a échoué (HTTP {status}).',
   'Something went wrong. Please try again.': "Une erreur s'est produite. Veuillez réessayer.",
+  // components/ServerStartNotice.jsx
+  'ACMS was asleep and is starting. This can take a minute or two. Keep this page open: it continues by itself.':
+    "ACMS était en veille et redémarre. Cela peut prendre une à deux minutes. Gardez cette page ouverte : la suite se fait d'elle-même.",
   // components/layout/AppShell.jsx
   'Skip to content': 'Aller au contenu',
   'Close menu': 'Fermer le menu',

@@ -1,0 +1,43 @@
+# Render Blueprint for ACMS (docs/deployment.md, section 11). Render reads this file and makes the web service.
+# The database is on Neon. Values with `sync: false` are typed in Render's dashboard, never here.
+services:
+  - type: web
+    name: acms
+    runtime: docker
+    plan: free
+    region: frankfurt  # next to the database
+    branch: main
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: checksPass  # a merge to main goes live once GitHub's tests are green
+    healthCheckPath: /
+    envVars:
+      - key: APP_BASE_URL  # the site's own address, for the links in emails
+        sync: false
+      - key: SERVER_FORWARDHEADERSSTRATEGY  # believe the visitor's address that Caddy passes on
+        value: native
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Always encrypted, and only if the server can prove that it is Neon.
+      - key: DB_OPTIONS
+        value: "?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory"
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: ACMS_JWT_SECRET
+        generateValue: true  # Render makes a long random one
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM  # ACMS <the address you confirmed in Brevo>
+        sync: false
+      - key: APP_DEMO_SEED  # fills the empty database once with the demo accounts and data
+        value: "true"
+      - key: DEMO_SEED_PASSWORD  # at least 12 characters, chosen by you
+        sync: false
