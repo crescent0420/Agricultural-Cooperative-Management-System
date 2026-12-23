@@ -210,7 +210,10 @@ The 5 provinces and 30 districts of Rwanda are always present
 
 ## 7. Automated tests
 
-### Backend (170 tests)
+Every pull request runs all the tests below by itself on GitHub (`.github/workflows/tests.yml`): backend, web app and
+end-to-end, each in its own job with its own empty database. The result is at the bottom of the pull request.
+
+### Backend (178 tests)
 
 ```powershell
 .\mvnw clean test
@@ -227,6 +230,7 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `PasswordResetTest` | Forgot password: the link works once and expires; same answer for unknown addresses; one email per 2 minutes even for six requests at the same moment (concurrency); old password and old token stop working |
 | `LoginLimitTest`, `LoginAttemptLimiterTest` | After 5 wrong passwords from one address, or 20 from all addresses, login waits 15 minutes (429), even for the right password; twelve guesses at the same moment: only 5 are checked (concurrency); a password reset unblocks |
 | `KigaliTimeTest` | "Today" is today in Kigali, whatever the time zone of the server |
+| `AccountScopeTest` | Field Officers and District Agronomists have exactly one district; a farmer has at most one login, even with five requests at the same moment (concurrency); the database refuses both too |
 | `FirstUserRegistrationTest` | Five people registering at the same moment on an empty system: exactly one becomes administrator (concurrency) |
 | `AuthorizationRulesTest` | Function-level security: each role can only call its own endpoints |
 | `PermissionMatrixTest` | The permission matrix itself: every permission has a role; separation of duties (money only for Finance, field data never for Finance) |
@@ -260,7 +264,7 @@ npm run test:run     # component tests; no backend needed
 npm run lint
 ```
 
-The 46 end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
+The 47 end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
 set-up is in [`frontend/e2e/README.md`](frontend/e2e/README.md).
 
 ---

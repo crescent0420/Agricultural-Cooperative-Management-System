@@ -61,7 +61,7 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 |---|---|---|
 | BR-01 | The first person to register becomes System Administrator. Everyone who registers after that is a Farmer. | `FirstUserRegistrationTest` |
 | BR-02 | A new account must verify its email and replace its one-time password before it can do anything else. | `RegistrationFlowTest` |
-| BR-03 | Field Officers and District Agronomists belong to exactly one district. A farmer record has at most one login. | No direct test yet |
+| BR-03 | Field Officers and District Agronomists belong to exactly one district. A farmer record has at most one login. | `AccountScopeTest` |
 | BR-24 | A forgotten password is reset with an emailed link that works once, for 30 minutes. At most one link per account every 2 minutes. The answer never says whether the address has an account. | `PasswordResetTest` |
 | BR-25 | After 5 wrong passwords for a username from one internet address, or 20 from all addresses together, login is refused for 15 minutes. A password reset ends the wait. | `LoginLimitTest`, `LoginAttemptLimiterTest` |
 | BR-26 | "Today" always means today in Kigali, for example when a season ends or a permit is still valid. | `KigaliTimeTest` |

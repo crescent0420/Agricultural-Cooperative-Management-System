@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ACCOUNTS } from './support/accounts'
+import { ACCOUNTS, unique } from './support/accounts'
 import { Api } from './support/api'
 import { tamper } from './support/tokens'
 import { logIn, mainMenu } from './support/ui'
@@ -38,6 +38,24 @@ test('logging out ends the session; pages need a new login', async ({ page }) =>
   await expect(page).toHaveURL(/\/login$/)
   await page.goto('/contributions')
   await expect(page).toHaveURL(/\/login$/)
+})
+
+test('choosing Kinyarwanda: the page, the refusal from the backend and the next visit are in Kinyarwanda', async ({
+  page,
+}) => {
+  await page.goto('/login')
+  await page.getByRole('combobox', { name: 'Language' }).selectOption({ label: 'Kinyarwanda' })
+  await expect(page.getByRole('heading', { name: 'Kwinjira' })).toBeVisible()
+  // The whole page is drawn again; someone using the keyboard must still be on the language list.
+  await expect(page.getByRole('combobox', { name: 'Ururimi' })).toBeFocused()
+
+  await page.getByLabel('Izina ryo kwinjira').fill(unique('nobody'))
+  await page.getByLabel("Ijambo ry'ibanga", { exact: true }).fill(unique('wrong'))
+  await page.getByRole('button', { name: 'Kwinjira', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText("Izina ryo kwinjira cyangwa ijambo ry'ibanga si byo.")
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Kwinjira' })).toBeVisible()
 })
 
 test('an unknown address shows "Page not found"', async ({ page }) => {

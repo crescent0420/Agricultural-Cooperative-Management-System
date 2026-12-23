@@ -1,0 +1,115 @@
+# Runs every automated test on each pull request, and again when it is merged.
+# Nothing secret is needed: the databases live only during the run, with passwords made up at that moment.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+# A new push to the same pull request stops the older run.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres: &postgres
+        image: postgres:18
+        env:
+          # No password needed to connect: only this run can reach the database.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v7
+      - &java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      - &database
+        name: Create the databases, like scripts/create-database.bat
+        run: |
+          password=$(openssl rand -hex 16)
+          secret=$(openssl rand -hex 32)
+          demo=$(openssl rand -hex 16)
+          for value in "$password" "$secret" "$demo"; do echo "::add-mask::$value"; done
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -v db_user=acms_user -v db_password="$password" \
+            -v db_name=acms_e2e -v test_db_name=acms_test -f database/create-database.sql
+          {
+            echo "DB_HOST=localhost"
+            echo "DB_PORT=5432"
+            echo "DB_NAME=acms_e2e"
+            echo "DB_USERNAME=acms_user"
+            echo "DB_PASSWORD=$password"
+            echo "ACMS_JWT_SECRET=$secret"
+            echo "DEMO_SEED_PASSWORD=$demo"
+          } >> "$GITHUB_ENV"
+      - run: sh mvnw -B -ntp test
+
+  web:
+    name: Web app tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - &node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:run
+      - run: npm run build
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres: *postgres
+      # Catches the emails the backend sends; the tests read them there.
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ['1025:1025', '8025:8025']
+    steps:
+      - uses: actions/checkout@v7
+      - *java
+      - *node
+      - *database
+      - name: Start the backend with the demo data
+        run: |
+          sh mvnw -B -ntp -q package -DskipTests
+          APP_DEMO_SEED=true java -jar target/ACMS-*.jar > backend.log 2>&1 &
+          # Ready when it answers at all; the tests check the demo accounts themselves.
+          curl -s -o /dev/null --retry 60 --retry-delay 2 --retry-connrefused http://localhost:8081/api/auth/me
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+        timeout-minutes: 8
+      - run: npm run e2e
+        working-directory: frontend
+      - name: Keep the report and the backend log of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            frontend/e2e-report
+            backend.log
+          retention-days: 7
