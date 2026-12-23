@@ -135,12 +135,12 @@ describe('AppShell', () => {
   it('makes the sidebar smaller, keeps the names for screen readers, and remembers it', async () => {
     logInAs(fieldOfficer)
     const { unmount } = renderRoute('/')
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Make the sidebar smaller' }))
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Collapse menu' }))
     expect(screen.getByRole('link', { name: 'Seasons' })).toHaveAttribute('title', 'Seasons')
     unmount()
 
     renderRoute('/')
-    expect(await screen.findByRole('button', { name: 'Make the sidebar wider' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Expand menu' })).toBeInTheDocument()
   })
 
   it('switches to dark mode and back, and remembers the choice', async () => {

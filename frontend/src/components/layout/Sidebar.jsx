@@ -22,7 +22,7 @@ export function Sidebar({ onNavigate, small = false, onResize }) {
   const groups = visibleMenu(user.permissions ?? [])
   const words = small ? 'sr-only' : undefined
   const row = `${ROW} ${small ? 'justify-center' : 'px-3'}`
-  const resizeLabel = small ? t('Make the sidebar wider') : t('Make the sidebar smaller')
+  const resizeLabel = small ? t('Expand menu') : t('Collapse menu')
 
   return (
     <div className="flex h-full flex-col">

@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
 import { Icon } from '../ui/Icon'
+import { FeatureSearch } from './FeatureSearch'
 import { Logo } from './Logo'
 import { UserMenu } from './UserMenu'
 import { t } from '../../i18n/i18n'
 
-/** The bar above every page: the ACMS sign on the left, the user's menu on the right. Phones also get the menu button. */
+/** The bar above every page: the ACMS sign on the left, the search, the user's menu on the right. Phones also get the menu button. */
 export function TopBar({ menuOpen, onToggleMenu }) {
   return (
     <header className="sticky top-0 z-30 flex h-15 items-center justify-between gap-2 border-b border-line bg-page px-4 print:hidden">
@@ -23,6 +24,7 @@ export function TopBar({ menuOpen, onToggleMenu }) {
           <Logo /> ACMS
         </Link>
       </div>
+      <FeatureSearch />
       <UserMenu />
     </header>
   )

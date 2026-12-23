@@ -12,6 +12,12 @@ export default {
   // components/layout/AppShell.jsx
   'Skip to content': 'Jya ku biri kuri paji',
   'Close menu': 'Gufunga menu',
+  // components/layout/FeatureSearch.jsx
+  'Search a page or action…': 'Shakisha paji cyangwa igikorwa…',
+  'Pages and actions': "Amapaji n'ibikorwa",
+  'Nothing found. Try another word.': 'Nta cyabonetse. Gerageza irindi jambo.',
+  'Close search': 'Gufunga ishakiro',
+  'Open search': 'Gufungura ishakiro',
   // components/layout/LanguageSelect.jsx
   Language: 'Ururimi',
   // components/layout/LazyOutlet.jsx
@@ -21,8 +27,8 @@ export default {
   'From Wikimedia Commons, made smaller:': 'Zavuye kuri Wikimedia Commons, zagabanyijwe:',
   '{title} by {author} ({licence})': '{title}, yafashwe na {author} ({licence})',
   // components/layout/Sidebar.jsx
-  'Make the sidebar wider': 'Kwagura menu yo ku ruhande',
-  'Make the sidebar smaller': 'Kugabanya menu yo ku ruhande',
+  'Expand menu': 'Kwagura menu',
+  'Collapse menu': 'Kugabanya menu',
   Main: "Iby'ingenzi",
   // components/layout/ThemeButton.jsx
   'Dark mode': 'Ibara ryijimye',
@@ -1128,6 +1134,12 @@ export default {
   'No seasons yet.': 'Nta gihembwe kirashyirwaho.',
   // features/seasons/WindowBadge.jsx
   'Enrolment closed': 'Kwiyandikisha birafunze',
+  // navigation/features.js: other words people may search for
+  'payments, money, fees': 'ubwishyu, amafaranga',
+  'accounts, people, roles': 'konti, abantu, inshingano',
+  'name, language, dark mode, colours': 'amazina, ururimi, ibara ryijimye, amabara',
+  'marks, scores, grades': 'amanota, inzego',
+  'history, events, logins': 'amateka, ibyabaye, kwinjira',
   // navigation/menu.js
   'My area': 'Ibyanjye',
   Operations: 'Ibikorwa',

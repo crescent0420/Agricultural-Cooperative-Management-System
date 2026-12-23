@@ -1,0 +1,153 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useAuth } from '../../auth/useAuth'
+import { t } from '../../i18n/i18n'
+import { searchFeatures, visibleFeatures } from '../../navigation/features'
+import { Icon } from '../ui/Icon'
+
+const ICON_BUTTON =
+  'grid size-11 shrink-0 place-items-center rounded-lg hover:bg-active focus-visible:outline-2 focus-visible:outline-ink sm:hidden'
+
+/**
+ * Opens a page by typing its name instead of looking for it in the menu. It lists only what the user may open.
+ * Ctrl K goes to it from anywhere. On phones it is a button that lays the search over the bar.
+ */
+export function FeatureSearch() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const input = useRef(null)
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState(0)
+
+  const features = useMemo(() => visibleFeatures(user?.permissions ?? []), [user])
+  const found = searchFeatures(features, query)
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // On phones the field is only on screen once the search is open.
+  useEffect(() => {
+    if (open) input.current?.focus()
+  }, [open])
+
+  useEffect(() => {
+    if (open) document.getElementById(`feature-${active}`)?.scrollIntoView?.({ block: 'nearest' })
+  }, [open, active])
+
+  const close = () => {
+    setOpen(false)
+    setQuery('')
+    setActive(0)
+    input.current?.blur()
+  }
+  const go = (feature) => {
+    close()
+    navigate(feature.to)
+  }
+
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape') close()
+    else if (event.key === 'Enter' && found[active]) go(found[active])
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      if (found.length > 0) setActive((active + step + found.length) % found.length)
+    }
+  }
+
+  return (
+    <>
+      <div
+        role="search"
+        className={`${open ? 'flex' : 'hidden sm:flex'} absolute inset-0 z-10 items-center gap-1 bg-page px-4 sm:relative sm:inset-auto sm:mx-4 sm:max-w-md sm:flex-1 sm:px-0`}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) close()
+        }}
+      >
+        <div className="relative flex-1">
+          <Icon
+            name="search"
+            className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted"
+          />
+          <input
+            ref={input}
+            type="text"
+            role="combobox"
+            aria-label={t('Search a page or action…')}
+            placeholder={t('Search a page or action…')}
+            aria-expanded={open}
+            aria-controls="feature-list"
+            aria-autocomplete="list"
+            aria-activedescendant={open && found.length > 0 ? `feature-${active}` : undefined}
+            aria-keyshortcuts="Control+K"
+            autoComplete="off"
+            value={query}
+            onFocus={() => setOpen(true)}
+            onClick={() => setOpen(true)}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setActive(0)
+              setOpen(true)
+            }}
+            onKeyDown={onKeyDown}
+            className="block min-h-10 w-full rounded-lg border border-edge bg-field pr-3 pl-10 text-base text-ink outline-none placeholder:text-muted focus:border-link focus:ring-2 focus:ring-wash-edge sm:text-sm lg:pr-16"
+          />
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-line px-1.5 py-0.5 font-sans text-xs text-muted lg:block"
+          >
+            Ctrl K
+          </kbd>
+
+          {open && (
+            <div className="absolute inset-x-0 top-full mt-2 max-h-[min(24rem,calc(100dvh-5rem))] overflow-y-auto rounded-xl border border-line bg-card p-2 shadow-lg">
+              {/* Pressing a result must not take the focus out of the field before the click arrives. */}
+              <ul
+                id="feature-list"
+                role="listbox"
+                aria-label={t('Pages and actions')}
+                onMouseDown={(event) => event.preventDefault()}
+              >
+                {found.map((feature, index) => (
+                  <li
+                    key={feature.to}
+                    id={`feature-${index}`}
+                    role="option"
+                    aria-selected={index === active}
+                    onMouseMove={() => setActive(index)}
+                    onClick={() => go(feature)}
+                    className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm lg:min-h-10 ${index === active ? 'bg-active' : ''}`}
+                  >
+                    <Icon name={feature.icon} />
+                    <span className="flex-1 font-medium">{feature.label}</span>
+                    {feature.place && <span className="text-right text-xs text-muted">{feature.place}</span>}
+                  </li>
+                ))}
+              </ul>
+              <p role="status" className={found.length === 0 ? 'px-3 py-2 text-sm text-muted' : 'sr-only'}>
+                {found.length === 0 && t('Nothing found. Try another word.')}
+              </p>
+            </div>
+          )}
+        </div>
+        <button type="button" onClick={close} className={ICON_BUTTON}>
+          <span className="sr-only">{t('Close search')}</span>
+          <Icon name="x" />
+        </button>
+      </div>
+      <button type="button" onClick={() => setOpen(true)} className={`${ICON_BUTTON} ml-auto`}>
+        <span className="sr-only">{t('Open search')}</span>
+        <Icon name="search" />
+      </button>
+    </>
+  )
+}

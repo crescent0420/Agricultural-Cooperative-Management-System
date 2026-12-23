@@ -113,7 +113,7 @@ test('on a low screen the menu scrolls above its button, and the user menu stays
   await page.setViewportSize({ width: 1280, height: 560 })
   await logIn(page, ACCOUNTS.admin)
 
-  const button = await page.getByRole('button', { name: 'Make the sidebar smaller' }).boundingBox()
+  const button = await page.getByRole('button', { name: 'Collapse menu' }).boundingBox()
   expect(button.y + button.height).toBeLessThanOrEqual(560)
   const last = mainMenu(page).getByRole('link').last()
   await last.scrollIntoViewIfNeeded()
@@ -124,4 +124,23 @@ test('on a low screen the menu scrolls above its button, and the user menu stays
   await page.getByRole('combobox', { name: 'Language' }).selectOption({ label: 'Français' })
   await expect(page.getByRole('combobox', { name: 'Langue' })).toBeFocused()
   await expect(page.getByRole('button', { name: 'Se déconnecter' })).toBeVisible()
+})
+
+test('the search at the top opens a page by its name: with the keyboard, and on a phone', async ({ page }) => {
+  await logIn(page, ACCOUNTS.registrar)
+  const field = page.getByRole('combobox', { name: 'Search a page or action…' })
+  await page.keyboard.press('Control+k')
+  await expect(field).toBeFocused()
+  await field.pressSequentially('register')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/farmers\/new$/)
+
+  await page.setViewportSize({ width: 375, height: 700 })
+  await expect(field).toBeHidden()
+  await page.getByRole('button', { name: 'Open search' }).click()
+  await expect(field).toBeFocused()
+  await field.fill('cooperatives')
+  await page.getByRole('option', { name: 'Cooperatives Reference data' }).click()
+  await expect(page).toHaveURL(/\/reference\/cooperatives$/)
+  await expect(field).toBeHidden()
 })

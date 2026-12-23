@@ -12,6 +12,12 @@ export default {
   // components/layout/AppShell.jsx
   'Skip to content': 'Aller au contenu',
   'Close menu': 'Fermer le menu',
+  // components/layout/FeatureSearch.jsx
+  'Search a page or action…': 'Rechercher une page ou une action…',
+  'Pages and actions': 'Pages et actions',
+  'Nothing found. Try another word.': 'Aucun résultat. Essayez un autre mot.',
+  'Close search': 'Fermer la recherche',
+  'Open search': 'Ouvrir la recherche',
   // components/layout/LanguageSelect.jsx
   Language: 'Langue',
   // components/layout/LazyOutlet.jsx
@@ -21,8 +27,8 @@ export default {
   'From Wikimedia Commons, made smaller:': 'De Wikimedia Commons, réduites :',
   '{title} by {author} ({licence})': '{title}, par {author} ({licence})',
   // components/layout/Sidebar.jsx
-  'Make the sidebar wider': 'Élargir la barre latérale',
-  'Make the sidebar smaller': 'Réduire la barre latérale',
+  'Expand menu': 'Développer le menu',
+  'Collapse menu': 'Réduire le menu',
   Main: 'Principal',
   // components/layout/ThemeButton.jsx
   'Dark mode': 'Mode sombre',
@@ -1130,6 +1136,12 @@ export default {
   'No seasons yet.': 'Aucune saison pour le moment.',
   // features/seasons/WindowBadge.jsx
   'Enrolment closed': 'Inscriptions fermées',
+  // navigation/features.js: other words people may search for
+  'payments, money, fees': 'paiements, argent, frais',
+  'accounts, people, roles': 'comptes, personnes, rôles',
+  'name, language, dark mode, colours': 'nom, langue, mode sombre, couleurs',
+  'marks, scores, grades': 'notes, points, mentions',
+  'history, events, logins': 'historique, événements, connexions',
   // navigation/menu.js
   'My area': 'Mon espace',
   Operations: 'Opérations',
