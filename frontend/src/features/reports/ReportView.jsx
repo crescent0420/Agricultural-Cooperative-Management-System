@@ -6,7 +6,7 @@ import { t } from '../../i18n/i18n'
 /** Headline numbers, taken from the report's totals (never added up here). */
 export function StatTiles({ tiles }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <dl className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
       {tiles.map((tile) => (
         <div key={tile.label} className="rounded-xl border border-line bg-card shadow-xs px-4 py-3">
           <dt className="text-xs font-medium text-muted">{tile.label}</dt>

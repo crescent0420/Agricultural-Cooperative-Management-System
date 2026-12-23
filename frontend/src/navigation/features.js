@@ -65,7 +65,7 @@ const moreFeatures = () => [
     to: '/account',
     icon: 'user-round',
     place: t('Your account'),
-    words: t('name, language, dark mode, colours'),
+    words: t('name, picture, photo, language, dark mode, colours'),
     requires: {},
   },
   { label: t('Change password'), to: '/change-password', icon: 'key-round', place: t('Your account'), requires: {} },
@@ -88,12 +88,12 @@ const plain = (text) =>
     .toLowerCase()
 
 /**
- * The features that hold every typed word: anywhere in the name, or at the start of a word of the place and the
+ * The features that hold every typed word (none while nothing is typed): anywhere in the name, or at the start of a word of the place and the
  * other words. Names that start with the text come first, then names that hold it.
  */
 export function searchFeatures(features, query) {
   const text = plain(query.trim())
-  if (!text) return features
+  if (!text) return []
   const typed = text.split(/\s+/)
   const rank = (feature) => {
     const label = plain(feature.label)

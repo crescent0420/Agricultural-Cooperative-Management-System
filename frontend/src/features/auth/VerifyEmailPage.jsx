@@ -77,7 +77,7 @@ export function VerifyEmailPage() {
       <div className="space-y-4">
         <Alert tone="success">{verification.data}</Alert>
         <p className="text-sm text-muted">
-          {t('Log in with the one-time password from the same email. You will then choose your own password.')}
+          {t('If the email also gave you a one-time password, log in with it. You will then choose your own password.')}
         </p>
         <LogInLink />
       </div>

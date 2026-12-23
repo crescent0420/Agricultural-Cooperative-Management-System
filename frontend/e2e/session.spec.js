@@ -135,6 +135,12 @@ test('the search at the top opens a page by its name: with the keyboard, and on 
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/farmers\/new$/)
 
+  // Before anything is typed, the search lists what was found last time.
+  await page.keyboard.press('Control+k')
+  const recent = page.getByRole('listbox', { name: 'Recent searches' })
+  await expect(recent.getByRole('option')).toHaveText([/^Register farmer/])
+  await page.keyboard.press('Escape')
+
   await page.setViewportSize({ width: 375, height: 700 })
   await expect(field).toBeHidden()
   await page.getByRole('button', { name: 'Open search' }).click()
@@ -143,4 +149,29 @@ test('the search at the top opens a page by its name: with the keyboard, and on 
   await page.getByRole('option', { name: 'Cooperatives Reference data' }).click()
   await expect(page).toHaveURL(/\/reference\/cooperatives$/)
   await expect(field).toBeHidden()
+})
+
+test('a profile picture is made small, saved and shown again after a reload, and can be removed', async ({ page }) => {
+  await logIn(page, ACCOUNTS.registrar)
+  await page.goto('/account')
+  // A real picture of 900 x 600 pixels: this page itself.
+  const large = await page.screenshot({ clip: { x: 0, y: 0, width: 900, height: 600 } })
+  const chooser = page.getByLabel('Profile picture', { exact: true })
+  await chooser.setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: large })
+  await expect(page.getByText('The profile picture has been saved.')).toBeVisible()
+
+  await page.reload()
+  const picture = page.locator('main img[src^="data:image/jpeg"]')
+  await expect(picture).toBeVisible()
+  expect(await picture.evaluate((image) => [image.naturalWidth, image.naturalHeight])).toEqual([256, 256])
+  await expect(page.locator('header img[src^="data:image/jpeg"]')).toBeVisible()
+
+  await chooser.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('no picture') })
+  await expect(
+    page.getByText('This file could not be opened as a picture. Choose a JPEG or PNG picture.'),
+  ).toBeVisible()
+
+  await page.getByRole('button', { name: 'Remove picture' }).click()
+  await expect(page.getByText('The profile picture has been removed.')).toBeVisible()
+  await expect(picture).toHaveCount(0)
 })

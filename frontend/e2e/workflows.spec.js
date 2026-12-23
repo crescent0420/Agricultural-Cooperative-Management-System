@@ -76,6 +76,30 @@ test.describe('1. Accounts', () => {
     await anonymous.dispose()
   })
 
+  test('the Administrator corrects a wrong email address; everything arrives at the right one', async ({ page }) => {
+    const username = unique('e2e.fix').toLowerCase()
+    const admin = await Api.as(ACCOUNTS.admin)
+    const { id } = await admin.post('/users', { username, email: `${username}@wrong.test`, role: 'FINANCE_OFFICER' })
+    await admin.dispose()
+
+    await logIn(page, ACCOUNTS.admin)
+    await page.goto(`/admin/users/${id}`)
+    await page.getByRole('button', { name: 'Edit account' }).click()
+    await page.getByRole('dialog').getByLabel('Username').fill(`${username}2`)
+    await page.getByRole('dialog').getByLabel('Email').fill(`${username}@right.test`)
+    await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByText(`was emailed to ${username}@right.test`)).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: `${username}2` })).toBeVisible()
+
+    const email = await latestEmailTo(`${username}@right.test`)
+    await verifyEmail(email)
+    await logOut(page)
+    await page.getByLabel('Username').fill(`${username}2`)
+    await page.getByLabel('Password', { exact: true }).fill(oneTimePassword(email))
+    await page.getByRole('button', { name: 'Log in' }).click()
+    await expect(page.getByRole('heading', { name: 'Choose your own password' })).toBeVisible()
+  })
+
   test('the Administrator links a self-registered account to its farmer record', async ({ page }) => {
     const farmer = await registerFarmer(registrar, place.cooperative.id)
     const username = unique('e2e.self').toLowerCase()

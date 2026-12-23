@@ -78,6 +78,38 @@ public class AccountEmailSender {
         }
     }
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onAccountDetailsChanged(AccountDetailsChangedEvent event) {
+        String language = event.language();
+        StringBuilder text = new StringBuilder();
+        text.append(Messages.sayIn(language, "Hello {0},", event.username())).append("\n\n");
+        text.append(Messages.sayIn(language, "An administrator corrected the details of your ACMS account."))
+                .append("\n\n");
+        text.append(Messages.sayIn(language, "Username: {0}", event.username())).append('\n');
+        text.append(Messages.sayIn(language, "Your password stays the same.")).append("\n\n");
+        if (event.verificationToken() != null) {
+            text.append(Messages.sayIn(language,
+                    "Before your next login, confirm this email address (the link works once, for 24 hours):"))
+                    .append('\n').append(baseUrl).append("/verify-email?token=").append(event.verificationToken())
+                    .append("\n\n");
+        }
+        text.append(Messages.sayIn(language, "If you did not expect this email, you can ignore it.")).append('\n');
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(event.email());
+        message.setSubject(Messages.sayIn(language, "Your ACMS account"));
+        message.setText(text.toString());
+        try {
+            mailSender.send(message);
+            log.info("Account details email sent to user '{}'.", event.username());
+        } catch (MailException ex) {
+            // The change is saved; "Reset password" sends a new confirmation link. The link is never logged.
+            log.error("Could not send the account details email to user '{}': {}", event.username(),
+                    ex.getMostSpecificCause().getMessage());
+        }
+    }
+
     private String body(CredentialsIssuedEvent event) {
         String language = event.language();
         StringBuilder text = new StringBuilder();

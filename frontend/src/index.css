@@ -38,6 +38,15 @@
   --color-danger: #b3261e; /* 6.5:1 on white */
 }
 
+/*
+ * A row of filters. Each is at least 15rem wide and moves to the next line when there is no room, so the longer
+ * French and Kinyarwanda words are never cut off, with or without the sidebar beside them.
+ */
+@utility filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
 /* Dark mode: ACMS's green stays, everything around it goes dark. */
 @utility night {
   color-scheme: dark;

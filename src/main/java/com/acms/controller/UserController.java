@@ -7,6 +7,7 @@ import com.acms.config.ApiTags;
 import com.acms.dto.ChangeRoleRequest;
 import com.acms.dto.CreateUserRequest;
 import com.acms.dto.SetEnabledRequest;
+import com.acms.dto.UpdateUserRequest;
 import com.acms.dto.UserResponse;
 import com.acms.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -84,6 +85,24 @@ public class UserController extends BaseController {
     @PreAuthorize("hasAuthority('USER_MANAGE')")
     public ApiResponse<UserResponse> getUser(@PathVariable Long id) {
         return ok(userService.getUser(id));
+    }
+
+    @Operation(
+            summary = "Correct a username or email address",
+            description = """
+                    Correct a username or email address. A new email address must be confirmed before the next login;
+                    the user is told by email.
+
+                    - **Permission:** `USER_MANAGE` (Admin)
+                    - **Success:** 200
+                    - **Errors** (besides 401/403): 400, 404, 409 duplicate username/email or own email address
+                    """)
+    @PatchMapping("/users/{id}")
+    @PreAuthorize("hasAuthority('USER_MANAGE')")
+    public ApiResponse<UserResponse> updateDetails(@PathVariable Long id,
+                                                   @Valid @RequestBody UpdateUserRequest request,
+                                                   Authentication authentication) {
+        return ok(userService.updateDetails(id, request, currentUserId(authentication)));
     }
 
     @Operation(

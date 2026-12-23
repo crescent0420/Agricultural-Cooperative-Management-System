@@ -1,6 +1,6 @@
 # ACMS endpoint table
 
-Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 96 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
+Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 103 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
 
 **Every answer** uses the envelope `{success, message, data | error, timestamp}` (see the README).
 
@@ -20,13 +20,20 @@ Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a
 | POST | `/api/auth/reset-password` | Choose a new password with the token from that link; every earlier access token stops working | anyone (no login) | 200 | 400 invalid/used/expired link, weak or unchanged password |
 | GET | `/api/auth/me` | Who am I: account, full name, role, district, permissions | any logged-in user | 200 | — |
 | PATCH | `/api/auth/me` | Change your own profile (the full name; empty removes it) | any logged-in user, after replacing the one-time password | 200 | 400 name too long, 422 a farmer's name comes from the farmer record |
+| GET | `/api/auth/me/picture` | Your own profile picture (a JPEG file) | any logged-in user | 200 | 404 no picture |
+| PUT | `/api/auth/me/picture` | Set your own profile picture (multipart, part `picture`, at most 300 KB) | any logged-in user, after replacing the one-time password | 200 | 400 not a JPEG / damaged / over 512 pixels, 413 too large |
+| DELETE | `/api/auth/me/picture` | Remove your own profile picture | any logged-in user, after replacing the one-time password | 200 | — |
 | GET | `/api/permissions` | The permission matrix (role → permissions) | all roles | 200 | — |
 | POST | `/api/users` | Create a staff or farmer account; emails a one-time password | Admin | 201 | 400 district/farmer does not fit the role, 409 duplicate username/email or farmer already has an account |
 | GET | `/api/users` | List user accounts *(paged)* | Admin | 200 | — |
 | GET | `/api/users/{id}` | One user account | Admin | 200 | 404 |
+| PATCH | `/api/users/{id}` | Correct a username or email address; a new address must be confirmed before the next login | Admin | 200 | 400, 404, 409 duplicate username/email or own email address |
 | PATCH | `/api/users/{id}/role` | Change a role (and its district or farmer) | Admin | 200 | 404, 400 district/farmer does not fit the role, 409 own role / farmer already has an account |
 | PATCH | `/api/users/{id}/enabled` | Enable or disable an account | Admin | 200 | 400, 404, 409 own account |
 | POST | `/api/users/{id}/reset-password` | Email a new one-time password | Admin | 200 | 404, 422 no email address / account disabled |
+| GET | `/api/users/{id}/picture` | A user's profile picture (a JPEG file) | Admin | 200 | 404 no such user or no picture |
+| PUT | `/api/users/{id}/picture` | Set a user's profile picture | Admin | 200 | 400 not a JPEG / damaged / over 512 pixels, 404, 413 too large |
+| DELETE | `/api/users/{id}/picture` | Remove a user's profile picture | Admin | 200 | 404 |
 | POST | `/api/auth/change-password` | Replace the (one-time) password; the current token stops working, so log in again | any logged-in user | 204 | 400 wrong current password / weak or unchanged password |
 
 ## Reference data
@@ -163,6 +170,9 @@ For reference, the permission each URL rule requires (see `docs/permission-matri
 | POST | `/api/auth/reset-password` | `permitAll` |
 | GET | `/api/auth/me` | `authenticated` |
 | PATCH | `/api/auth/me` | `authenticated` |
+| GET | `/api/auth/me/picture` | `authenticated` |
+| PUT | `/api/auth/me/picture` | `authenticated` |
+| DELETE | `/api/auth/me/picture` | `authenticated` |
 | POST | `/api/contributions` | `CONTRIBUTION_MANAGE` |
 | GET | `/api/contributions` | `CONTRIBUTION_LIST` |
 | GET | `/api/contributions/{id}` | `CONTRIBUTION_READ` |
@@ -247,7 +257,11 @@ For reference, the permission each URL rule requires (see `docs/permission-matri
 | POST | `/api/users` | `USER_MANAGE` |
 | GET | `/api/users` | `USER_MANAGE` |
 | GET | `/api/users/{id}` | `USER_MANAGE` |
+| PATCH | `/api/users/{id}` | `USER_MANAGE` |
 | PATCH | `/api/users/{id}/role` | `USER_MANAGE` |
 | PATCH | `/api/users/{id}/enabled` | `USER_MANAGE` |
 | POST | `/api/users/{id}/reset-password` | `USER_MANAGE` |
+| GET | `/api/users/{id}/picture` | `USER_MANAGE` |
+| PUT | `/api/users/{id}/picture` | `USER_MANAGE` |
+| DELETE | `/api/users/{id}/picture` | `USER_MANAGE` |
 | POST | `/api/auth/change-password` | `authenticated` |

@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '../../auth/useAuth'
 import { t } from '../../i18n/i18n'
 import { searchFeatures, visibleFeatures } from '../../navigation/features'
+import { forgetSearches, recentSearches, rememberSearch } from '../../navigation/recentSearches'
 import { Icon } from '../ui/Icon'
 
 const ICON_BUTTON =
   'grid size-11 shrink-0 place-items-center rounded-lg hover:bg-active focus-visible:outline-2 focus-visible:outline-ink sm:hidden'
 
 /**
- * Opens a page by typing its name instead of looking for it in the menu. It lists only what the user may open.
+ * Opens a page by typing its name instead of looking for it in the menu. It lists only what the user may open:
+ * the pages found last time while nothing is typed, and the matches while typing.
  * Ctrl K goes to it from anywhere. On phones it is a button that lays the search over the bar.
  */
 export function FeatureSearch() {
@@ -21,7 +23,11 @@ export function FeatureSearch() {
   const [active, setActive] = useState(0)
 
   const features = useMemo(() => visibleFeatures(user?.permissions ?? []), [user])
-  const found = searchFeatures(features, query)
+  const typing = query.trim() !== ''
+  const [recent, setRecent] = useState(() => recentSearches(user?.id))
+  const found = typing
+    ? searchFeatures(features, query)
+    : recent.map((to) => features.find((feature) => feature.to === to)).filter(Boolean)
 
   useEffect(() => {
     const onKey = (event) => {
@@ -50,6 +56,8 @@ export function FeatureSearch() {
     input.current?.blur()
   }
   const go = (feature) => {
+    rememberSearch(user.id, feature.to)
+    setRecent(recentSearches(user.id))
     close()
     navigate(feature.to)
   }
@@ -110,11 +118,27 @@ export function FeatureSearch() {
 
           {open && (
             <div className="absolute inset-x-0 top-full mt-2 max-h-[min(24rem,calc(100dvh-5rem))] overflow-y-auto rounded-xl border border-line bg-card p-2 shadow-lg">
+              {!typing && found.length > 0 && (
+                <div className="flex min-h-9 items-center justify-between gap-2 pl-3">
+                  <p className="text-xs font-semibold text-muted">{t('Recent searches')}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      forgetSearches(user.id)
+                      setRecent([])
+                      input.current?.focus()
+                    }}
+                    className="min-h-9 rounded-lg px-3 text-xs font-semibold text-link hover:underline focus-visible:outline-2 focus-visible:outline-ink"
+                  >
+                    {t('Clear')}
+                  </button>
+                </div>
+              )}
               {/* Pressing a result must not take the focus out of the field before the click arrives. */}
               <ul
                 id="feature-list"
                 role="listbox"
-                aria-label={t('Pages and actions')}
+                aria-label={typing ? t('Pages and actions') : t('Recent searches')}
                 onMouseDown={(event) => event.preventDefault()}
               >
                 {found.map((feature, index) => (
@@ -127,14 +151,17 @@ export function FeatureSearch() {
                     onClick={() => go(feature)}
                     className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm lg:min-h-10 ${index === active ? 'bg-active' : ''}`}
                   >
-                    <Icon name={feature.icon} />
+                    <Icon name={typing ? feature.icon : 'history'} />
                     <span className="flex-1 font-medium">{feature.label}</span>
                     {feature.place && <span className="text-right text-xs text-muted">{feature.place}</span>}
                   </li>
                 ))}
               </ul>
               <p role="status" className={found.length === 0 ? 'px-3 py-2 text-sm text-muted' : 'sr-only'}>
-                {found.length === 0 && t('Nothing found. Try another word.')}
+                {found.length === 0 &&
+                  (typing
+                    ? t('Nothing found. Try another word.')
+                    : t('The pages you open from here will be listed here next time.'))}
               </p>
             </div>
           )}
