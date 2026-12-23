@@ -3,9 +3,9 @@ import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
 import { toApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
-import { Avatar } from '../../components/layout/Avatar'
 import { LanguageSelect } from '../../components/layout/LanguageSelect'
 import { PageHeader } from '../../components/layout/PageHeader'
+import { PictureEditor } from '../../components/layout/PictureEditor'
 import { useRoleLine } from '../../components/layout/useRoleLine'
 import { useToast } from '../../components/toast/useToast'
 import { Alert } from '../../components/ui/Alert'
@@ -76,23 +76,23 @@ function NameForm() {
 
 /** /account: the logged-in user's own profile settings. Every role has this page; it needs no permission. */
 export function AccountPage() {
-  const { user } = useAuth()
+  const { user, refreshUser } = useAuth()
   const roleLine = useRoleLine(user)
   const theme = useChosenTheme()
   const isLinkedFarmer = user.farmerId !== null
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title={t('Profile settings')} description={t('Your name, password, language and colours.')} />
+      <PageHeader
+        title={t('Profile settings')}
+        description={t('Your picture, name, password, language and colours.')}
+      />
       <div className="space-y-6">
         <Section title={t('Your profile')}>
-          <div className="mb-6 flex items-center gap-4">
-            <Avatar name={user.fullName ?? user.username} className="size-16 text-xl" />
-            <div className="min-w-0">
-              <p className="truncate text-lg font-semibold">{user.fullName ?? user.username}</p>
-              <p className="text-sm text-muted">{roleLine}</p>
-            </div>
-          </div>
+          <PictureEditor name={user.fullName ?? user.username} pictureId={user.pictureId} onSaved={refreshUser}>
+            <p className="truncate text-lg font-semibold">{user.fullName ?? user.username}</p>
+            <p className="text-sm text-muted">{roleLine}</p>
+          </PictureEditor>
           {isLinkedFarmer ? (
             <p className="text-sm">
               {t('Your name comes from your farmer record. If it is wrong, ask the Union Registrar to correct it.')}{' '}
@@ -116,7 +116,7 @@ export function AccountPage() {
             </Fact>
           </dl>
           <p className="mt-4 text-sm text-muted">
-            {t('Your username, email address and role cannot be changed here.')}
+            {t('To change your username, email address or role, ask a System Administrator.')}
           </p>
         </Section>
 

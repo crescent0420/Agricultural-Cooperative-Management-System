@@ -12,9 +12,11 @@ import com.acms.enums.AuditEventType;
 import com.acms.enums.Role;
 import com.acms.exception.BadRequestException;
 import com.acms.exception.ConflictException;
+import com.acms.mail.AccountDetailsChangedEvent;
 import com.acms.mail.CredentialsIssuedEvent;
 import com.acms.repository.AppUserRepository;
 import com.acms.repository.EmailVerificationTokenRepository;
+import com.acms.repository.PasswordResetTokenRepository;
 import com.acms.security.LoginAttemptLimiter;
 import com.acms.security.SecureTokens;
 import java.time.Duration;
@@ -38,6 +40,7 @@ public class AccountOnboardingService extends BaseService {
 
     private final AppUserRepository appUserRepository;
     private final EmailVerificationTokenRepository tokenRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditLogService auditLogService;
@@ -111,6 +114,29 @@ public class AccountOnboardingService extends BaseService {
                 temporaryPassword, verificationToken, false, Messages.currentLanguage()));
     }
 
+    /**
+     * After an administrator corrected the username or email address: every link sent to an old address stops
+     * working, and the user is told at the address the account has now.
+     *  - The user never replaced the one-time password: it went to the wrong address, so a new one is sent.
+     *  - A disabled account gets no email. "Reset password" sends everything once it is enabled again.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void announceNewDetails(AppUser user, boolean emailChanged) {
+        if (emailChanged) {
+            tokenRepository.invalidateUnusedForUser(user.getId(), Instant.now());
+            passwordResetTokenRepository.invalidateUnusedForUser(user.getId(), Instant.now());
+        }
+        if (!user.isEnabled()) {
+            return;
+        }
+        if (emailChanged && user.isMustChangePassword()) {
+            reissueCredentials(user);
+            return;
+        }
+        eventPublisher.publishEvent(new AccountDetailsChangedEvent(user.getUsername(), user.getEmail(),
+                emailChanged ? newVerificationToken(user) : null, Messages.currentLanguage()));
+    }
+
     /** The link in the email. Works once, for 24 hours. */
     @Transactional
     public MessageResponse verifyEmail(String rawToken) {
@@ -133,8 +159,9 @@ public class AccountOnboardingService extends BaseService {
 
         auditLogService.recordInCurrentTransaction(AuditEventType.EMAIL_VERIFIED, true,
                 user.getId(), user.getUsername(), "USER", user.getId(), "Email address verified", null);
-        return new MessageResponse(
-                "Your email address is verified. You can now log in with the one-time password from the email.");
+        return new MessageResponse(user.isMustChangePassword()
+                ? "Your email address is verified. You can now log in with the one-time password from the email."
+                : "Your email address is verified. You can now log in with your usual password.");
     }
 
     public static String normaliseEmail(String email) {

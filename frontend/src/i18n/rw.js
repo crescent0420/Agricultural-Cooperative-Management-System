@@ -18,10 +18,21 @@ export default {
   'Nothing found. Try another word.': 'Nta cyabonetse. Gerageza irindi jambo.',
   'Close search': 'Gufunga ishakiro',
   'Open search': 'Gufungura ishakiro',
+  'Recent searches': 'Ibyashakishijwe vuba',
+  'The pages you open from here will be listed here next time.': 'Amapaji ufungurira hano azagaragara hano ubutaha.',
   // components/layout/LanguageSelect.jsx
   Language: 'Ururimi',
   // components/layout/LazyOutlet.jsx
   'Loading the page': 'Paji irimo gufunguka',
+  // components/layout/PictureEditor.jsx
+  'This file could not be opened as a picture. Choose a JPEG or PNG picture.':
+    "Iyi dosiye ntiyashoboye gufungurwa nk'ifoto. Hitamo ifoto ya JPEG cyangwa PNG.",
+  'The profile picture has been saved.': "Ifoto y'umwirondoro yabitswe.",
+  'Profile picture': "Ifoto y'umwirondoro",
+  'Add a picture': 'Ongeraho ifoto',
+  'Change picture': 'Hindura ifoto',
+  'The profile picture has been removed.': "Ifoto y'umwirondoro yakuweho.",
+  'Remove picture': 'Kuraho ifoto',
   // components/layout/Sidebar.jsx
   'Expand menu': 'Kwagura menu',
   'Collapse menu': 'Kugabanya menu',
@@ -64,7 +75,7 @@ export default {
     'Agaragara muri menu iri hejuru. Nutayandika, hazagaragara izina ryawe ryo kwinjira.',
   'Use at most 150 characters.': 'Ntukarenze inyuguti 150.',
   'Save changes': 'Kubika ibyahinduwe',
-  'Your name, password, language and colours.': "Amazina yawe, ijambo ry'ibanga, ururimi n'amabara.",
+  'Your picture, name, password, language and colours.': "Ifoto yawe, amazina, ijambo ry'ibanga, ururimi n'amabara.",
   'Your profile': 'Umwirondoro wawe',
   'Your name comes from your farmer record. If it is wrong, ask the Union Registrar to correct it.':
     "Amazina yawe ava mu mwirondoro wawe w'umuhinzi. Niba atari yo, saba Umwanditsi w'Ihuriro kuyakosora.",
@@ -73,8 +84,8 @@ export default {
   'Email address': 'Imeri',
   'Email verified': 'Imeri yagenzuwe',
   'Email not verified': 'Imeri ntiragenzurwa',
-  'Your username, email address and role cannot be changed here.':
-    "Izina ryo kwinjira, imeri n'inshingano zawe ntibishobora guhindurirwa hano.",
+  'To change your username, email address or role, ask a System Administrator.':
+    'Niba ushaka guhindura izina ukoresha, imeri cyangwa inshingano, bisabe umuyobozi wa sisitemu.',
   Password: "Ijambo ry'ibanga",
   'Use a password that you do not use anywhere else.': "Koresha ijambo ry'ibanga udakoresha ahandi.",
   'Language and colours': "Ururimi n'amabara",
@@ -120,6 +131,17 @@ export default {
   Save: 'Kubika',
   "The change applies from {username}'s next request.":
     'Impinduka itangira gukurikizwa ubwo {username} azongera gukoresha sisitemu.',
+  // features/admin/EditAccountDialog.jsx
+  'Edit account': 'Hindura konti',
+  'Only another administrator can change your own email address.':
+    'Undi muyobozi wa sisitemu ni we wenyine ushobora guhindura imeri yawe.',
+  'A new address must be confirmed before the next login.': 'Imeri nshya igomba kwemezwa mbere yo kongera kwinjira.',
+  'The user is told about the change by email. A new address also gets a new one-time password.':
+    "Ukoresha konti amenyeshwa iyo mpinduka kuri imeri. Imeri nshya yohererezwa n'ijambo ry'ibanga rishya rikoreshwa rimwe.",
+  'The user is told about the change by email. The password stays the same.':
+    "Ukoresha konti amenyeshwa iyo mpinduka kuri imeri. Ijambo ry'ibanga ntirihinduka.",
+  'This account is disabled, so no email is sent. After enabling it, use "Reset password".':
+    "Iyi konti yarahagaritswe, ni yo mpamvu nta imeri yoherezwa. Numara kuyifungura, koresha «Gusimbuza ijambo ry'ibanga».",
   // features/admin/NewUserPage.jsx
   'Account {username} created. A one-time password was emailed to {email}.':
     "Konti ya {username} yafunguwe. Ijambo ry'ibanga rikoreshwa rimwe ryoherejwe kuri {email}.",
@@ -159,6 +181,9 @@ export default {
   'Enable account': 'Gukoresha konti',
   'Reset password': "Gusimbuza ijambo ry'ibanga",
   '{username} is now linked to Farmer #{farmerId}': "{username} yahujwe n'umuhinzi #{farmerId}",
+  'Saved. A link to confirm the new address was emailed to {email}.':
+    'Byabitswe. Umurongo wo kwemeza imeri nshya woherejwe kuri {email}.',
+  'The account has been saved.': 'Konti yabitswe.',
   '{username} is now {role}': '{username} ubu afite inshingano: {role}',
   'Disable {username}?': 'Guhagarika {username}?',
   'Enable {username}?': 'Kongera gukoresha {username}?',
@@ -269,8 +294,8 @@ export default {
   'A link works once, for 24 hours. If you already used it, simply log in. Otherwise ask your system administrator to send you a new email (Reset password).':
     "Linki ikora inshuro imwe gusa, mu masaha 24. Niba warayikoresheje, injira gusa. Bitabaye ibyo, saba umuyobozi wa sisitemu kukoherereza indi imeri (Gusimbuza ijambo ry'ibanga).",
   'Email address confirmed': 'Imeri yemejwe',
-  'Log in with the one-time password from the same email. You will then choose your own password.':
-    "Injira ukoresheje ijambo ry'ibanga rikoreshwa rimwe riri muri iyo imeri. Hanyuma uzahitamo iryawe.",
+  'If the email also gave you a one-time password, log in with it. You will then choose your own password.':
+    "Niba imeri yaguhaye n'ijambo ry'ibanga rikoreshwa rimwe, injira urikoresheje. Nyuma uzihitiramo ijambo ry'ibanga ryawe.",
   // features/contributions/AdjustAmountDialog.jsx
   'Adjust the amount owed': 'Guhindura amafaranga agomba kwishyurwa',
   Adjust: 'Guhindura',
@@ -352,7 +377,7 @@ export default {
   // features/contributions/FarmerPicker.jsx
   'Change {label}': 'Guhindura {label}',
   Change: 'Guhindura',
-  'Name or membership number (RCU-…)': "Izina cyangwa nimero y'umunyamuryango (RCU-…)",
+  'Name or membership number': "Izina cyangwa nimero y'umunyamuryango",
   'Farmers matching {term}': 'Abahinzi bahuye na {term}',
   'Searching…': 'Birimo gushakishwa…',
   'No farmer found.': 'Nta muhinzi wabonetse.',
@@ -1133,7 +1158,7 @@ export default {
   // navigation/features.js: other words people may search for
   'payments, money, fees': 'ubwishyu, amafaranga',
   'accounts, people, roles': 'konti, abantu, inshingano',
-  'name, language, dark mode, colours': 'amazina, ururimi, ibara ryijimye, amabara',
+  'name, picture, photo, language, dark mode, colours': 'amazina, ifoto, ururimi, ibara ryijimye, amabara',
   'marks, scores, grades': 'amanota, inzego',
   'history, events, logins': 'amateka, ibyabaye, kwinjira',
   // navigation/menu.js
@@ -1161,6 +1186,9 @@ export default {
   'Password reset requested': "Hasabwe gusimbuza ijambo ry'ibanga",
   'Password reset failed': "Gusimbuza ijambo ry'ibanga byanze",
   'Profile updated': 'Umwirondoro wahinduwe',
+  'User details changed': "Amakuru y'ukoresha sisitemu yahinduwe",
+  'Profile picture changed': "Ifoto y'umwirondoro yahinduwe",
+  'Profile picture removed': "Ifoto y'umwirondoro yakuweho",
   'User created': 'Ukoresha sisitemu yanditswe',
   'User registered': 'Ukoresha sisitemu yiyandikishije',
   'User role changed': "Inshingano z'ukoresha sisitemu zahinduwe",

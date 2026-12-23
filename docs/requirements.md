@@ -46,7 +46,7 @@ repository.
 | FR-FIN | Contributions and payments | Record what a farmer owes, adjust it with a reason, record, confirm or fail payments |
 | FR-PER | Collection permits | Issue a permit, verify its number, keep every attempt |
 | FR-REP | Reports | Farmers per cooperative, offering capacity, outstanding contributions, grade distribution |
-| FR-ADM | Administration | Create accounts, change roles, enable or disable, reset passwords, read the audit log |
+| FR-ADM | Administration | Create accounts, correct usernames and email addresses, change roles, enable or disable, reset passwords, read the audit log |
 
 Each function's endpoints are in [`endpoints.md`](endpoints.md).
 
@@ -66,6 +66,8 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 | BR-25 | After 5 wrong passwords for a username from one internet address, or 20 from all addresses together, login is refused for 15 minutes. A password reset ends the wait. | `LoginLimitTest`, `LoginAttemptLimiterTest` |
 | BR-26 | "Today" always means today in Kigali, for example when a season ends or a permit is still valid. | `KigaliTimeTest` |
 | BR-27 | A password has 12 to 72 characters, does not contain the username, and differs from the current one. | `PasswordResetTest` |
+| BR-28 | An administrator can correct a username or email address, but not their own email address. A new address must be confirmed before the next login, and links sent to the old one stop working. | `AccountDetailsTest` |
+| BR-29 | Users choose their own profile picture; an administrator can also set or remove it. Only those two can see it. It is a JPEG of at most 300 KB and 512 pixels. | `ProfilePictureTest` |
 
 **Farmers**
 

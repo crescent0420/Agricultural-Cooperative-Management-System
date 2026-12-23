@@ -112,7 +112,7 @@ export function FarmersListPage() {
         role="search"
         aria-label={t('Search farmers')}
         onSubmit={applyText}
-        className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-4 filter-grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4"
       >
         <TextField label={t('Name')} value={text.name} onChange={(e) => setText({ ...text, name: e.target.value })} />
         <TextField
@@ -147,7 +147,7 @@ export function FarmersListPage() {
             </option>
           ))}
         </Select>
-        <div className="flex items-end gap-2 lg:col-span-3">
+        <div className="flex items-end gap-2">
           <Button type="submit">{t('Search')}</Button>
           <Button variant="secondary" onClick={clearAll}>
             {t('Clear')}

@@ -50,7 +50,7 @@ export function OpenSeasonsCard() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={t('Search a season…')}
-              className="min-w-0 flex-1 rounded-lg border border-line px-3 py-1.5 text-sm focus:border-link focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg border border-line px-3 py-1.5 text-sm placeholder:text-xs focus:border-link focus:outline-none"
             />
             <button
               type="submit"

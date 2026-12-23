@@ -309,5 +309,17 @@
   "FAILED": "échoué",
   "Your name comes from your farmer record. Ask the Union Registrar to correct it.": "Votre nom vient de votre fiche d'agriculteur. Demandez au registraire de l'Union de le corriger.",
   "The one-time password must be replaced first.": "Le mot de passe à usage unique doit d'abord être remplacé.",
-  "Profile saved": "Profil enregistré"
+  "Profile saved": "Profil enregistré",
+  "You cannot change your own email address. Ask another administrator.": "Vous ne pouvez pas changer votre propre adresse e-mail. Demandez à un autre administrateur.",
+  "An administrator corrected the details of your ACMS account.": "Un administrateur a corrigé les informations de votre compte ACMS.",
+  "Your password stays the same.": "Votre mot de passe ne change pas.",
+  "Before your next login, confirm this email address (the link works once, for 24 hours):": "Avant votre prochaine connexion, confirmez cette adresse e-mail (le lien fonctionne une seule fois, pendant 24 heures) :",
+  "Your email address is verified. You can now log in with your usual password.": "Votre adresse e-mail est vérifiée. Vous pouvez maintenant vous connecter avec votre mot de passe habituel.",
+  "This account has no profile picture.": "Ce compte n'a pas de photo de profil.",
+  "The profile picture must be a JPEG picture.": "La photo de profil doit être une image JPEG.",
+  "The profile picture can be at most {0} pixels wide and high.": "La photo de profil peut avoir au maximum {0} pixels de large et de haut.",
+  "The picture could not be read. Choose another one.": "La photo n'a pas pu être lue. Choisissez-en une autre.",
+  "The file is too large. The limit is 300 KB.": "Le fichier est trop volumineux. La limite est de 300 Ko.",
+  "Profile picture saved": "Photo de profil enregistrée",
+  "Profile picture removed": "Photo de profil supprimée"
 }

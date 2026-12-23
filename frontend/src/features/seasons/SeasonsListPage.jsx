@@ -69,7 +69,7 @@ export function SeasonsListPage() {
         role="search"
         aria-label={t('Search seasons')}
         onSubmit={search}
-        className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-2 lg:grid-cols-3"
+        className="mb-4 filter-grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4"
       >
         <TextField
           label={t('Season name')}

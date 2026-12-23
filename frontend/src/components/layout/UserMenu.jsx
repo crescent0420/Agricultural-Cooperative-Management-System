@@ -6,6 +6,7 @@ import { Icon } from '../ui/Icon'
 import { Avatar } from './Avatar'
 import { LanguageSelect } from './LanguageSelect'
 import { ThemeButton } from './ThemeButton'
+import { usePicture } from './usePicture'
 import { useRoleLine } from './useRoleLine'
 
 const ROW =
@@ -18,6 +19,7 @@ let openAgain = false
 export function UserMenu() {
   const { user, logout } = useAuth()
   const roleLine = useRoleLine(user)
+  const picture = usePicture(user?.pictureId)
   const [open, setOpen] = useState(() => openAgain)
   const box = useRef(null)
   const button = useRef(null)
@@ -67,7 +69,7 @@ export function UserMenu() {
         className="flex min-h-11 items-center gap-2 rounded-lg p-1.5 text-sm font-semibold hover:bg-active focus-visible:outline-2 focus-visible:outline-ink sm:pr-2.5"
       >
         <span className="sr-only">{t('Your account')}</span>
-        <Avatar name={name} />
+        <Avatar name={name} picture={picture} />
         <span className="hidden max-w-48 truncate sm:block">{name}</span>
         <Icon name="chevron-down" className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -78,7 +80,7 @@ export function UserMenu() {
           className="absolute top-full right-0 mt-2 max-h-[calc(100dvh-5rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-line bg-card p-2 shadow-lg"
         >
           <div className="flex items-center gap-3 px-3 pt-2 pb-3">
-            <Avatar name={name} className="size-10 text-sm" />
+            <Avatar name={name} picture={picture} className="size-10 text-sm" />
             <div className="min-w-0 leading-snug">
               <p className="truncate text-sm font-semibold">{name}</p>
               {user.fullName && <p className="truncate text-xs text-muted">{user.username}</p>}

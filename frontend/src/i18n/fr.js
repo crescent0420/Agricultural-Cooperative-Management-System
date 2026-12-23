@@ -18,10 +18,22 @@ export default {
   'Nothing found. Try another word.': 'Aucun résultat. Essayez un autre mot.',
   'Close search': 'Fermer la recherche',
   'Open search': 'Ouvrir la recherche',
+  'Recent searches': 'Recherches récentes',
+  'The pages you open from here will be listed here next time.':
+    "Les pages que vous ouvrez d'ici seront affichées ici la prochaine fois.",
   // components/layout/LanguageSelect.jsx
   Language: 'Langue',
   // components/layout/LazyOutlet.jsx
   'Loading the page': 'Chargement de la page',
+  // components/layout/PictureEditor.jsx
+  'This file could not be opened as a picture. Choose a JPEG or PNG picture.':
+    "Ce fichier n'a pas pu être ouvert comme une image. Choisissez une photo JPEG ou PNG.",
+  'The profile picture has been saved.': 'La photo de profil a été enregistrée.',
+  'Profile picture': 'Photo de profil',
+  'Add a picture': 'Ajouter une photo',
+  'Change picture': 'Changer la photo',
+  'The profile picture has been removed.': 'La photo de profil a été supprimée.',
+  'Remove picture': 'Supprimer la photo',
   // components/layout/Sidebar.jsx
   'Expand menu': 'Développer le menu',
   'Collapse menu': 'Réduire le menu',
@@ -64,7 +76,7 @@ export default {
     "Affiché dans le menu en haut. Laissez vide pour afficher votre nom d'utilisateur.",
   'Use at most 150 characters.': 'Utilisez au plus 150 caractères.',
   'Save changes': 'Enregistrer les modifications',
-  'Your name, password, language and colours.': 'Votre nom, mot de passe, langue et couleurs.',
+  'Your picture, name, password, language and colours.': 'Votre photo, nom, mot de passe, langue et couleurs.',
   'Your profile': 'Votre profil',
   'Your name comes from your farmer record. If it is wrong, ask the Union Registrar to correct it.':
     "Votre nom vient de votre fiche d'agriculteur. S'il est incorrect, demandez au registraire de l'Union de le corriger.",
@@ -73,8 +85,8 @@ export default {
   'Email address': 'Adresse e-mail',
   'Email verified': 'E-mail vérifié',
   'Email not verified': 'E-mail non vérifié',
-  'Your username, email address and role cannot be changed here.':
-    "Votre nom d'utilisateur, votre adresse e-mail et votre rôle ne peuvent pas être modifiés ici.",
+  'To change your username, email address or role, ask a System Administrator.':
+    "Pour changer votre nom d'utilisateur, votre adresse e-mail ou votre rôle, demandez à un administrateur système.",
   Password: 'Mot de passe',
   'Use a password that you do not use anywhere else.':
     "Utilisez un mot de passe que vous n'utilisez nulle part ailleurs.",
@@ -121,6 +133,18 @@ export default {
   Save: 'Enregistrer',
   "The change applies from {username}'s next request.":
     "Le changement s'applique dès la prochaine demande de {username}.",
+  // features/admin/EditAccountDialog.jsx
+  'Edit account': 'Modifier le compte',
+  'Only another administrator can change your own email address.':
+    'Seul un autre administrateur peut changer votre propre adresse e-mail.',
+  'A new address must be confirmed before the next login.':
+    'Une nouvelle adresse doit être confirmée avant la prochaine connexion.',
+  'The user is told about the change by email. A new address also gets a new one-time password.':
+    "L'utilisateur est informé du changement par e-mail. Une nouvelle adresse reçoit aussi un nouveau mot de passe à usage unique.",
+  'The user is told about the change by email. The password stays the same.':
+    "L'utilisateur est informé du changement par e-mail. Le mot de passe ne change pas.",
+  'This account is disabled, so no email is sent. After enabling it, use "Reset password".':
+    "Ce compte est désactivé : aucun e-mail n'est envoyé. Après l'avoir activé, utilisez « Réinitialiser le mot de passe ».",
   // features/admin/NewUserPage.jsx
   'Account {username} created. A one-time password was emailed to {email}.':
     'Compte {username} créé. Un mot de passe à usage unique a été envoyé à {email}.',
@@ -159,6 +183,9 @@ export default {
   'Enable account': 'Activer le compte',
   'Reset password': 'Réinitialiser le mot de passe',
   '{username} is now linked to Farmer #{farmerId}': "{username} est maintenant lié à l'agriculteur n° {farmerId}",
+  'Saved. A link to confirm the new address was emailed to {email}.':
+    'Enregistré. Un lien pour confirmer la nouvelle adresse a été envoyé à {email}.',
+  'The account has been saved.': 'Le compte a été enregistré.',
   '{username} is now {role}': '{username} a maintenant le rôle : {role}',
   'Disable {username}?': 'Désactiver {username} ?',
   'Enable {username}?': 'Activer {username} ?',
@@ -269,8 +296,8 @@ export default {
   'A link works once, for 24 hours. If you already used it, simply log in. Otherwise ask your system administrator to send you a new email (Reset password).':
     "Un lien fonctionne une seule fois, pendant 24 heures. Si vous l'avez déjà utilisé, connectez-vous simplement. Sinon, demandez à votre administrateur système de vous envoyer un nouvel e-mail (Réinitialiser le mot de passe).",
   'Email address confirmed': 'Adresse e-mail confirmée',
-  'Log in with the one-time password from the same email. You will then choose your own password.':
-    'Connectez-vous avec le mot de passe à usage unique du même e-mail. Vous choisirez ensuite votre propre mot de passe.',
+  'If the email also gave you a one-time password, log in with it. You will then choose your own password.':
+    "Si l'e-mail contenait aussi un mot de passe à usage unique, connectez-vous avec celui-ci. Vous choisirez ensuite votre propre mot de passe.",
   // features/contributions/AdjustAmountDialog.jsx
   'Adjust the amount owed': 'Ajuster le montant dû',
   Adjust: 'Ajuster',
@@ -352,7 +379,7 @@ export default {
   // features/contributions/FarmerPicker.jsx
   'Change {label}': 'Changer {label}',
   Change: 'Changer',
-  'Name or membership number (RCU-…)': 'Nom ou numéro de membre (RCU-…)',
+  'Name or membership number': 'Nom ou numéro de membre',
   'Farmers matching {term}': 'Agriculteurs correspondant à {term}',
   'Searching…': 'Recherche…',
   'No farmer found.': 'Aucun agriculteur trouvé.',
@@ -1135,7 +1162,7 @@ export default {
   // navigation/features.js: other words people may search for
   'payments, money, fees': 'paiements, argent, frais',
   'accounts, people, roles': 'comptes, personnes, rôles',
-  'name, language, dark mode, colours': 'nom, langue, mode sombre, couleurs',
+  'name, picture, photo, language, dark mode, colours': 'nom, photo, image, langue, mode sombre, couleurs',
   'marks, scores, grades': 'notes, points, mentions',
   'history, events, logins': 'historique, événements, connexions',
   // navigation/menu.js
@@ -1163,6 +1190,9 @@ export default {
   'Password reset requested': 'Réinitialisation du mot de passe demandée',
   'Password reset failed': 'Échec de la réinitialisation du mot de passe',
   'Profile updated': 'Profil modifié',
+  'User details changed': "Informations de l'utilisateur modifiées",
+  'Profile picture changed': 'Photo de profil changée',
+  'Profile picture removed': 'Photo de profil supprimée',
   'User created': 'Utilisateur créé',
   'User registered': 'Utilisateur inscrit',
   'User role changed': "Rôle de l'utilisateur changé",

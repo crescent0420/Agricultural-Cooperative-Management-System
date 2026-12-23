@@ -5,6 +5,7 @@ import { toApiError } from '../../api/errors'
 import { getUser, resetUserPassword, setUserEnabled } from '../../api/users'
 import { useAuth } from '../../auth/useAuth'
 import { PageHeader } from '../../components/layout/PageHeader'
+import { PictureEditor } from '../../components/layout/PictureEditor'
 import { useToast } from '../../components/toast/useToast'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
@@ -15,6 +16,7 @@ import { formatDateTime } from '../../utils/format'
 import { useDistrictOptions } from '../reference/useReferenceOptions'
 import { AccountBadges, FarmerLink } from './AccountBadges'
 import { ChangeRoleDialog } from './ChangeRoleDialog'
+import { EditAccountDialog } from './EditAccountDialog'
 import { t, tx } from '../../i18n/i18n'
 
 // Project rule: the buttons stay; trying them on one's own account shows why, in yellow (the backend says 409).
@@ -24,12 +26,12 @@ const ownDisable = () => t('You cannot disable your own account.')
 /** /admin/users/:id: one account and what the administrator can do with it (FR-ADM-03, 04, 05). */
 export function UserPage() {
   const id = Number(useParams().id)
-  const { user: me } = useAuth()
+  const { user: me, refreshUser } = useAuth()
   const toast = useToast()
   const queryClient = useQueryClient()
   const districts = useDistrictOptions()
   const account = useQuery({ queryKey: ['users', 'one', id], queryFn: () => getUser(id) })
-  const [dialog, setDialog] = useState(null) // 'role' | 'enabled' | 'reset'
+  const [dialog, setDialog] = useState(null) // 'edit' | 'role' | 'enabled' | 'reset'
   const [warning, setWarning] = useState(null)
   const [failure, setFailure] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -49,8 +51,9 @@ export function UserPage() {
   const saved = async (updated, message) => {
     queryClient.setQueryData(['users', 'one', id], updated)
     await queryClient.invalidateQueries({ queryKey: ['users'], exact: false, refetchType: 'none' })
+    if (own) await refreshUser() // the menu at the top shows the same name and picture
     setDialog(null)
-    toast.success(message)
+    if (message) toast.success(message)
   }
   const open = (name) => {
     setFailure(null)
@@ -92,6 +95,14 @@ export function UserPage() {
         </div>
       )}
       <section className="mb-4 rounded-xl border border-line bg-card shadow-xs p-6">
+        <PictureEditor
+          name={user.username}
+          pictureId={user.pictureId}
+          userId={user.id}
+          onSaved={(updated) => saved(updated)}
+        >
+          <p className="truncate text-lg font-semibold">{user.username}</p>
+        </PictureEditor>
         <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <Detail label={t('Email')}>{user.email ?? '—'}</Detail>
           <Detail label={t('Role')}>{ROLE_LABELS[user.role] ?? user.role}</Detail>
@@ -116,6 +127,9 @@ export function UserPage() {
       )}
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => open('role')}>{roleLabel}</Button>
+        <Button variant="secondary" onClick={() => open('edit')}>
+          {t('Edit account')}
+        </Button>
         <Button variant="secondary" onClick={() => open('enabled')}>
           {user.enabled ? t('Disable account') : t('Enable account')}
         </Button>
@@ -124,6 +138,21 @@ export function UserPage() {
         </Button>
       </div>
 
+      {dialog === 'edit' && (
+        <EditAccountDialog
+          user={user}
+          own={own}
+          onClose={closeDialog}
+          onChanged={(updated) =>
+            saved(
+              updated,
+              updated.email !== user.email && updated.enabled
+                ? t('Saved. A link to confirm the new address was emailed to {email}.', { email: updated.email })
+                : t('The account has been saved.'),
+            )
+          }
+        />
+      )}
       {dialog === 'role' && (
         <ChangeRoleDialog
           user={user}

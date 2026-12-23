@@ -14,6 +14,7 @@ public record UserResponse(
         boolean mustChangePassword,
         Long districtId,
         Long farmerId,
+        Long pictureId,               // null = no profile picture; another number = another picture
         Instant createdAt,
         Instant updatedAt) {
 }
