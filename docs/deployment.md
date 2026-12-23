@@ -147,7 +147,7 @@ Tick each before calling the deployment done:
 
 ## 7. Test the deployed build
 
-The 46 end-to-end tests (`frontend/e2e`) also run against the deployed images, so what was tested is exactly what
+The 47 end-to-end tests (`frontend/e2e`) also run against the deployed images, so what was tested is exactly what
 runs. They need the demo accounts and must read emails, which production has neither of, so they run on a
 **throw-away copy** of production defined by `compose.test.yaml`: the same images, its own database with the demo
 data, its own Mailpit, on https://localhost:8443. Production on 443 keeps running and is never touched.
