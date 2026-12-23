@@ -15,6 +15,14 @@ export function updateAccount(fullName) {
   return apiPatch('/auth/me', { fullName })
 }
 
+/**
+ * POST /api/auth/me/email: emails a link to the new address; the address changes when it is opened. 400 wrong
+ * password, 409 address in use, 429 asked less than 2 minutes ago. Returns the backend's message.
+ */
+export function requestEmailChange(newEmail, currentPassword) {
+  return apiPostForMessage('/auth/me/email', { newEmail, currentPassword })
+}
+
 /** POST /api/auth/change-password: 204. The current token stops working afterwards. */
 export function changePassword(currentPassword, newPassword) {
   return apiPost('/auth/change-password', { currentPassword, newPassword })

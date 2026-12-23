@@ -1,10 +1,10 @@
 import { matchRoutes } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
-import { chooseLanguage } from '../i18n/i18n'
+import { chooseLanguage, everyList, t } from '../i18n/i18n'
 import { routes } from '../routes/routes'
 import { ROLE_PERMISSIONS } from '../test/rolePermissions'
 import { canAccess } from './access'
-import { searchFeatures, visibleFeatures } from './features'
+import { featuresInEveryLanguage, searchFeatures, visibleFeatures } from './features'
 
 const find = (role, query) => searchFeatures(visibleFeatures(ROLE_PERMISSIONS[role]), query).map((f) => f.label)
 
@@ -41,5 +41,21 @@ describe('the feature search', () => {
   it('searches in the chosen language, with or without accents', async () => {
     await chooseLanguage('fr')
     expect(find('FARMER', 'resultats')).toContain('Mes résultats')
+  })
+
+  it('finds a page by its name in any language, shown in the chosen one, whose own words come first', async () => {
+    await chooseLanguage('rw')
+    const features = featuresInEveryLanguage(ROLE_PERMISSIONS.UNION_REGISTRAR, await everyList())
+    const first = (query) => searchFeatures(features, query)[0]
+    expect(first('farmers').to).toBe('/farmers')
+    expect(first('agriculteurs').to).toBe('/farmers')
+    expect(first('abahinzi').to).toBe('/farmers')
+    expect(first('farmers').label).toBe(t('Farmers'))
+    expect(t('Farmers')).toBe('Abahinzi')
+
+    await chooseLanguage('en')
+    const english = featuresInEveryLanguage(ROLE_PERMISSIONS.UNION_REGISTRAR, await everyList())
+    expect(searchFeatures(english, 'saisons')[0].label).toBe('Seasons')
+    expect(searchFeatures(english, 're')[0].label).toMatch(/^Re/)
   })
 })

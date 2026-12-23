@@ -12,7 +12,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** One verification link sent by email. Only the SHA-256 hash of the link's token is stored. */
+/**
+ * One verification link sent by email. Only the SHA-256 hash of the link's token is stored.
+ * With a newEmail, opening the link moves the account to that address.
+ */
 @Entity
 @Table(name = "email_verification_tokens")
 @Getter
@@ -26,6 +29,9 @@ public class EmailVerificationToken extends BaseEntity {
     @Column(name = "token_hash", nullable = false, updatable = false, length = 64)
     private String tokenHash;
 
+    @Column(name = "new_email", updatable = false, length = 254)
+    private String newEmail;
+
     @Column(name = "expires_at", nullable = false, updatable = false)
     private Instant expiresAt;
 
@@ -36,6 +42,14 @@ public class EmailVerificationToken extends BaseEntity {
         this.user = user;
         this.tokenHash = tokenHash;
         this.expiresAt = expiresAt;
+    }
+
+    /** The user asked to change to newEmail, and this link goes there. */
+    public static EmailVerificationToken forNewEmail(AppUser user, String newEmail, String tokenHash,
+                                                     Instant expiresAt) {
+        EmailVerificationToken token = new EmailVerificationToken(user, tokenHash, expiresAt);
+        token.newEmail = newEmail;
+        return token;
     }
 
     /** A link works once, and only before it expires. */

@@ -120,6 +120,12 @@ public class AppUser extends BaseEntity {
         this.emailVerified = false;
     }
 
+    /** The user opened the link that was sent to the new address, so it is verified at the same moment. */
+    public void changeToVerifiedEmail(String email) {
+        this.email = email;
+        this.emailVerified = true;
+    }
+
     public void changePicture(ProfilePicture picture) {
         this.picture = picture;
     }

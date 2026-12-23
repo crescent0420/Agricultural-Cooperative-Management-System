@@ -14,6 +14,7 @@ import com.acms.exception.BadRequestException;
 import com.acms.exception.ConflictException;
 import com.acms.mail.AccountDetailsChangedEvent;
 import com.acms.mail.CredentialsIssuedEvent;
+import com.acms.mail.EmailChangedEvent;
 import com.acms.repository.AppUserRepository;
 import com.acms.repository.EmailVerificationTokenRepository;
 import com.acms.repository.PasswordResetTokenRepository;
@@ -35,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AccountOnboardingService extends BaseService {
 
-    private static final Duration VERIFICATION_LINK_VALIDITY = Duration.ofHours(24);
+    static final Duration VERIFICATION_LINK_VALIDITY = Duration.ofHours(24);
     private static final String INVALID_LINK = "The verification link is invalid, already used or expired.";
 
     private final AppUserRepository appUserRepository;
@@ -145,7 +146,7 @@ public class AccountOnboardingService extends BaseService {
                 ? Optional.empty()
                 : tokenRepository.findByTokenHash(SecureTokens.sha256Hex(rawToken.trim()));
 
-        if (found.isEmpty() || !found.get().isUsable(now)) {
+        if (found.isEmpty() || !found.get().isUsable(now) || isStaleEmailChange(found.get())) {
             Long userId = found.map(token -> token.getUser().getId()).orElse(null);
             auditLogService.record(AuditEventType.EMAIL_VERIFICATION_FAILED, false, userId, null,
                     "USER", userId, "Invalid, already used or expired verification link", null);
@@ -155,6 +156,9 @@ public class AccountOnboardingService extends BaseService {
         EmailVerificationToken token = found.get();
         token.markUsed(now);
         AppUser user = token.getUser();
+        if (token.getNewEmail() != null) {
+            return moveToNewEmail(user, token.getNewEmail(), now);
+        }
         user.markEmailVerified();
 
         auditLogService.recordInCurrentTransaction(AuditEventType.EMAIL_VERIFIED, true,
@@ -162,6 +166,35 @@ public class AccountOnboardingService extends BaseService {
         return new MessageResponse(user.isMustChangePassword()
                 ? "Your email address is verified. You can now log in with the one-time password from the email."
                 : "Your email address is verified. You can now log in with your usual password.");
+    }
+
+    /**
+     * A link to a new address stops working when the account is disabled or gets another password. So an intruder
+     * who asked for one cannot use it after the owner has changed the password.
+     */
+    private static boolean isStaleEmailChange(EmailVerificationToken token) {
+        AppUser user = token.getUser();
+        return token.getNewEmail() != null
+                && (!user.isEnabled() || !token.getCreatedAt().isAfter(user.getPasswordChangedAt()));
+    }
+
+    private MessageResponse moveToNewEmail(AppUser user, String newEmail, Instant now) {
+        // Checked when the link was asked for, and again here: someone else may have taken the address since.
+        if (appUserRepository.existsByEmail(newEmail)) {
+            throw new ConflictException("Email address is already in use.");
+        }
+        String oldEmail = user.getEmail();
+        user.changeToVerifiedEmail(newEmail);
+        appUserRepository.saveAndFlush(user);   // flush now so a constraint error appears here
+        tokenRepository.invalidateUnusedForUser(user.getId(), now);   // links sent to the old address stop working
+        passwordResetTokenRepository.invalidateUnusedForUser(user.getId(), now);
+        auditLogService.recordInCurrentTransaction(AuditEventType.EMAIL_CHANGED, true,
+                user.getId(), user.getUsername(), "USER", user.getId(), "Email address changed by the user", null);
+        if (oldEmail != null) {
+            eventPublisher.publishEvent(new EmailChangedEvent(
+                    user.getUsername(), oldEmail, Messages.currentLanguage()));
+        }
+        return new MessageResponse("Your email address has been changed. ACMS uses the new one from now on.");
     }
 
     public static String normaliseEmail(String email) {

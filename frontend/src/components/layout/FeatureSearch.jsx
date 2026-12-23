@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../../auth/useAuth'
-import { t } from '../../i18n/i18n'
-import { searchFeatures, visibleFeatures } from '../../navigation/features'
+import { everyList, t } from '../../i18n/i18n'
+import { featuresInEveryLanguage, searchFeatures, visibleFeatures } from '../../navigation/features'
 import { forgetSearches, recentSearches, rememberSearch } from '../../navigation/recentSearches'
 import { Icon } from '../ui/Icon'
 
@@ -11,7 +11,7 @@ const ICON_BUTTON =
 
 /**
  * Opens a page by typing its name instead of looking for it in the menu. It lists only what the user may open:
- * the pages found last time while nothing is typed, and the matches while typing.
+ * the pages found last time while nothing is typed, and the matches while typing, with words of any of the languages.
  * Ctrl K goes to it from anywhere. On phones it is a button that lays the search over the bar.
  */
 export function FeatureSearch() {
@@ -22,12 +22,19 @@ export function FeatureSearch() {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
 
-  const features = useMemo(() => visibleFeatures(user?.permissions ?? []), [user])
+  const [lists, setLists] = useState(null)
+
+  const features = useMemo(() => {
+    const permissions = user?.permissions ?? []
+    return lists ? featuresInEveryLanguage(permissions, lists) : visibleFeatures(permissions)
+  }, [user, lists])
   const typing = query.trim() !== ''
   const [recent, setRecent] = useState(() => recentSearches(user?.id))
   const found = typing
     ? searchFeatures(features, query)
     : recent.map((to) => features.find((feature) => feature.to === to)).filter(Boolean)
+  // Nothing typed and nothing remembered: there is nothing to show under the field.
+  const showList = open && (typing || found.length > 0)
 
   useEffect(() => {
     const onKey = (event) => {
@@ -39,6 +46,12 @@ export function FeatureSearch() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  // The words of the other languages are downloaded when the search is first used. Without them (no connection), the
+  // search still knows the words of the chosen language.
+  useEffect(() => {
+    if (open && !lists) everyList().then(setLists, () => {})
+  }, [open, lists])
 
   // On phones the field is only on screen once the search is open.
   useEffect(() => {
@@ -92,7 +105,7 @@ export function FeatureSearch() {
             role="combobox"
             aria-label={t('Search a page or action…')}
             placeholder={t('Search a page or action…')}
-            aria-expanded={open}
+            aria-expanded={showList}
             aria-controls="feature-list"
             aria-autocomplete="list"
             aria-activedescendant={open && found.length > 0 ? `feature-${active}` : undefined}
@@ -116,7 +129,7 @@ export function FeatureSearch() {
             Ctrl K
           </kbd>
 
-          {open && (
+          {showList && (
             <div className="absolute inset-x-0 top-full mt-2 max-h-[min(24rem,calc(100dvh-5rem))] overflow-y-auto rounded-xl border border-line bg-card p-2 shadow-lg">
               {!typing && found.length > 0 && (
                 <div className="flex min-h-9 items-center justify-between gap-2 pl-3">
@@ -158,10 +171,7 @@ export function FeatureSearch() {
                 ))}
               </ul>
               <p role="status" className={found.length === 0 ? 'px-3 py-2 text-sm text-muted' : 'sr-only'}>
-                {found.length === 0 &&
-                  (typing
-                    ? t('Nothing found. Try another word.')
-                    : t('The pages you open from here will be listed here next time.'))}
+                {found.length === 0 && t('Nothing found. Try another word.')}
               </p>
             </div>
           )}
