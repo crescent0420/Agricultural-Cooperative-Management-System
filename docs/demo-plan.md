@@ -21,6 +21,10 @@ questions. Each step names what to show, the request, and the answer to point at
 5. Rehearse once with Parts E to I. Then, for a clean start on the day, drop and recreate the demo database
    (`psql -U postgres -d postgres -c "DROP DATABASE acms_demo"`, then step 2 again) and restart the application.
 
+The demo data also has two seasons (README section 6), so the dashboards and reports of the web app are filled from the
+start. The steps below create their own season next to them. To show the web app, run `npm run dev` in `frontend` and
+open `http://localhost:5173`.
+
 Open before starting: Swagger UI (`http://localhost:8081/swagger-ui.html`), Postman with **ACMS-Demo** selected,
 Mailpit (`http://localhost:8025`), a PowerShell window in the project folder, and `docs/erd-core.png`.
 
@@ -52,7 +56,7 @@ Mailpit (`http://localhost:8025`), a PowerShell window in the project folder, an
 | | (g) | Pay the rest; permit; ask again; verify the number | 201, then 200 with the same number; `valid: true` |
 | | (g) | `GET /api/permits/attempts` | Every attempt with its outcome |
 | 13:30 | (h) | Part I: outstanding contributions as `demo.finance`, capacity as `demo.officer` | Totals equal the rows; the officer sees only their offering |
-| 14:30 | (b) | In PowerShell: `psql -U <DB_USERNAME> -d acms_demo -c "DELETE FROM payments WHERE id = 1"` (a payment made at 6:00) | Refused by the database trigger: history cannot be deleted, even in SQL |
+| 14:30 | (b) | In PowerShell: `psql -U <DB_USERNAME> -d acms_demo -c "DELETE FROM payments WHERE id = 1"` (a payment from the demo data) | Refused by the database trigger: history cannot be deleted, even in SQL |
 | 15:00 | (i) | The test result: 144 green | What each group proves (README section 7) |
 
 ## If something goes wrong

@@ -15,16 +15,12 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -43,8 +39,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * The first account created is the System Admin, so the "first user becomes admin" rule still holds.
  * Farmers are registered through FarmerService, acting as the demo registrar, so they get real membership
- * numbers and the normal validation. Demo accounts have a verified email (@acms.example, a domain reserved
- * for examples) and do not have to change their password at the first login, so the demo can start at once.
+ * numbers and the normal validation. DemoSeasonSeeder then adds two seasons the same way.
+ * Demo accounts have a verified email (@acms.example, a domain reserved for examples) and do not have to
+ * change their password at the first login, so the demo can start at once.
  */
 @Component
 @Order(2)   // after ReferenceDataSeeder: the demo accounts need the districts
@@ -73,6 +70,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final FarmerService farmerService;
     private final AuditLogService auditLogService;
     private final PasswordEncoder passwordEncoder;
+    private final DemoSeasonSeeder demoSeasonSeeder;
     private final TransactionTemplate transaction;
 
     @PersistenceContext
@@ -86,6 +84,7 @@ public class DemoDataSeeder implements ApplicationRunner {
                           FarmerService farmerService,
                           AuditLogService auditLogService,
                           PasswordEncoder passwordEncoder,
+                          DemoSeasonSeeder demoSeasonSeeder,
                           PlatformTransactionManager transactionManager) {
         this.enabled = enabled;
         this.password = password;
@@ -95,6 +94,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         this.farmerService = farmerService;
         this.auditLogService = auditLogService;
         this.passwordEncoder = passwordEncoder;
+        this.demoSeasonSeeder = demoSeasonSeeder;
         this.transaction = new TransactionTemplate(transactionManager);
     }
 
@@ -153,22 +153,34 @@ public class DemoDataSeeder implements ApplicationRunner {
         Cooperative musanze = cooperative("Musanze Potato Growers Cooperative", "Musanze");
 
         // ---- farmers, registered the normal way, as the demo registrar ----
-        long aline = asUser(registrar, () -> register("Aline Uwase", "1199080000000011", "+250788000011", huye));
-        asUser(registrar, () -> register("Jean Habimana", "1198570000000022", "+250788000022", huye));
-        asUser(registrar, () -> register("Claudine Mukamana", "1199270000000033", null, huye));
-        long eric = asUser(registrar, () -> register("Eric Niyonzima", "1198870000000044", "+250788000044", musanze));
+        long aline = ActingUser.call(registrar.getId(),
+                () -> register("Aline Uwase", "1199080000000011", "+250788000011", huye));
+        long jean = ActingUser.call(registrar.getId(),
+                () -> register("Jean Habimana", "1198570000000022", "+250788000022", huye));
+        long claudine = ActingUser.call(registrar.getId(),
+                () -> register("Claudine Mukamana", "1199270000000033", null, huye));
+        long eric = ActingUser.call(registrar.getId(),
+                () -> register("Eric Niyonzima", "1198870000000044", "+250788000044", musanze));
 
         // ---- farmer accounts: each linked to one farmer profile ----
-        AppUser farmerAccount = account("demo.farmer", Role.FARMER, demoPassword);
-        farmerAccount.assignFarmer(farmerRepository.findById(aline).orElseThrow());
-        created.add(userRepository.save(farmerAccount).getUsername());
-        AppUser otherFarmer = account("demo.farmer.musanze", Role.FARMER, demoPassword);
-        otherFarmer.assignFarmer(farmerRepository.findById(eric).orElseThrow());
-        created.add(userRepository.save(otherFarmer).getUsername());
+        created.add(farmerAccount("demo.farmer", aline, demoPassword));
+        created.add(farmerAccount("demo.farmer.musanze", eric, demoPassword));
+        created.add(farmerAccount("demo.farmer.jean", jean, demoPassword));
+        created.add(farmerAccount("demo.farmer.claudine", claudine, demoPassword));
+
+        // ---- two seasons: offerings, payments, enrolments, results and a permit ----
+        demoSeasonSeeder.createSeasons();
 
         auditLogService.recordInCurrentTransaction(AuditEventType.USER_CREATED, true, admin.getId(), admin.getUsername(),
-                "DemoData", null, "Demo data created: " + created.size() + " accounts, 2 cooperatives, 4 farmers", null);
+                "DemoData", null,
+                "Demo data created: " + created.size() + " accounts, 2 cooperatives, 4 farmers, 2 seasons", null);
         return created;
+    }
+
+    private String farmerAccount(String username, long farmerId, String demoPassword) {
+        AppUser user = account(username, Role.FARMER, demoPassword);
+        user.assignFarmer(farmerRepository.findById(farmerId).orElseThrow());
+        return userRepository.save(user).getUsername();
     }
 
     /** A ready-to-use account: email verified, no forced password change. */
@@ -201,18 +213,5 @@ public class DemoDataSeeder implements ApplicationRunner {
         return entityManager.createQuery("SELECT d FROM District d WHERE lower(d.name) = lower(:name)", District.class)
                 .setParameter("name", name)
                 .getSingleResult();
-    }
-
-    /** Runs the action as this user (FarmerService checks who is asking), then restores the previous identity. */
-    private <T> T asUser(AppUser user, Supplier<T> action) {
-        SecurityContext previous = SecurityContextHolder.getContext();
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(new UsernamePasswordAuthenticationToken(String.valueOf(user.getId()), null, List.of()));
-        SecurityContextHolder.setContext(context);
-        try {
-            return action.get();
-        } finally {
-            SecurityContextHolder.setContext(previous);
-        }
     }
 }
