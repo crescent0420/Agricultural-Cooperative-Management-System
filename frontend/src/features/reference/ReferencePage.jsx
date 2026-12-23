@@ -14,6 +14,7 @@ export function ReferencePage() {
   return (
     <>
       <PageHeader
+        photo="terraces"
         title="Reference data"
         description="Districts, cooperatives, crop programmes and trainings used across ACMS."
       />
@@ -24,7 +25,7 @@ export function ReferencePage() {
             to={tab.to}
             className={({ isActive }) =>
               `-mb-px border-b-2 px-4 py-2 text-sm font-semibold whitespace-nowrap ${
-                isActive ? 'border-brand-600 text-brand-700' : 'border-transparent text-muted hover:text-ink'
+                isActive ? 'border-link text-link' : 'border-transparent text-muted hover:text-ink'
               }`
             }
           >

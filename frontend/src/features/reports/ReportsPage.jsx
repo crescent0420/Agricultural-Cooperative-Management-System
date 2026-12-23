@@ -76,7 +76,7 @@ export default function ReportsPage() {
             to={`/reports/${t.path}${location.search}`}
             className={({ isActive }) =>
               `-mb-px border-b-2 px-4 py-2 text-sm font-semibold whitespace-nowrap ${
-                isActive ? 'border-brand-600 text-brand-700' : 'border-transparent text-muted hover:text-ink'
+                isActive ? 'border-link text-link' : 'border-transparent text-muted hover:text-ink'
               }`
             }
           >
@@ -84,7 +84,7 @@ export default function ReportsPage() {
           </NavLink>
         ))}
       </nav>
-      <div className="mb-5 flex flex-wrap items-start gap-4 rounded-lg border border-line bg-white p-4 print:hidden">
+      <div className="mb-5 flex flex-wrap items-start gap-4 rounded-xl border border-line bg-card shadow-xs p-4 print:hidden">
         <DistrictFilter
           value={districtFilter}
           onChange={(v) => setFilter('districtId', v)}

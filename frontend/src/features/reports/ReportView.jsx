@@ -7,7 +7,7 @@ export function StatTiles({ tiles }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {tiles.map((t) => (
-        <div key={t.label} className="rounded-lg border border-line bg-white px-4 py-3">
+        <div key={t.label} className="rounded-xl border border-line bg-card shadow-xs px-4 py-3">
           <dt className="text-xs font-medium text-muted">{t.label}</dt>
           <dd className="mt-1 text-xl font-semibold text-ink">{t.value}</dd>
           {t.sub && <dd className="text-xs text-muted">{t.sub}</dd>}
@@ -27,10 +27,10 @@ export function StatTiles({ tiles }) {
 export function ReportTable({ caption, columns, rows, rowKey, totals }) {
   const align = (c) => (c.numeric ? 'text-right tabular-nums' : '')
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-white">
+    <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-xs">
       <table className="min-w-full text-left text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-line bg-surface text-xs font-semibold tracking-wide text-muted uppercase">
+        <thead className="border-b border-line bg-surface text-xs font-semibold text-muted">
           <tr>
             {columns.map((c) => (
               <th key={c.header} scope="col" className={`px-4 py-3 whitespace-nowrap ${align(c)}`}>
@@ -84,7 +84,7 @@ function scopeText(scope, names) {
 export function ReportView({ query, names, emptyMessage, tiles, chart, table }) {
   if (query.isPending) {
     return (
-      <div className="py-10 text-center text-brand-700">
+      <div className="py-10 text-center text-link">
         <Spinner label="Preparing the report" />
       </div>
     )
@@ -103,7 +103,9 @@ export function ReportView({ query, names, emptyMessage, tiles, chart, table }) 
         <Alert tone="info">Only the offerings assigned to you are counted.</Alert>
       )}
       {report.rows.length === 0 ? (
-        <p className="rounded-lg border border-line bg-white px-4 py-8 text-center text-muted">{emptyMessage}</p>
+        <p className="rounded-xl border border-line bg-card shadow-xs px-4 py-8 text-center text-muted">
+          {emptyMessage}
+        </p>
       ) : (
         <>
           <StatTiles tiles={tiles(report.totals)} />
@@ -111,7 +113,7 @@ export function ReportView({ query, names, emptyMessage, tiles, chart, table }) 
           {table(report)}
         </>
       )}
-      <details className="rounded-lg border border-line bg-white px-4 py-3 text-sm">
+      <details className="rounded-xl border border-line bg-card shadow-xs px-4 py-3 text-sm">
         <summary className="cursor-pointer font-medium text-ink">How this report is calculated</summary>
         <p className="mt-2 text-muted">{report.basis}</p>
       </details>

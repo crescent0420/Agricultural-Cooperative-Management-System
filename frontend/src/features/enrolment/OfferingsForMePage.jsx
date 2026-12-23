@@ -120,6 +120,7 @@ export function OfferingsForMePage() {
   return (
     <>
       <PageHeader
+        photo="tea"
         title="Offerings for me"
         description="Crop programmes offered in your district. Check what you need, then enrol."
       />
@@ -130,11 +131,11 @@ export function OfferingsForMePage() {
       {loadError ? (
         <Alert tone="error">{toApiError(loadError).message}</Alert>
       ) : offerings.data?.length === 0 ? (
-        <p className="rounded-lg border border-line bg-white px-4 py-8 text-center text-muted">
+        <p className="rounded-xl border border-line bg-card shadow-xs px-4 py-8 text-center text-muted">
           No offerings in your district {seasonId ? 'for this season' : 'yet'}.
         </p>
       ) : !ready ? (
-        <div className="py-12 text-center text-brand-700">
+        <div className="py-12 text-center text-link">
           <Spinner label="Checking the offerings for you" className="size-8" />
         </div>
       ) : (

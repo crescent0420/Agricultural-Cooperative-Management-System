@@ -49,11 +49,11 @@ export function OpenSeasonsCard() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Search a season…"
-              className="min-w-0 flex-1 rounded-lg border border-line px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg border border-line px-3 py-1.5 text-sm focus:border-link focus:outline-none"
             />
             <button
               type="submit"
-              className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-surface"
+              className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-link hover:bg-surface"
             >
               Search
             </button>
@@ -75,7 +75,7 @@ export function OpenSeasonsCard() {
           />
           <Link
             to={page.totalElements > 0 ? seeAll : '/seasons'}
-            className="inline-block text-sm font-semibold text-brand-700 hover:underline"
+            className="inline-block text-sm font-semibold text-link hover:underline"
           >
             {page.totalElements > OPEN_SEASONS_SHOWN
               ? `See all ${formatCount(page.totalElements)} →`

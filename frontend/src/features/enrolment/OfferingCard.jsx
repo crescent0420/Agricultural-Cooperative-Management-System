@@ -8,7 +8,7 @@ export function OfferingCard({ offering, items, met, enrolled, onEnrol }) {
   return (
     <article
       aria-label={`${offering.programmeName}, ${offering.seasonName}`}
-      className="flex flex-col rounded-lg border border-line bg-white p-5"
+      className="flex flex-col rounded-xl border border-line bg-card shadow-xs p-5"
     >
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
@@ -31,7 +31,7 @@ export function OfferingCard({ offering, items, met, enrolled, onEnrol }) {
         {enrolled ? (
           <>
             <Badge tone="success">Enrolled</Badge>
-            <Link to="/my/enrolments" className="text-sm font-semibold text-brand-700 hover:underline">
+            <Link to="/my/enrolments" className="text-sm font-semibold text-link hover:underline">
               See my enrolments
             </Link>
           </>

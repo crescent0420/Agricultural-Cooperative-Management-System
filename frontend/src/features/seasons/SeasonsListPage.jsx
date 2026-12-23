@@ -59,6 +59,7 @@ export function SeasonsListPage() {
   return (
     <>
       <PageHeader
+        photo="maize"
         title="Seasons"
         description="Growing seasons, their land limit per farmer and their enrolment windows."
         actions={canManage && <Button onClick={() => setCreating(true)}>New season</Button>}
@@ -67,7 +68,7 @@ export function SeasonsListPage() {
         role="search"
         aria-label="Search seasons"
         onSubmit={search}
-        className="mb-4 grid gap-3 rounded-lg border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-3"
+        className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-2 lg:grid-cols-3"
       >
         <TextField label="Season name" placeholder="e.g. 2026" value={text} onChange={(e) => setText(e.target.value)} />
         <Select
@@ -93,7 +94,7 @@ export function SeasonsListPage() {
             header: 'Name',
             sortField: 'name',
             cell: (s) => (
-              <Link to={`/seasons/${s.id}`} className="font-medium text-brand-700 hover:underline">
+              <Link to={`/seasons/${s.id}`} className="font-medium text-link hover:underline">
                 {s.name}
               </Link>
             ),

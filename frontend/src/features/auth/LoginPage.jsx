@@ -83,9 +83,14 @@ export function LoginPage() {
           </Button>
         </form>
 
+        <p className="text-sm">
+          <Link to="/forgot-password" className="font-semibold text-link hover:underline">
+            Forgot your password?
+          </Link>
+        </p>
         <p className="text-sm text-muted">
           Farmer without an account?{' '}
-          <Link to="/register" className="font-semibold text-brand-600 hover:underline">
+          <Link to="/register" className="font-semibold text-link hover:underline">
             Register
           </Link>
         </p>

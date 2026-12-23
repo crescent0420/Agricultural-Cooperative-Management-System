@@ -11,7 +11,7 @@ import { humanize } from './accountRules'
 
 const SORTABLE = ['id', 'occurredAt', 'eventType']
 const userLink = (id, text) => (
-  <Link to={`/admin/users/${id}`} className="font-medium text-brand-700 hover:underline">
+  <Link to={`/admin/users/${id}`} className="font-medium text-link hover:underline">
     {text}
   </Link>
 )

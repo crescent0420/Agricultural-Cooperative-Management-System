@@ -145,5 +145,4 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 
 | Need | Today |
 |---|---|
-| A web page for a forgotten password | The API sends the reset link and accepts the new password; the page that the link opens comes with the frontend step |
 | Tests run automatically on every pull request | Tests are run by hand |

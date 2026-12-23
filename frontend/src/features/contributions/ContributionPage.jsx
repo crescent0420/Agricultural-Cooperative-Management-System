@@ -71,7 +71,7 @@ export function ContributionPage() {
 
   if (contribution.isPending) {
     return (
-      <div className="py-12 text-center text-brand-700">
+      <div className="py-12 text-center text-link">
         <Spinner label="Loading the contribution" className="size-8" />
       </div>
     )
@@ -149,7 +149,7 @@ export function ContributionPage() {
 
   return (
     <>
-      <Link to={back.to} className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline">
+      <Link to={back.to} className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
         {back.label}
       </Link>
       <PageHeader
@@ -166,11 +166,11 @@ export function ContributionPage() {
           )
         }
       />
-      <section aria-label="Balance" className="mb-6 rounded-lg border border-line bg-white p-6">
+      <section aria-label="Balance" className="mb-6 rounded-xl border border-line bg-card shadow-xs p-6">
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
           {balance.map(({ label, value }) => (
             <div key={label}>
-              <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{label}</dt>
+              <dt className="text-xs font-semibold text-muted">{label}</dt>
               <dd className="mt-1 text-ink">{value}</dd>
             </div>
           ))}

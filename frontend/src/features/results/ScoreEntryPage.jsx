@@ -63,7 +63,7 @@ export function ScoreEntryPage() {
   }
   if (enrolment.isPending || inspections.isPending || pending) {
     return (
-      <div className="py-12 text-center text-brand-700">
+      <div className="py-12 text-center text-link">
         <Spinner label="Loading the scores" className="size-8" />
       </div>
     )
@@ -180,7 +180,7 @@ function ScoreForm({ enrolment, inspectionList, result }) {
     <>
       <Link
         to={`/offerings/${enrolment.offeringId}/enrolments`}
-        className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline"
+        className="mb-3 inline-block text-sm font-semibold text-link hover:underline"
       >
         ← Offering enrolments
       </Link>
@@ -191,7 +191,7 @@ function ScoreForm({ enrolment, inspectionList, result }) {
             {enrolment.programmeName}, {enrolment.seasonName} · {enrolment.membershipNumber}
             <ResultStatusBadge status={status} />
             {result && (
-              <Link to={`/results/${result.id}`} className="font-semibold text-brand-700 hover:underline">
+              <Link to={`/results/${result.id}`} className="font-semibold text-link hover:underline">
                 Open the result
               </Link>
             )}
@@ -206,7 +206,7 @@ function ScoreForm({ enrolment, inspectionList, result }) {
         <form
           onSubmit={blockedTry(onSave)}
           noValidate
-          className="max-w-2xl space-y-4 rounded-lg border border-line bg-white p-6"
+          className="max-w-2xl space-y-4 rounded-xl border border-line bg-card shadow-xs p-6"
         >
           {failure && <Alert tone="error">{failure.message}</Alert>}
           {blockedTried && notEditable && <Alert tone="warning">{notEditable}</Alert>}

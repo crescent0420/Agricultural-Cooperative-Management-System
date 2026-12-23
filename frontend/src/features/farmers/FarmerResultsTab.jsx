@@ -34,7 +34,7 @@ export function FarmerResultsTab() {
           {
             header: 'Programme',
             cell: (r) => (
-              <Link to={`/results/${r.id}`} className="font-medium text-brand-700 hover:underline">
+              <Link to={`/results/${r.id}`} className="font-medium text-link hover:underline">
                 {r.programmeName}
               </Link>
             ),

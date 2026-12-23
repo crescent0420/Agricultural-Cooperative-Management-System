@@ -24,7 +24,7 @@ export function PageError() {
         >
           Reload the page
         </button>
-        <Link to="/" className="self-center font-semibold text-brand-600 hover:underline">
+        <Link to="/" className="self-center font-semibold text-link hover:underline">
           Back to the start page
         </Link>
       </div>

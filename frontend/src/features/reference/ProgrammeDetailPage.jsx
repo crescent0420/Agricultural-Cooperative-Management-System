@@ -75,10 +75,7 @@ export function ProgrammeDetailPage() {
 
   return (
     <>
-      <Link
-        to="/reference/programmes"
-        className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline"
-      >
+      <Link to="/reference/programmes" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
         ← Crop programmes
       </Link>
       <PageHeader

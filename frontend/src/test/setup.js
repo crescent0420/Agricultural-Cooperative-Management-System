@@ -1,5 +1,5 @@
 // Runs before every test file: adds DOM matchers such as toBeInTheDocument(),
-// and after each test unmounts rendered components and forgets any stored session.
+// and after each test unmounts rendered components and forgets any stored session, theme and sidebar size.
 import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
@@ -13,4 +13,6 @@ configure({ asyncUtilTimeout: 10_000 })
 afterEach(() => {
   cleanup()
   sessionStorage.clear()
+  localStorage.clear()
+  delete document.documentElement.dataset.theme
 })

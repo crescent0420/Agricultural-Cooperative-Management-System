@@ -76,7 +76,7 @@ export function FarmersListPage() {
       sortField: 'fullName',
       cell: (f) =>
         canOpen ? (
-          <Link to={`/farmers/${f.id}`} className="font-medium text-brand-700 hover:underline">
+          <Link to={`/farmers/${f.id}`} className="font-medium text-link hover:underline">
             {f.fullName}
           </Link>
         ) : (
@@ -92,6 +92,7 @@ export function FarmersListPage() {
   return (
     <>
       <PageHeader
+        photo="harvest"
         title="Farmers"
         description="Search the Union's registered farmers."
         actions={
@@ -110,7 +111,7 @@ export function FarmersListPage() {
         role="search"
         aria-label="Search farmers"
         onSubmit={applyText}
-        className="mb-4 grid gap-3 rounded-lg border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-2 lg:grid-cols-4"
       >
         <TextField label="Name" value={text.name} onChange={(e) => setText({ ...text, name: e.target.value })} />
         <TextField

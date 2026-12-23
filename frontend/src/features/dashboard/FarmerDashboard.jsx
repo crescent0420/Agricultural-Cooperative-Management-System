@@ -64,7 +64,7 @@ export function FarmerDashboard() {
               <WindowBadge open={season.enrolmentOpen} />
               {season.enrolmentOpen ? (
                 <p>
-                  <Link to="/my/offerings" className="font-semibold text-brand-700 hover:underline">
+                  <Link to="/my/offerings" className="font-semibold text-link hover:underline">
                     See the offerings you can enrol in →
                   </Link>
                 </p>

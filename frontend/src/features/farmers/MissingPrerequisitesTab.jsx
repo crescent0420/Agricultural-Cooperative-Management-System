@@ -24,7 +24,7 @@ export function MissingPrerequisitesTab() {
   const programmeName = programmes.data?.content.find((p) => String(p.id) === programmeId)?.name
 
   return (
-    <section className="space-y-4 rounded-lg border border-line bg-white p-6">
+    <section className="space-y-4 rounded-xl border border-line bg-card shadow-xs p-6">
       <h2 className="text-lg font-semibold">Missing prerequisite trainings</h2>
       <Select
         label="Crop programme"

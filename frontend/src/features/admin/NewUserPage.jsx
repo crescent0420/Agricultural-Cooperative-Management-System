@@ -51,14 +51,18 @@ export function NewUserPage() {
 
   return (
     <>
-      <Link to="/admin/users" className="mb-3 inline-block text-sm font-semibold text-brand-600 hover:underline">
+      <Link to="/admin/users" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
         ← Users
       </Link>
       <PageHeader
         title="Create account"
         description="The system generates a one-time password and emails it; the user must change it at first login."
       />
-      <form onSubmit={submit} noValidate className="max-w-2xl space-y-4 rounded-lg border border-line bg-white p-6">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="max-w-2xl space-y-4 rounded-xl border border-line bg-card shadow-xs p-6"
+      >
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField

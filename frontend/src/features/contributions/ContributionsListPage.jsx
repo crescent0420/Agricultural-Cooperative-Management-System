@@ -52,13 +52,14 @@ export function ContributionsListPage() {
   return (
     <>
       <PageHeader
+        photo="harvest"
         title="Contributions"
         description="What each farmer owes for a season's inputs, what is paid, and what that allows."
         actions={
           hasPermission('CONTRIBUTION_MANAGE') && <Button onClick={() => setCreating(true)}>New contribution</Button>
         }
       />
-      <div className="mb-4 grid gap-3 rounded-lg border border-line bg-white p-4 sm:grid-cols-2">
+      <div className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-2">
         <FarmerPicker
           value={farmer}
           onChange={(f) =>

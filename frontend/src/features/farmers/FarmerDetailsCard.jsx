@@ -12,7 +12,7 @@ export function FarmerDetailsCard({ farmer, actions }) {
     { label: 'Status', value: <StatusBadge status={farmer.status} /> },
   ]
   return (
-    <section className="rounded-lg border border-line bg-white p-6">
+    <section className="rounded-xl border border-line bg-card shadow-xs p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Farmer details</h2>
         {actions}
@@ -20,7 +20,7 @@ export function FarmerDetailsCard({ farmer, actions }) {
       <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
         {rows.map(({ label, value }) => (
           <div key={label}>
-            <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{label}</dt>
+            <dt className="text-xs font-semibold text-muted">{label}</dt>
             <dd className="mt-1 text-ink">{value}</dd>
           </div>
         ))}

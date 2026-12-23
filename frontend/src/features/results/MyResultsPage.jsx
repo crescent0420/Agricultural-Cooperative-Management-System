@@ -18,14 +18,18 @@ export function MyResultsPage() {
   })
   return (
     <>
-      <PageHeader title="My results" description="Your published season results, with their quality grade." />
+      <PageHeader
+        photo="tea"
+        title="My results"
+        description="Your published season results, with their quality grade."
+      />
       <DataTable
         caption="My results"
         columns={[
           {
             header: 'Programme',
             cell: (r) => (
-              <Link to={`/results/${r.id}`} className="font-medium text-brand-700 hover:underline">
+              <Link to={`/results/${r.id}`} className="font-medium text-link hover:underline">
                 {r.programmeName}
               </Link>
             ),

@@ -1,7 +1,7 @@
 import { STATUS_LABELS } from './farmerStatus'
 
 const TONES = {
-  ACTIVE: 'bg-brand-50 text-brand-700 ring-brand-200',
+  ACTIVE: 'bg-wash text-link ring-wash-edge',
   SUSPENDED: 'bg-accent-500/15 text-warning ring-accent-500/40',
   WITHDRAWN: 'bg-surface text-muted ring-line',
   RETIRED: 'bg-surface text-ink ring-line',

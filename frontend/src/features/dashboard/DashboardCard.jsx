@@ -12,7 +12,7 @@ export function DashboardCard({ title, query, to, linkLabel, wide = false, child
   let body
   if (query?.isPending) {
     body = (
-      <div className="py-4 text-brand-700">
+      <div className="py-4 text-link">
         <Spinner label={`Loading ${title.toLowerCase()}`} />
       </div>
     )
@@ -24,12 +24,12 @@ export function DashboardCard({ title, query, to, linkLabel, wide = false, child
   return (
     <section
       aria-label={title}
-      className={`flex flex-col rounded-lg border border-line bg-white p-5 ${wide ? 'lg:col-span-2' : ''}`}
+      className={`flex flex-col rounded-xl border border-line bg-card shadow-xs p-5 ${wide ? 'lg:col-span-2' : ''}`}
     >
-      <h2 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">{title}</h2>
+      <h2 className="mb-3 font-bold text-ink">{title}</h2>
       <div className="flex-1">{body}</div>
       {to && (
-        <Link to={to} className="mt-4 self-start text-sm font-semibold text-brand-700 hover:underline">
+        <Link to={to} className="mt-4 self-start text-sm font-semibold text-link hover:underline">
           {linkLabel} →
         </Link>
       )}
@@ -61,7 +61,7 @@ export function CardList({ rows, empty }) {
         <li key={row.key} className="flex items-center justify-between gap-3 py-2">
           <span className="min-w-0">
             {row.to ? (
-              <Link to={row.to} className="font-medium text-brand-700 hover:underline">
+              <Link to={row.to} className="font-medium text-link hover:underline">
                 {row.main}
               </Link>
             ) : (

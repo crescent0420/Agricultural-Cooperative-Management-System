@@ -46,7 +46,7 @@ export function PermitAttemptsPage() {
   // T1: the attempt carries the farmer's id only; the Registrar can open the farmer, the Administrator cannot (G6).
   const farmerCell = (a) =>
     hasPermission('FARMER_READ') ? (
-      <Link to={`/farmers/${a.farmerId}`} className="font-medium text-brand-700 hover:underline">
+      <Link to={`/farmers/${a.farmerId}`} className="font-medium text-link hover:underline">
         Farmer #{a.farmerId}
       </Link>
     ) : (
@@ -56,7 +56,7 @@ export function PermitAttemptsPage() {
   return (
     <>
       <PageHeader title="Permit attempts" description="Every request for a collection permit, issued or refused." />
-      <div className="mb-4 grid gap-3 rounded-lg border border-line bg-white p-4 sm:grid-cols-3">
+      <div className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-3">
         <FarmerPicker
           value={farmer}
           onChange={(f) =>

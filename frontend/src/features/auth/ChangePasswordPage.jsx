@@ -90,7 +90,7 @@ export function ChangePasswordPage() {
             Log out instead
           </Button>
         ) : (
-          <Link to="/" className="text-sm font-semibold text-brand-600 hover:underline">
+          <Link to="/" className="text-sm font-semibold text-link hover:underline">
             Cancel
           </Link>
         )}

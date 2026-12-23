@@ -5,9 +5,9 @@ export function PermitCard({ permit }) {
   return (
     <article
       aria-label={`Permit ${permit.permitNumber}`}
-      className="rounded-lg border-2 border-brand-600 bg-white p-5 break-inside-avoid"
+      className="rounded-lg border-2 border-link bg-card p-5 break-inside-avoid"
     >
-      <p className="text-xs font-semibold tracking-wide text-muted uppercase">Collection permit</p>
+      <p className="text-xs font-semibold text-muted">Collection permit</p>
       <p className="my-2 font-mono text-2xl font-bold tracking-wider text-ink sm:text-3xl">{permit.permitNumber}</p>
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         <div>
