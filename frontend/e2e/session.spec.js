@@ -151,6 +151,19 @@ test('the search at the top opens a page by its name: with the keyboard, and on 
   await expect(field).toBeHidden()
 })
 
+test('in Kinyarwanda, the search also finds a page by its English or French name', async ({ page }) => {
+  await logIn(page, ACCOUNTS.registrar)
+  await page.evaluate(() => localStorage.setItem('acms.language', 'rw'))
+  await page.reload()
+  const field = page.locator('#feature-list, header [role=combobox]').first()
+  for (const word of ['seasons', 'saisons', 'ibihembwe']) {
+    await field.fill(word)
+    await expect(page.locator('#feature-list').getByRole('option').first()).toContainText('Ibihembwe')
+  }
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/seasons$/)
+})
+
 test('a profile picture is made small, saved and shown again after a reload, and can be removed', async ({ page }) => {
   await logIn(page, ACCOUNTS.registrar)
   await page.goto('/account')

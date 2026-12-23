@@ -89,7 +89,7 @@ public class UserService extends BaseService {
         }
         if (emailChanges && targetUserId.equals(actorUserId)) {
             throw ConflictException.onField("email",
-                    "You cannot change your own email address. Ask another administrator.");
+                    "Change your own email address in Profile settings.");
         }
         if (usernameChanges && appUserRepository.existsByUsername(request.username())) {
             throw ConflictException.onField("username", "Username is already in use.");

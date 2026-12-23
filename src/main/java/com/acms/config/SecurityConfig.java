@@ -123,6 +123,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                 .requestMatchers(HttpMethod.PATCH, "/api/auth/me").authenticated()
                 .requestMatchers("/api/auth/me/picture").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/auth/me/email").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/auth/change-password").authenticated()
 
                 // ---- The permission matrix itself ----

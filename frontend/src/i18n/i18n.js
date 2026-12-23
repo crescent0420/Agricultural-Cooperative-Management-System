@@ -68,6 +68,25 @@ async function load(code) {
   listeners.forEach((listener) => listener())
 }
 
+/** Every language's list, the chosen one first; the other files are downloaded now. For the search. */
+export async function everyList() {
+  const others = LANGUAGES.map(({ code }) => code).filter((code) => code !== language)
+  return [list, ...(await Promise.all(others.map(async (code) => (LISTS[code] ? (await LISTS[code]()).default : {}))))]
+}
+
+/** What `build` gives in each of the lists. It must not wait for anything: t() uses the other list meanwhile. */
+export function inEveryList(lists, build) {
+  const chosen = list
+  try {
+    return lists.map((other) => {
+      list = other
+      return build()
+    })
+  } finally {
+    list = chosen
+  }
+}
+
 /** Before the first page: the language chosen earlier in this browser, or else the browser's own, or else English. */
 export async function startLanguage() {
   const wanted = [stored(), ...(navigator.languages ?? [])].map((code) => code?.slice(0, 2))

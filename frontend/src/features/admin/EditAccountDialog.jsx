@@ -74,7 +74,7 @@ export function EditAccountDialog({ user, own, onClose, onChanged }) {
           readOnly={own}
           hint={
             own
-              ? t('Only another administrator can change your own email address.')
+              ? t('Change your own email address in Profile settings.')
               : t('A new address must be confirmed before the next login.')
           }
           error={errors.email?.message}

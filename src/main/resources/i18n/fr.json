@@ -310,7 +310,7 @@
   "Your name comes from your farmer record. Ask the Union Registrar to correct it.": "Votre nom vient de votre fiche d'agriculteur. Demandez au registraire de l'Union de le corriger.",
   "The one-time password must be replaced first.": "Le mot de passe à usage unique doit d'abord être remplacé.",
   "Profile saved": "Profil enregistré",
-  "You cannot change your own email address. Ask another administrator.": "Vous ne pouvez pas changer votre propre adresse e-mail. Demandez à un autre administrateur.",
+  "Change your own email address in Profile settings.": "Changez votre propre adresse e-mail dans les paramètres du profil.",
   "An administrator corrected the details of your ACMS account.": "Un administrateur a corrigé les informations de votre compte ACMS.",
   "Your password stays the same.": "Votre mot de passe ne change pas.",
   "Before your next login, confirm this email address (the link works once, for 24 hours):": "Avant votre prochaine connexion, confirmez cette adresse e-mail (le lien fonctionne une seule fois, pendant 24 heures) :",
@@ -321,5 +321,15 @@
   "The picture could not be read. Choose another one.": "La photo n'a pas pu être lue. Choisissez-en une autre.",
   "The file is too large. The limit is 300 KB.": "Le fichier est trop volumineux. La limite est de 300 Ko.",
   "Profile picture saved": "Photo de profil enregistrée",
-  "Profile picture removed": "Photo de profil supprimée"
+  "Profile picture removed": "Photo de profil supprimée",
+  "This is already your email address.": "C'est déjà votre adresse e-mail.",
+  "A link was sent less than 2 minutes ago. Please wait before asking for another one.": "Un lien a été envoyé il y a moins de 2 minutes. Veuillez patienter avant d'en demander un autre.",
+  "Open the link we sent to the new address. Your email address changes then.": "Ouvrez le lien envoyé à la nouvelle adresse. Votre adresse e-mail changera à ce moment-là.",
+  "Your email address has been changed. ACMS uses the new one from now on.": "Votre adresse e-mail a été changée. ACMS utilise désormais la nouvelle.",
+  "Confirm your new email address for ACMS": "Confirmez votre nouvelle adresse e-mail pour ACMS",
+  "You asked to use this email address for your ACMS account.": "Vous avez demandé à utiliser cette adresse e-mail pour votre compte ACMS.",
+  "To confirm the change, open this link (it works once, for 24 hours):": "Pour confirmer le changement, ouvrez ce lien (il fonctionne une seule fois, pendant 24 heures) :",
+  "The email address of your ACMS account was changed": "L'adresse e-mail de votre compte ACMS a été changée",
+  "Your ACMS account now uses another email address, so emails no longer come here.": "Votre compte ACMS utilise maintenant une autre adresse e-mail : les e-mails n'arrivent plus ici.",
+  "If you did not do this, tell your System Administrator at once.": "Si ce n'est pas vous, prévenez tout de suite votre administrateur système."
 }

@@ -24,6 +24,11 @@ public interface AppUserRepository extends BaseRepository<AppUser> {
     @Query("SELECT u FROM AppUser u WHERE u.email = :email")
     Optional<AppUser> findAndLockByEmail(@Param("email") String email);
 
+    /** The row stays locked until the transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM AppUser u WHERE u.id = :id")
+    Optional<AppUser> findAndLockById(@Param("id") Long id);
+
     Optional<AppUser> findByFarmerId(Long farmerId);
 
     boolean existsByFarmerId(Long farmerId);

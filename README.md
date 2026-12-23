@@ -215,7 +215,7 @@ The 5 provinces and 30 districts of Rwanda are always present
 Every pull request runs all the tests below by itself on GitHub (`.github/workflows/tests.yml`): backend, web app and
 end-to-end, each in its own job with its own empty database. The result is at the bottom of the pull request.
 
-### Backend (196 tests)
+### Backend (202 tests)
 
 ```powershell
 .\mvnw clean test
@@ -233,6 +233,7 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `LoginLimitTest`, `LoginAttemptLimiterTest` | After 5 wrong passwords from one address, or 20 from all addresses, login waits 15 minutes (429), even for the right password; twelve guesses at the same moment: only 5 are checked (concurrency); a password reset unblocks |
 | `OwnAccountTest` | A user saves, changes or clears their own full name and nothing else; a farmer's name stays the one in the farmer record (422); a one-time password must be replaced first |
 | `AccountDetailsTest` | An administrator corrects a username or email address: the open session goes on, the new address must be confirmed, old links and the old one-time password stop working, duplicates are refused (409) |
+| `EmailChangeTest` | A user changes their own email address: nothing changes until the link is opened; an address in use is refused both times; a new password makes the link useless; one email per 2 minutes |
 | `ProfilePictureTest` | Own picture and a user's picture by the administrator; only a real JPEG of at most 512 pixels is stored; nobody else can see or change it; no old picture stays in the database |
 | `KigaliTimeTest` | "Today" is today in Kigali, whatever the time zone of the server |
 | `AccountScopeTest` | Field Officers and District Agronomists have exactly one district; a farmer has at most one login, even with five requests at the same moment (concurrency); the database refuses both too |
@@ -269,7 +270,7 @@ npm run test:run     # component tests; no backend needed
 npm run lint
 ```
 
-The 54 end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
+The 56 end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
 set-up is in [`frontend/e2e/README.md`](frontend/e2e/README.md).
 
 ---
