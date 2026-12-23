@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as authApi from '../../api/auth'
@@ -153,16 +153,5 @@ describe('AppShell', () => {
     expect(localStorage.getItem('acms.theme')).toBe('dark')
     await user.click(screen.getByRole('button', { name: 'Light mode' }))
     expect(document.documentElement).toHaveAttribute('data-theme', 'light')
-  })
-
-  it('names the photographers in the profile settings, and nowhere else', async () => {
-    logInAs(fieldOfficer)
-    const { router } = renderRoute('/')
-    await screen.findByRole('button', { name: /^Your account/ })
-    expect(screen.queryByText('Photo credits')).not.toBeInTheDocument()
-
-    await act(() => router.navigate('/account'))
-    expect(await screen.findByText('Photo credits')).toBeInTheDocument()
-    expect(screen.getAllByText(/Peace Batuma/)).not.toHaveLength(0)
   })
 })

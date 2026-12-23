@@ -22,10 +22,6 @@ export default {
   Language: 'Langue',
   // components/layout/LazyOutlet.jsx
   'Loading the page': 'Chargement de la page',
-  // components/layout/PhotoCredits.jsx
-  'Photo credits': 'Crédits photo',
-  'From Wikimedia Commons, made smaller:': 'De Wikimedia Commons, réduites :',
-  '{title} by {author} ({licence})': '{title}, par {author} ({licence})',
   // components/layout/Sidebar.jsx
   'Expand menu': 'Développer le menu',
   'Collapse menu': 'Réduire le menu',
@@ -1150,11 +1146,6 @@ export default {
   Insight: 'Analyse',
   Setup: 'Configuration',
   Administration: 'Administration',
-  // photos/photos.js
-  'A hill with terraces': 'Une colline en terrasses',
-  'Maize at sunset': 'Maïs au coucher du soleil',
-  'A harvest celebration': 'Fête de la récolte',
-  'Picking tea in Nyabihu': 'Cueillette du thé à Nyabihu',
   // routes/RequireAuth.jsx
   'Checking your session': 'Vérification de votre session',
   // types/auth.js

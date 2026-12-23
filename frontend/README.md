@@ -39,7 +39,7 @@ src/
   auth/         session and permissions
   components/   shared UI and layout components
   features/     one folder per module
-  photos/       the banner photos, with who took each one (photos.js)
+  photos/       the banner photos, with where each one comes from (photos.js)
   routes/       route table and guards
   test/         test setup
   i18n/         French and Kinyarwanda, and t() which looks a sentence up
@@ -55,7 +55,7 @@ src/
 - **Colours** are tokens in `src/index.css`, one set for light and one for dark mode. Components use only their names
   (`bg-card`, `text-ink`, `text-link` ...), so a new colour is changed in one place. Dark mode follows the device until
   the user presses the button at the bottom of the menu.
-- **Photos** show farming in Rwanda and come from Wikimedia Commons. Their licences ask us to name the photographer:
-  `src/photos/photos.js` holds each photo with its credit, and "Photo credits" at the end of the profile settings lists them.
+- **Photos** show farming in Rwanda and come from Wikimedia Commons. All are CC0, so nobody
+  has to be named: `src/photos/photos.js` holds each photo with where it comes from.
 - **Icons** are copied from [Lucide](https://lucide.dev) (ISC License) into `src/components/ui/icons.jsx`.
 - **Letters** are Plus Jakarta Sans, installed with npm, so the browser asks no other website for them.

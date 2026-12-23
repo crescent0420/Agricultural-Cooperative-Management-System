@@ -22,10 +22,6 @@ export default {
   Language: 'Ururimi',
   // components/layout/LazyOutlet.jsx
   'Loading the page': 'Paji irimo gufunguka',
-  // components/layout/PhotoCredits.jsx
-  'Photo credits': 'Abafotoye',
-  'From Wikimedia Commons, made smaller:': 'Zavuye kuri Wikimedia Commons, zagabanyijwe:',
-  '{title} by {author} ({licence})': '{title}, yafashwe na {author} ({licence})',
   // components/layout/Sidebar.jsx
   'Expand menu': 'Kwagura menu',
   'Collapse menu': 'Kugabanya menu',
@@ -1148,11 +1144,6 @@ export default {
   Insight: 'Isesengura',
   Setup: 'Igenamiterere',
   Administration: 'Ubuyobozi',
-  // photos/photos.js
-  'A hill with terraces': 'Umusozi uriho amaterasi',
-  'Maize at sunset': 'Ibigori izuba rirenga',
-  'A harvest celebration': "Umunsi mukuru w'umusaruro",
-  'Picking tea in Nyabihu': 'Gusarura icyayi i Nyabihu',
   // routes/RequireAuth.jsx
   'Checking your session': 'Hagenzurwa ko winjiye',
   // types/auth.js

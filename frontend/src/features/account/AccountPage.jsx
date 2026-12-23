@@ -6,7 +6,6 @@ import { useAuth } from '../../auth/useAuth'
 import { Avatar } from '../../components/layout/Avatar'
 import { LanguageSelect } from '../../components/layout/LanguageSelect'
 import { PageHeader } from '../../components/layout/PageHeader'
-import { PhotoCredits } from '../../components/layout/PhotoCredits'
 import { useRoleLine } from '../../components/layout/useRoleLine'
 import { useToast } from '../../components/toast/useToast'
 import { Alert } from '../../components/ui/Alert'
@@ -145,10 +144,6 @@ export function AccountPage() {
             </Select>
           </div>
         </Section>
-
-        <div className="text-sm text-muted">
-          <PhotoCredits />
-        </div>
       </div>
     </div>
   )
