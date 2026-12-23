@@ -56,6 +56,6 @@ src/
   (`bg-card`, `text-ink`, `text-link` ...), so a new colour is changed in one place. Dark mode follows the device until
   the user presses the button at the bottom of the menu.
 - **Photos** show farming in Rwanda and come from Wikimedia Commons. Their licences ask us to name the photographer:
-  `src/photos/photos.js` holds each photo with its credit, and "Photo credits" at the bottom of every page lists them.
+  `src/photos/photos.js` holds each photo with its credit, and "Photo credits" at the end of the profile settings lists them.
 - **Icons** are copied from [Lucide](https://lucide.dev) (ISC License) into `src/components/ui/icons.jsx`.
 - **Letters** are Plus Jakarta Sans, installed with npm, so the browser asks no other website for them.

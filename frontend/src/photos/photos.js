@@ -9,8 +9,9 @@ const CC0 = { name: 'CC0', url: 'https://creativecommons.org/publicdomain/zero/1
 const commons = (file) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replaceAll(' ', '_'))}`
 
 /**
- * Photos of farming in Rwanda, from Wikimedia Commons, made smaller. Their licences ask us to name who took them,
- * so PhotoCredits lists every photo here: add a photo and its credit together.
+ * Photos of farming in Rwanda, from Wikimedia Commons, made smaller. The CC BY-SA licence asks us to name who took
+ * them, so PhotoCredits (at the end of the profile settings) lists every photo here: add a photo and its credit
+ * together. The login page, where nobody can open the credits yet, only shows a CC0 photo, which asks for none.
  * `position` is the part that stays in view when a banner cuts the photo.
  */
 export const PHOTOS = {

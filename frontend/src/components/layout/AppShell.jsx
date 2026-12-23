@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { LazyOutlet } from './LazyOutlet'
-import { PhotoCredits } from './PhotoCredits'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 import { t } from '../../i18n/i18n'
@@ -83,9 +82,6 @@ export function AppShell() {
           <main id="main" className="mx-auto w-full max-w-7xl flex-1 scroll-mt-15 px-4 py-6 sm:px-6 lg:px-8">
             <LazyOutlet />
           </main>
-          <footer className="mx-auto w-full max-w-7xl px-4 pb-6 text-sm text-muted sm:px-6 lg:px-8 print:hidden">
-            <PhotoCredits />
-          </footer>
         </div>
       </div>
     </div>
