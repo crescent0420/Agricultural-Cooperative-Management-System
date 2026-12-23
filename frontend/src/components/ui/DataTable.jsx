@@ -1,5 +1,6 @@
 import { Alert } from './Alert'
 import { Spinner } from './Spinner'
+import { t } from '../../i18n/i18n'
 
 /**
  * One column of a DataTable.
@@ -51,7 +52,7 @@ export function DataTable({ caption, columns, rows, rowKey, loading, error, empt
           {loading ? (
             <tr>
               <td colSpan={columns.length} className="px-4 py-8 text-center text-link">
-                <Spinner label="Loading" />
+                <Spinner label={t('Loading')} />
               </td>
             </tr>
           ) : !rows || rows.length === 0 ? (

@@ -4,6 +4,7 @@ import { DataTable } from '../../components/ui/DataTable'
 import { Pagination } from '../../components/ui/Pagination'
 import { usePagedList } from '../../hooks/usePagedList'
 import { formatDate } from '../../utils/format'
+import { t } from '../../i18n/i18n'
 
 /** The fields GET /api/farmers/{id}/trainings can sort by (FarmerTrainingService.SORTABLE_FIELDS). */
 const SORTABLE = ['id', 'completedOn', 'recordedAt']
@@ -20,16 +21,16 @@ export function TrainingRecordsTable({ farmerId }) {
   return (
     <>
       <DataTable
-        caption="Completed trainings"
+        caption={t('Completed trainings')}
         columns={[
-          { header: 'Training', cell: (r) => <span className="font-medium">{r.trainingName}</span> },
-          { header: 'Completed on', sortField: 'completedOn', cell: (r) => formatDate(r.completedOn) },
+          { header: t('Training'), cell: (r) => <span className="font-medium">{r.trainingName}</span> },
+          { header: t('Completed on'), sortField: 'completedOn', cell: (r) => formatDate(r.completedOn) },
         ]}
         rows={records.data?.content}
         rowKey={(r) => r.id}
         loading={records.isPending}
         error={records.error}
-        emptyMessage="No completed trainings recorded yet."
+        emptyMessage={t('No completed trainings recorded yet.')}
         sort={list.params}
         onSort={list.toggleSort}
       />

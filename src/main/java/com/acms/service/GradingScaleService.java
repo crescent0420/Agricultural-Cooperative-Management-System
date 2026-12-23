@@ -54,11 +54,11 @@ public class GradingScaleService extends BaseService {
         boolean startsAtZero = false;
         for (GradingBandDto band : bands) {
             if (!grades.add(band.grade().trim().toUpperCase(Locale.ROOT))) {
-                throw new BadRequestException("Grade '" + band.grade().trim() + "' appears twice.");
+                throw new BadRequestException("Grade '{0}' appears twice.", band.grade().trim());
             }
             // stripTrailingZeros: 70 and 70.00 are the same minimum.
             if (!minimums.add(band.minScore().stripTrailingZeros())) {
-                throw new BadRequestException("Two bands have the same minScore " + band.minScore() + ".");
+                throw new BadRequestException("Two bands have the same minScore {0}.", band.minScore());
             }
             startsAtZero |= band.minScore().signum() == 0;
         }

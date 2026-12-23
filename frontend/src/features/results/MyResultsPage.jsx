@@ -7,6 +7,7 @@ import { Pagination } from '../../components/ui/Pagination'
 import { usePagedList } from '../../hooks/usePagedList'
 import { formatDateTime } from '../../utils/format'
 import { RESULT_SORTABLE, scoreText } from './resultFields'
+import { t } from '../../i18n/i18n'
 
 /** /my/results: the farmer's own published results (URD FR-RES-07). The backend never returns the others. */
 export function MyResultsPage() {
@@ -20,35 +21,35 @@ export function MyResultsPage() {
     <>
       <PageHeader
         photo="tea"
-        title="My results"
-        description="Your published season results, with their quality grade."
+        title={t('My results')}
+        description={t('Your published season results, with their quality grade.')}
       />
       <DataTable
-        caption="My results"
+        caption={t('My results')}
         columns={[
           {
-            header: 'Programme',
+            header: t('Programme'),
             cell: (r) => (
               <Link to={`/results/${r.id}`} className="font-medium text-link hover:underline">
                 {r.programmeName}
               </Link>
             ),
           },
-          { header: 'Season', cell: (r) => r.seasonName },
+          { header: t('Season'), cell: (r) => r.seasonName },
           {
-            header: 'Final score',
+            header: t('Final score'),
             sortField: 'finalScore',
             className: 'text-right',
             cell: (r) => scoreText(r.finalScore),
           },
-          { header: 'Grade', cell: (r) => <span className="font-semibold">{r.grade ?? '—'}</span> },
-          { header: 'Published', cell: (r) => formatDateTime(r.publishedAt) },
+          { header: t('Grade'), cell: (r) => <span className="font-semibold">{r.grade ?? '—'}</span> },
+          { header: t('Published'), cell: (r) => formatDateTime(r.publishedAt) },
         ]}
         rows={results.data?.content}
         rowKey={(r) => r.id}
         loading={results.isPending}
         error={results.error}
-        emptyMessage="No published results yet. They appear here once the District Agronomist approves them."
+        emptyMessage={t('No published results yet. They appear here once the District Agronomist approves them.')}
         sort={list.params}
         onSort={list.toggleSort}
       />

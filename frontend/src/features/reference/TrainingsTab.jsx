@@ -8,6 +8,7 @@ import { DataTable } from '../../components/ui/DataTable'
 import { Pagination } from '../../components/ui/Pagination'
 import { usePagedList } from '../../hooks/usePagedList'
 import { NameDialog } from './NameDialog'
+import { t } from '../../i18n/i18n'
 
 const SORTABLE = ['id', 'name', 'createdAt']
 
@@ -28,31 +29,33 @@ export function TrainingsTab() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['trainings'] })
   const create = useMutation({
     mutationFn: (name) => createTraining(name),
-    onSuccess: async (t) => {
+    onSuccess: async (training) => {
       await refresh()
-      toast.success(`Training ${t.name} created`)
+      toast.success(t('Training {name} created', { name: training.name }))
     },
   })
   const rename = useMutation({
     mutationFn: ({ id, name }) => renameTraining(id, name),
-    onSuccess: async (t) => {
+    onSuccess: async (training) => {
       await refresh()
-      toast.success(`Training renamed to ${t.name}`)
+      toast.success(t('Training renamed to {name}', { name: training.name }))
     },
   })
 
-  const columns = [{ header: 'Name', sortField: 'name', cell: (t) => <span className="font-medium">{t.name}</span> }]
+  const columns = [
+    { header: t('Name'), sortField: 'name', cell: (training) => <span className="font-medium">{training.name}</span> },
+  ]
   if (canManage) {
     columns.push({
-      header: 'Actions',
+      header: t('Actions'),
       className: 'text-right',
-      cell: (t) => (
+      cell: (training) => (
         <Button
           variant="link"
-          onClick={() => setDialog({ mode: 'rename', training: t })}
-          aria-label={`Rename ${t.name}`}
+          onClick={() => setDialog({ mode: 'rename', training: training })}
+          aria-label={t('Rename {name}', { name: training.name })}
         >
-          Rename
+          {t('Rename')}
         </Button>
       ),
     })
@@ -62,25 +65,25 @@ export function TrainingsTab() {
     <>
       {canManage && (
         <div className="mb-4 flex justify-end">
-          <Button onClick={() => setDialog({ mode: 'create' })}>New training</Button>
+          <Button onClick={() => setDialog({ mode: 'create' })}>{t('New training')}</Button>
         </div>
       )}
       <DataTable
-        caption="Trainings"
+        caption={t('Trainings')}
         columns={columns}
         rows={trainings.data?.content}
-        rowKey={(t) => t.id}
+        rowKey={(training) => training.id}
         loading={trainings.isPending}
         error={trainings.error}
-        emptyMessage="No trainings yet."
+        emptyMessage={t('No trainings yet.')}
         sort={list.params}
         onSort={list.toggleSort}
       />
       <Pagination page={trainings.data} onPage={list.setPage} onSize={list.setSize} />
       {dialog?.mode === 'create' && (
         <NameDialog
-          title="New training"
-          submitLabel="Create"
+          title={t('New training')}
+          submitLabel={t('Create')}
           maxLength={150}
           onSubmit={({ name }) => create.mutateAsync(name)}
           onClose={() => setDialog(null)}
@@ -88,8 +91,8 @@ export function TrainingsTab() {
       )}
       {dialog?.mode === 'rename' && (
         <NameDialog
-          title={`Rename ${dialog.training.name}`}
-          submitLabel="Save"
+          title={t('Rename {name}', { name: dialog.training.name })}
+          submitLabel={t('Save')}
           maxLength={150}
           initial={{ name: dialog.training.name }}
           onSubmit={({ name }) => rename.mutateAsync({ id: dialog.training.id, name })}

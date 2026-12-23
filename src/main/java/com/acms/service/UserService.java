@@ -53,10 +53,10 @@ public class UserService extends BaseService {
         String username = request.username();
         String email = AccountOnboardingService.normaliseEmail(request.email());
         if (appUserRepository.existsByUsername(username)) {
-            throw new ConflictException("Username is already in use.");
+            throw ConflictException.onField("username", "Username is already in use.");
         }
         if (appUserRepository.existsByEmail(email)) {
-            throw new ConflictException("Email address is already in use.");
+            throw ConflictException.onField("email", "Email address is already in use.");
         }
 
         Scope scope = resolveScope(request.role(), request.districtId(), request.farmerId(), null);
@@ -205,7 +205,7 @@ public class UserService extends BaseService {
                 appUserRepository.findByFarmerId(farmer.getId())
                         .filter(existing -> !existing.getId().equals(currentUserId))
                         .ifPresent(existing -> {
-                            throw new ConflictException("This farmer already has a login account.");
+                            throw ConflictException.onField("farmerId", "This farmer already has a login account.");
                         });
                 yield new Scope(null, farmer);
             }

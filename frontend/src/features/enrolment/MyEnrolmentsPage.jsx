@@ -9,13 +9,14 @@ import { DataTable } from '../../components/ui/DataTable'
 import { Pagination } from '../../components/ui/Pagination'
 import { Select } from '../../components/ui/Select'
 import { usePagedList } from '../../hooks/usePagedList'
-import { formatDateTime } from '../../utils/format'
+import { formatDateTime, formatAmount } from '../../utils/format'
 import { SeasonFilter } from '../offerings/SeasonFilter'
 import { GetPermitDialog } from '../permits/GetPermitDialog'
 import { CancelEnrolmentDialog } from './CancelEnrolmentDialog'
 import { EnrolmentStatusBadge } from './EnrolmentStatusBadge'
 import { ENROLMENT_SORTABLE } from './enrolmentFields'
 import { useCancelEnrolment } from './useCancelEnrolment'
+import { t } from '../../i18n/i18n'
 
 /** /my/enrolments: the farmer's own enrolments, by season and status; cancel (URD FR-ENR-03, FR-ENR-04). */
 export function MyEnrolmentsPage() {
@@ -35,24 +36,28 @@ export function MyEnrolmentsPage() {
 
   const columns = [
     {
-      header: 'Programme',
+      header: t('Programme'),
       cell: (e) => (
         <Link to={`/enrolments/${e.id}`} className="font-medium text-link hover:underline">
           {e.programmeName}
         </Link>
       ),
     },
-    { header: 'Season', cell: (e) => e.seasonName },
-    { header: 'Hectares', className: 'text-right', cell: (e) => e.hectares },
-    { header: 'Status', sortField: 'status', cell: (e) => <EnrolmentStatusBadge status={e.status} /> },
-    { header: 'Enrolled', sortField: 'enrolledAt', cell: (e) => formatDateTime(e.enrolledAt) },
+    { header: t('Season'), cell: (e) => e.seasonName },
+    { header: t('Hectares'), className: 'text-right', cell: (e) => formatAmount(e.hectares) },
+    { header: t('Status'), sortField: 'status', cell: (e) => <EnrolmentStatusBadge status={e.status} /> },
+    { header: t('Enrolled'), sortField: 'enrolledAt', cell: (e) => formatDateTime(e.enrolledAt) },
     {
-      header: 'Cancelled',
+      header: t('Cancelled'),
       cell: (e) =>
         e.status === 'CANCELLED' ? (
           <span>
             {formatDateTime(e.cancelledAt)}
-            {e.cancellationReason && <span className="block text-xs text-muted">Reason: {e.cancellationReason}</span>}
+            {e.cancellationReason && (
+              <span className="block text-xs text-muted">
+                {t('Reason: {cancellationReason}', { cancellationReason: e.cancellationReason })}
+              </span>
+            )}
           </span>
         ) : (
           '—'
@@ -61,7 +66,7 @@ export function MyEnrolmentsPage() {
   ]
   if (hasPermission('ENROLMENT_CANCEL') || hasPermission('PERMIT_GENERATE')) {
     columns.push({
-      header: 'Actions',
+      header: t('Actions'),
       className: 'text-right',
       cell: (e) =>
         e.status === 'ENROLLED' && (
@@ -70,14 +75,18 @@ export function MyEnrolmentsPage() {
               <Button
                 variant="link"
                 onClick={() => setPermitFor(e)}
-                aria-label={`Get the permit for ${e.programmeName}`}
+                aria-label={t('Get the permit for {programmeName}', { programmeName: e.programmeName })}
               >
-                Get permit
+                {t('Get permit')}
               </Button>
             )}
             {hasPermission('ENROLMENT_CANCEL') && (
-              <Button variant="link" onClick={() => setCancelling(e)} aria-label={`Cancel ${e.programmeName}`}>
-                Cancel
+              <Button
+                variant="link"
+                onClick={() => setCancelling(e)}
+                aria-label={t('Cancel {programmeName}', { programmeName: e.programmeName })}
+              >
+                {t('Cancel')}
               </Button>
             )}
           </span>
@@ -89,26 +98,28 @@ export function MyEnrolmentsPage() {
     <>
       <PageHeader
         photo="maize"
-        title="My enrolments"
-        description="The crop programmes you are enrolled in, season by season."
+        title={t('My enrolments')}
+        description={t('The crop programmes you are enrolled in, season by season.')}
       />
       <div className="mb-4 grid max-w-xl gap-3 sm:grid-cols-2">
         <SeasonFilter value={seasonId} onChange={(v) => list.setFilter('seasonId', v)} />
-        <Select label="Status" value={status} onChange={(e) => list.setFilter('status', e.target.value)}>
-          <option value="">All</option>
-          <option value="ENROLLED">Enrolled</option>
-          <option value="CANCELLED">Cancelled</option>
+        <Select label={t('Status')} value={status} onChange={(e) => list.setFilter('status', e.target.value)}>
+          <option value="">{t('All')}</option>
+          <option value="ENROLLED">{t('Enrolled')}</option>
+          <option value="CANCELLED">{t('Cancelled')}</option>
         </Select>
       </div>
       <DataTable
-        caption="My enrolments"
+        caption={t('My enrolments')}
         columns={columns}
         rows={enrolments.data?.content}
         rowKey={(e) => e.id}
         loading={enrolments.isPending}
         error={enrolments.error}
         emptyMessage={
-          seasonId || status ? 'No enrolments match these filters.' : 'You have not enrolled in any programme yet.'
+          seasonId || status
+            ? t('No enrolments match these filters.')
+            : t('You have not enrolled in any programme yet.')
         }
         sort={list.params}
         onSort={list.toggleSort}

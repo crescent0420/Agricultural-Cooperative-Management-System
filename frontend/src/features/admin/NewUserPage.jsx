@@ -12,6 +12,7 @@ import { TextField } from '../../components/ui/TextField'
 import { applyFieldErrors } from '../../utils/formErrors'
 import { conflictField, EMAIL_RULES, scopeFields, USERNAME_RULES } from './accountRules'
 import { AccountRoleFields } from './AccountRoleFields'
+import { t } from '../../i18n/i18n'
 
 const FIELDS = ['username', 'email', 'role', 'districtId', 'farmerId']
 
@@ -39,11 +40,16 @@ export function NewUserPage() {
         ...scopeFields(values.role, values.districtId, values.farmer),
       })
       await queryClient.invalidateQueries({ queryKey: ['users'] })
-      toast.success(`Account ${user.username} created. A one-time password was emailed to ${user.email}.`)
+      toast.success(
+        t('Account {username} created. A one-time password was emailed to {email}.', {
+          username: user.username,
+          email: user.email,
+        }),
+      )
       navigate(`/admin/users/${user.id}`)
     } catch (error) {
       const apiError = toApiError(error)
-      const field = apiError.status === 409 ? conflictField(apiError.message) : null
+      const field = conflictField(apiError)
       if (field) setError(field, { message: apiError.message })
       else if (!applyFieldErrors(apiError, setError, FIELDS)) setFailure(apiError)
     }
@@ -52,11 +58,13 @@ export function NewUserPage() {
   return (
     <>
       <Link to="/admin/users" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
-        ← Users
+        {t('← Users')}
       </Link>
       <PageHeader
-        title="Create account"
-        description="The system generates a one-time password and emails it; the user must change it at first login."
+        title={t('Create account')}
+        description={t(
+          'The system generates a one-time password and emails it; the user must change it at first login.',
+        )}
       />
       <form
         onSubmit={submit}
@@ -66,17 +74,17 @@ export function NewUserPage() {
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
-            label="Username"
+            label={t('Username')}
             autoComplete="off"
-            hint="Lowercase letters, digits, dot, underscore or hyphen."
+            hint={t('Lowercase letters, digits, dot, underscore or hyphen.')}
             error={errors.username?.message}
             {...register('username', USERNAME_RULES)}
           />
           <TextField
-            label="Email"
+            label={t('Email')}
             type="email"
             autoComplete="off"
-            hint="The one-time password is sent here."
+            hint={t('The one-time password is sent here.')}
             error={errors.email?.message}
             {...register('email', EMAIL_RULES)}
           />
@@ -84,10 +92,10 @@ export function NewUserPage() {
         <AccountRoleFields register={register} control={control} errors={errors} />
         <div className="flex gap-2 pt-2">
           <Button type="submit" loading={isSubmitting}>
-            Create account
+            {t('Create account')}
           </Button>
           <Button variant="secondary" onClick={() => navigate('/admin/users')} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
         </div>
       </form>

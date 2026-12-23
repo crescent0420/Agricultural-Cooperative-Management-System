@@ -67,18 +67,18 @@ public class ProgrammeOfferingService extends BaseService {
     public ProgrammeOfferingResponse create(ProgrammeOfferingRequest request) {
         CropProgramme programme = programmeRepository.findById(request.programmeId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Programme with id " + request.programmeId() + " was not found."));
+                        "Programme with id {0} was not found.", request.programmeId()));
         Season season = seasonRepository.findById(request.seasonId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Season with id " + request.seasonId() + " was not found."));
+                        "Season with id {0} was not found.", request.seasonId()));
         AppUser fieldOfficer = findUser(request.fieldOfficerId());
 
         requireSeasonNotEnded(season);
         requireFieldOfficerOfDistrict(fieldOfficer, programme);
         requireFitsSeasonLandLimit(request.hectaresPerParticipant(), season);
         if (offeringRepository.existsByProgrammeIdAndSeasonId(programme.getId(), season.getId())) {
-            throw new ConflictException("Programme '" + programme.getName()
-                    + "' is already offered in season '" + season.getName() + "'.");
+            throw new ConflictException(
+                    "Programme '{0}' is already offered in season '{1}'.", programme.getName(), season.getName());
         }
 
         // saveAndFlush: write now, so that if two registrars create the same offering at the same moment,
@@ -113,8 +113,9 @@ public class ProgrammeOfferingService extends BaseService {
         requireFitsSeasonLandLimit(request.hectaresPerParticipant(), season);
 
         if (request.maxParticipants() < offering.getEnrolledCount()) {
-            throw new ConflictException("maxParticipants cannot be " + request.maxParticipants() + ": "
-                    + offering.getEnrolledCount() + " farmers are already enrolled.");
+            throw new ConflictException(
+                    "maxParticipants cannot be {0}: {1} farmers are already enrolled.",
+                    request.maxParticipants(), offering.getEnrolledCount());
         }
         boolean hectaresChanged = request.hectaresPerParticipant().compareTo(offering.getHectaresPerParticipant()) != 0;
         if (hectaresChanged && offering.hasEnrolments()) {
@@ -186,31 +187,33 @@ public class ProgrammeOfferingService extends BaseService {
 
     private void requireSeasonNotEnded(Season season) {
         if (season.hasEnded(LocalDate.now(clock))) {
-            throw new BusinessRuleException("Season '" + season.getName() + "' ended on " + season.getEndsOn()
-                    + "; its offerings can no longer be created or changed.");
+            throw new BusinessRuleException(
+                    "Season '{0}' ended on {1}; its offerings can no longer be created or changed.",
+                    season.getName(), season.getEndsOn());
         }
     }
 
     private void requireFieldOfficerOfDistrict(AppUser user, CropProgramme programme) {
         if (user.getRole() != Role.FIELD_OFFICER) {
-            throw new BusinessRuleException("User '" + user.getUsername() + "' is not a Field Officer.");
+            throw new BusinessRuleException("User '{0}' is not a Field Officer.", user.getUsername());
         }
         if (!user.isEnabled()) {
-            throw new BusinessRuleException("Field Officer '" + user.getUsername() + "' is disabled.");
+            throw new BusinessRuleException("Field Officer '{0}' is disabled.", user.getUsername());
         }
         Long programmeDistrictId = programme.getDistrict().getId();
         if (user.getDistrict() == null || !user.getDistrict().getId().equals(programmeDistrictId)) {
-            throw new BusinessRuleException("Field Officer '" + user.getUsername()
-                    + "' does not belong to district " + programme.getDistrict().getName()
-                    + ", which runs programme '" + programme.getName() + "'.");
+            throw new BusinessRuleException(
+                    "Field Officer '{0}' does not belong to district {1}, which runs programme '{2}'.",
+                    user.getUsername(), programme.getDistrict().getName(), programme.getName());
         }
     }
 
     /** If one participant's land were bigger than the season's limit, nobody could ever enrol. */
     private void requireFitsSeasonLandLimit(BigDecimal hectaresPerParticipant, Season season) {
         if (hectaresPerParticipant.compareTo(season.getMaxLandHectares()) > 0) {
-            throw new BusinessRuleException("hectaresPerParticipant (" + hectaresPerParticipant
-                    + ") is larger than the season's land limit per farmer (" + season.getMaxLandHectares() + ").");
+            throw new BusinessRuleException(
+                    "hectaresPerParticipant ({0}) is larger than the season's land limit per farmer ({1}).",
+                    hectaresPerParticipant, season.getMaxLandHectares());
         }
     }
 
@@ -235,7 +238,7 @@ public class ProgrammeOfferingService extends BaseService {
 
     private AppUser findUser(Long userId) {
         return appUserRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User with id " + userId + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User with id {0} was not found.", userId));
     }
 
     private static String describe(ProgrammeOffering offering) {
@@ -251,6 +254,6 @@ public class ProgrammeOfferingService extends BaseService {
     }
 
     private static ResourceNotFoundException notFound(Long offeringId) {
-        return new ResourceNotFoundException("Programme offering with id " + offeringId + " was not found.");
+        return new ResourceNotFoundException("Programme offering with id {0} was not found.", offeringId);
     }
 }

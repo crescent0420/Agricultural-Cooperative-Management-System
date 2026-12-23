@@ -1,6 +1,8 @@
+import { LanguageSelect } from '../../components/layout/LanguageSelect'
 import { Logo } from '../../components/layout/Logo'
 import { PhotoCredits } from '../../components/layout/PhotoCredits'
 import { PHOTOS } from '../../photos/photos'
+import { t } from '../../i18n/i18n'
 
 /** Two halves on wide screens (a photo under the green fade + the form), one column on a phone. */
 export function AuthLayout({ title, intro, children }) {
@@ -18,22 +20,26 @@ export function AuthLayout({ title, intro, children }) {
             <Logo className="size-10" onGreen />
             <div>
               <p className="text-lg font-bold">ACMS</p>
-              <p className="text-sm">Agricultural Cooperative Management System</p>
+              <p className="text-sm">{t('Agricultural Cooperative Management System')}</p>
             </div>
           </div>
           <div className="lg:mb-auto lg:pt-[5vh]">
             <p className="max-w-lg text-2xl leading-tight font-bold text-balance lg:text-[2.75rem]">
-              Every farmer, every season, in one place
+              {t('Every farmer, every season, in one place')}
             </p>
             <p className="mt-4 hidden max-w-md lg:block">
-              For the Rwanda Cooperative Union: farmer registration, seasonal enrolment, field inspections,
-              contributions and collection permits.
+              {t(
+                'For the Rwanda Cooperative Union: farmer registration, seasonal enrolment, field inspections, contributions and collection permits.',
+              )}
             </p>
           </div>
         </div>
       </aside>
 
       <div className="flex flex-1 flex-col px-4 sm:px-8">
+        <div className="mt-3 flex justify-end">
+          <LanguageSelect className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-active has-focus-visible:outline-2 has-focus-visible:outline-ink" />
+        </div>
         <main className="flex flex-1 items-start justify-center py-10 lg:items-center">
           <div className="w-full max-w-md">
             <h1 className="text-2xl font-bold text-ink md:text-3xl">{title}</h1>

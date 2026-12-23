@@ -11,6 +11,7 @@ import { DistrictFilter } from './DistrictFilter'
 import { useDistrictScope } from './useDistrictScope'
 import { NameDialog } from './NameDialog'
 import { useDistrictOptions } from './useReferenceOptions'
+import { t } from '../../i18n/i18n'
 
 const SORTABLE = ['id', 'name', 'createdAt']
 
@@ -36,32 +37,32 @@ export function CooperativesTab() {
     mutationFn: ({ name, districtId }) => createCooperative(name, districtId),
     onSuccess: async (c) => {
       await refresh()
-      toast.success(`Cooperative ${c.name} created`)
+      toast.success(t('Cooperative {name} created', { name: c.name }))
     },
   })
   const rename = useMutation({
     mutationFn: ({ id, name }) => renameCooperative(id, name),
     onSuccess: async (c) => {
       await refresh()
-      toast.success(`Cooperative renamed to ${c.name}`)
+      toast.success(t('Cooperative renamed to {name}', { name: c.name }))
     },
   })
 
   const columns = [
-    { header: 'Name', sortField: 'name', cell: (c) => <span className="font-medium">{c.name}</span> },
-    { header: 'District', cell: (c) => c.districtName },
+    { header: t('Name'), sortField: 'name', cell: (c) => <span className="font-medium">{c.name}</span> },
+    { header: t('District'), cell: (c) => c.districtName },
   ]
   if (canManage) {
     columns.push({
-      header: 'Actions',
+      header: t('Actions'),
       className: 'text-right',
       cell: (c) => (
         <Button
           variant="link"
           onClick={() => setDialog({ mode: 'rename', cooperative: c })}
-          aria-label={`Rename ${c.name}`}
+          aria-label={t('Rename {name}', { name: c.name })}
         >
-          Rename
+          {t('Rename')}
         </Button>
       ),
     })
@@ -75,16 +76,16 @@ export function CooperativesTab() {
           onChange={(v) => list.setFilter('districtId', v)}
           districts={districts.data?.content}
         />
-        {canManage && <Button onClick={() => setDialog({ mode: 'create' })}>New cooperative</Button>}
+        {canManage && <Button onClick={() => setDialog({ mode: 'create' })}>{t('New cooperative')}</Button>}
       </div>
       <DataTable
-        caption="Cooperatives"
+        caption={t('Cooperatives')}
         columns={columns}
         rows={cooperatives.data?.content}
         rowKey={(c) => c.id}
         loading={cooperatives.isPending}
         error={cooperatives.error}
-        emptyMessage="No cooperatives yet in this district."
+        emptyMessage={t('No cooperatives yet in this district.')}
         sort={list.params}
         onSort={list.toggleSort}
       />
@@ -92,8 +93,8 @@ export function CooperativesTab() {
 
       {dialog?.mode === 'create' && (
         <NameDialog
-          title="New cooperative"
-          submitLabel="Create"
+          title={t('New cooperative')}
+          submitLabel={t('Create')}
           maxLength={150}
           initial={{ districtId: districtFilter }}
           districts={districts.data?.content ?? []}
@@ -103,8 +104,8 @@ export function CooperativesTab() {
       )}
       {dialog?.mode === 'rename' && (
         <NameDialog
-          title={`Rename ${dialog.cooperative.name}`}
-          submitLabel="Save"
+          title={t('Rename {name}', { name: dialog.cooperative.name })}
+          submitLabel={t('Save')}
           maxLength={150}
           initial={{ name: dialog.cooperative.name }}
           onSubmit={({ name }) => rename.mutateAsync({ id: dialog.cooperative.id, name })}

@@ -18,6 +18,7 @@ import { humanize } from '../admin/accountRules'
 import { CardList, DashboardCard, Figure, Figures } from './DashboardCard'
 import { OpenSeasonsCard } from './OpenSeasonsCard'
 import { NEWEST_OFFERINGS, OFFERING_LIMIT, useResultCounts } from './dashboardQueries'
+import { t } from '../../i18n/i18n'
 
 /** Offerings with results of one status waiting, and their total (decision D1). */
 function WaitingResults({ title, offerings, status, linkLabel, empty, what }) {
@@ -45,7 +46,10 @@ function WaitingResults({ title, offerings, status, linkLabel, empty, what }) {
             {waiting.length > 0 && <p className="text-xs text-muted">{linkLabel}</p>}
             {more && (
               <p className="text-xs text-muted">
-                Only the {OFFERING_LIMIT} newest of {offerings.data.totalElements} offerings are checked.
+                {t('Only the {limit} newest of {total} offerings are checked.', {
+                  limit: OFFERING_LIMIT,
+                  total: offerings.data.totalElements,
+                })}
               </p>
             )}
           </div>
@@ -63,10 +67,15 @@ export function FieldOfficerDashboard() {
   })
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      <DashboardCard title="My offerings" query={offerings} to="/offerings/mine" linkLabel="Open my offerings">
+      <DashboardCard
+        title={t('My offerings')}
+        query={offerings}
+        to="/offerings/mine"
+        linkLabel={t('Open my offerings')}
+      >
         {(page) => (
           <CardList
-            empty="No offering is assigned to you."
+            empty={t('No offering is assigned to you.')}
             rows={page.content.slice(0, 6).map((o) => ({
               key: o.id,
               main: `${o.programmeName} · ${o.seasonName}`,
@@ -76,7 +85,7 @@ export function FieldOfficerDashboard() {
                   <span className="font-semibold text-ink">
                     {o.enrolledCount} / {o.maxParticipants}
                   </span>
-                  <span className="block text-xs text-muted">enrolled</span>
+                  <span className="block text-xs text-muted">{t('enrolled')}</span>
                 </span>
               ),
             }))}
@@ -84,16 +93,16 @@ export function FieldOfficerDashboard() {
         )}
       </DashboardCard>
       <WaitingResults
-        title="Results still in draft"
+        title={t('Results still in draft')}
         offerings={offerings}
         status="DRAFT"
-        what="draft results to finish and submit"
-        empty="No draft results: every result is submitted."
-        linkLabel="Open an offering to enter scores and submit."
+        what={t('draft results to finish and submit')}
+        empty={t('No draft results: every result is submitted.')}
+        linkLabel={t('Open an offering to enter scores and submit.')}
       />
-      <DashboardCard title="Collection permits" to="/permits/verify" linkLabel="Verify a permit">
+      <DashboardCard title={t('Collection permits')} to="/permits/verify" linkLabel={t('Verify a permit')}>
         <p className="text-sm text-muted">
-          At input distribution, check a farmer’s permit number before handing over inputs.
+          {t('At input distribution, check a farmer’s permit number before handing over inputs.')}
         </p>
       </DashboardCard>
     </div>
@@ -114,20 +123,25 @@ export function AgronomistDashboard() {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <WaitingResults
-        title="Waiting for your approval"
+        title={t('Waiting for your approval')}
         offerings={offerings}
         status="SUBMITTED"
-        what="submitted results to approve or return"
-        empty="Nothing is waiting for approval."
-        linkLabel="Open an offering's results to approve or return them."
+        what={t('submitted results to approve or return')}
+        empty={t('Nothing is waiting for approval.')}
+        linkLabel={t("Open an offering's results to approve or return them.")}
       />
-      <DashboardCard title="Grades in your district" query={grades} to="/reports/grades" linkLabel="Open the report">
+      <DashboardCard
+        title={t('Grades in your district')}
+        query={grades}
+        to="/reports/grades"
+        linkLabel={t('Open the report')}
+      >
         {({ totals }) => (
           <div className="space-y-3">
             <Figures>
-              <Figure label="Published results" value={formatCount(totals.published)} />
-              <Figure label="Not yet published" value={formatCount(totals.notYetPublished)} />
-              <Figure label="Average final score" value={formatAmount(totals.averageFinalScore)} />
+              <Figure label={t('Published results')} value={formatCount(totals.published)} />
+              <Figure label={t('Not yet published')} value={formatCount(totals.notYetPublished)} />
+              <Figure label={t('Average final score')} value={formatAmount(totals.averageFinalScore)} />
             </Figures>
             {totals.published > 0 && (
               <p className="text-sm text-muted">
@@ -158,30 +172,39 @@ export function RegistrarDashboard() {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <OpenSeasonsCard />
-      <DashboardCard title="Farmers" query={farmers} to="/reports/farmers" linkLabel="Open the report">
-        {({ totals: t }) => (
+      <DashboardCard title={t('Farmers')} query={farmers} to="/reports/farmers" linkLabel={t('Open the report')}>
+        {({ totals }) => (
           <Figures>
-            <Figure label="Farmers" value={formatCount(t.total)} sub={`${formatCount(t.cooperatives)} cooperatives`} />
-            <Figure label="Active" value={formatCount(t.active)} />
-            <Figure label="Suspended" value={formatCount(t.suspended)} />
-            <Figure label="Withdrawn" value={formatCount(t.withdrawn)} />
-            <Figure label="Retired" value={formatCount(t.retired)} />
+            <Figure
+              label={t('Farmers')}
+              value={formatCount(totals.total)}
+              sub={t('{cooperatives} cooperatives', { cooperatives: formatCount(totals.cooperatives) })}
+            />
+            <Figure label={t('Active')} value={formatCount(totals.active)} />
+            <Figure label={t('Suspended')} value={formatCount(totals.suspended)} />
+            <Figure label={t('Withdrawn')} value={formatCount(totals.withdrawn)} />
+            <Figure label={t('Retired')} value={formatCount(totals.retired)} />
           </Figures>
         )}
       </DashboardCard>
-      <DashboardCard title="Offering capacity" query={capacity} to="/reports/capacity" linkLabel="Open the report">
-        {({ totals: t }) => (
+      <DashboardCard
+        title={t('Offering capacity')}
+        query={capacity}
+        to="/reports/capacity"
+        linkLabel={t('Open the report')}
+      >
+        {({ totals }) => (
           <Figures>
-            <Figure label="Capacity used" value={formatPercent(t.capacityUsedPercent)} />
+            <Figure label={t('Capacity used')} value={formatPercent(totals.capacityUsedPercent)} />
             <Figure
-              label="Enrolled"
-              value={formatCount(t.enrolled)}
-              sub={`of ${formatCount(t.maxParticipants)} places`}
+              label={t('Enrolled')}
+              value={formatCount(totals.enrolled)}
+              sub={t('of {maxParticipants} places', { maxParticipants: formatCount(totals.maxParticipants) })}
             />
             <Figure
-              label="Full offerings"
-              value={formatCount(t.fullOfferings)}
-              sub={`of ${formatCount(t.offerings)}`}
+              label={t('Full offerings')}
+              value={formatCount(totals.fullOfferings)}
+              sub={t('of {offerings}', { offerings: formatCount(totals.offerings) })}
             />
           </Figures>
         )}
@@ -193,15 +216,20 @@ export function RegistrarDashboard() {
 
 function OutstandingCard({ query }) {
   return (
-    <DashboardCard title="Contributions" query={query} to="/reports/contributions" linkLabel="Open the report">
-      {({ totals: t }) => (
+    <DashboardCard
+      title={t('Contributions')}
+      query={query}
+      to="/reports/contributions"
+      linkLabel={t('Open the report')}
+    >
+      {({ totals }) => (
         <Figures>
-          <Figure label="Outstanding (RWF)" value={formatAmount(t.outstanding)} />
-          <Figure label="Collected" value={formatPercent(t.collectedPercent)} />
+          <Figure label={t('Outstanding (RWF)')} value={formatAmount(totals.outstanding)} />
+          <Figure label={t('Collected')} value={formatPercent(totals.collectedPercent)} />
           <Figure
-            label="Pending payments (RWF)"
-            value={formatAmount(t.pendingPayments)}
-            sub="not counted as paid yet"
+            label={t('Pending payments (RWF)')}
+            value={formatAmount(totals.pendingPayments)}
+            sub={t('not counted as paid yet')}
           />
         </Figures>
       )}
@@ -223,33 +251,33 @@ export function FinanceDashboard() {
     <div className="grid gap-4 md:grid-cols-2">
       <OutstandingCard query={money} />
       <DashboardCard
-        title="Outstanding per season"
+        title={t('Outstanding per season')}
         query={money}
         to="/reports/contributions"
-        linkLabel="Open the report"
+        linkLabel={t('Open the report')}
       >
         {({ rows }) => (
           <CardList
-            empty="No contribution has been set yet."
+            empty={t('No contribution has been set yet.')}
             rows={rows.map((r) => ({
               key: `${r.seasonId}-${r.districtId}`,
               main: `${r.seasonName} · ${r.districtName}`,
-              detail: `${formatPercent(r.collectedPercent)} collected`,
-              side: <span className="font-semibold text-ink">{formatAmount(r.outstanding)} RWF</span>,
+              detail: t('{collectedPercent} collected', { collectedPercent: formatPercent(r.collectedPercent) }),
+              side: <span className="font-semibold text-ink">{`${formatAmount(r.outstanding)} RWF`}</span>,
             }))}
           />
         )}
       </DashboardCard>
       <DashboardCard
-        title="Latest contributions"
+        title={t('Latest contributions')}
         query={recent}
         to="/contributions"
-        linkLabel="Open contributions"
+        linkLabel={t('Open contributions')}
         wide
       >
         {(page) => (
           <CardList
-            empty="No contribution has been set yet."
+            empty={t('No contribution has been set yet.')}
             rows={page.content.map((c) => ({
               key: c.id,
               main: c.farmerName,
@@ -257,8 +285,10 @@ export function FinanceDashboard() {
               to: `/contributions/${c.id}`,
               side: (
                 <span className="text-sm">
-                  <span className="font-semibold text-ink">{formatAmount(c.outstanding)} RWF</span>
-                  <span className="block text-xs text-muted">outstanding · {c.paidPercent}% paid</span>
+                  <span className="font-semibold text-ink">{`${formatAmount(c.outstanding)} RWF`}</span>
+                  <span className="block text-xs text-muted">
+                    {t('outstanding · {paidPercent}% paid', { paidPercent: c.paidPercent })}
+                  </span>
                 </span>
               ),
             }))}
@@ -281,37 +311,49 @@ export function AdminDashboard() {
   })
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <DashboardCard title="Accounts" query={users} to="/admin/users" linkLabel="Open users">
+      <DashboardCard title={t('Accounts')} query={users} to="/admin/users" linkLabel={t('Open users')}>
         {(page) => (
           <div className="space-y-3">
-            <Figure label="accounts in total" value={formatCount(page.totalElements)} />
+            <Figure label={t('accounts in total')} value={formatCount(page.totalElements)} />
             <CardList
-              empty="There are no accounts."
+              empty={t('There are no accounts.')}
               rows={page.content.map((u) => ({
                 key: u.id,
                 main: u.username,
-                detail: `${ROLE_LABELS[u.role] ?? u.role} · created ${formatDate(u.createdAt)}`,
+                detail: t('{role} · created {date}', {
+                  role: ROLE_LABELS[u.role] ?? u.role,
+                  date: formatDate(u.createdAt),
+                }),
                 to: `/admin/users/${u.id}`,
                 side:
                   u.role === 'FARMER' && u.farmerId == null ? (
                     <FarmerLink user={u} />
                   ) : (
-                    !u.enabled && <Badge tone="danger">Disabled</Badge>
+                    !u.enabled && <Badge tone="danger">{t('Disabled')}</Badge>
                   ),
               }))}
             />
           </div>
         )}
       </DashboardCard>
-      <DashboardCard title="Latest audit events" query={events} to="/admin/audit-log" linkLabel="Open the audit log">
+      <DashboardCard
+        title={t('Latest audit events')}
+        query={events}
+        to="/admin/audit-log"
+        linkLabel={t('Open the audit log')}
+      >
         {(page) => (
           <CardList
-            empty="The audit log is empty."
+            empty={t('The audit log is empty.')}
             rows={page.content.map((e) => ({
               key: e.id,
               main: humanize(e.eventType),
-              detail: `${formatDateTime(e.occurredAt)} · ${e.actorUsername ?? 'unknown'}`,
-              side: e.success ? <Badge tone="success">Succeeded</Badge> : <Badge tone="danger">Failed</Badge>,
+              detail: `${formatDateTime(e.occurredAt)} · ${e.actorUsername ?? t('unknown')}`,
+              side: e.success ? (
+                <Badge tone="success">{t('Succeeded')}</Badge>
+              ) : (
+                <Badge tone="danger">{t('Failed')}</Badge>
+              ),
             }))}
           />
         )}

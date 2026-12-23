@@ -1,25 +1,30 @@
 import { Link } from 'react-router'
 import { PlacesCell } from './OfferingsTable'
 import { useOffering } from './useOffering'
+import { t } from '../../i18n/i18n'
+import { formatAmount } from '../../utils/format'
 
 /** Offering page, Overview tab (URD FR-OFF-05). */
 export function OfferingOverviewTab() {
   const o = useOffering()
   const rows = [
-    { label: 'Crop programme', value: o.programmeName },
+    { label: t('Crop programme'), value: o.programmeName },
     {
-      label: 'Season',
+      label: t('Season'),
       value: (
         <Link to={`/seasons/${o.seasonId}`} className="font-medium text-link hover:underline">
           {o.seasonName}
         </Link>
       ),
     },
-    { label: 'District', value: o.districtName },
-    { label: 'Field Officer', value: o.fieldOfficerUsername },
-    { label: 'Hectares per participant', value: `${o.hectaresPerParticipant} ha` },
-    { label: 'Enrolled / maximum', value: <PlacesCell offering={o} /> },
-    { label: 'Places left', value: o.remainingPlaces },
+    { label: t('District'), value: o.districtName },
+    { label: t('Field Officer'), value: o.fieldOfficerUsername },
+    {
+      label: t('Hectares per participant'),
+      value: t('{hectaresPerParticipant} ha', { hectaresPerParticipant: formatAmount(o.hectaresPerParticipant) }),
+    },
+    { label: t('Enrolled / maximum'), value: <PlacesCell offering={o} /> },
+    { label: t('Places left'), value: o.remainingPlaces },
   ]
   return (
     <section className="rounded-xl border border-line bg-card shadow-xs p-6">

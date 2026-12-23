@@ -1,12 +1,33 @@
 import { NavLink } from 'react-router'
 import { LazyOutlet } from '../../components/layout/LazyOutlet'
 import { PageHeader } from '../../components/layout/PageHeader'
+import { t } from '../../i18n/i18n'
 
 const TABS = [
-  { to: 'districts', label: 'Districts' },
-  { to: 'cooperatives', label: 'Cooperatives' },
-  { to: 'programmes', label: 'Crop programmes' },
-  { to: 'trainings', label: 'Trainings' },
+  {
+    to: 'districts',
+    get label() {
+      return t('Districts')
+    },
+  },
+  {
+    to: 'cooperatives',
+    get label() {
+      return t('Cooperatives')
+    },
+  },
+  {
+    to: 'programmes',
+    get label() {
+      return t('Crop programmes')
+    },
+  },
+  {
+    to: 'trainings',
+    get label() {
+      return t('Trainings')
+    },
+  },
 ]
 
 /** /reference: the four reference lists as tabs (URD FR-REF-01..06). */
@@ -15,10 +36,10 @@ export function ReferencePage() {
     <>
       <PageHeader
         photo="terraces"
-        title="Reference data"
-        description="Districts, cooperatives, crop programmes and trainings used across ACMS."
+        title={t('Reference data')}
+        description={t('Districts, cooperatives, crop programmes and trainings used across ACMS.')}
       />
-      <nav aria-label="Reference data" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+      <nav aria-label={t('Reference data')} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
         {TABS.map((tab) => (
           <NavLink
             key={tab.to}

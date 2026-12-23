@@ -13,6 +13,7 @@ import { TextField } from '../../components/ui/TextField'
 import { applyFieldErrors } from '../../utils/formErrors'
 import { useCooperativeOptions, useDistrictOptions } from '../reference/useReferenceOptions'
 import { fullNameRules, nationalIdRules, phoneOrNull, phoneRules } from './farmerRules'
+import { t } from '../../i18n/i18n'
 
 const FIELDS = ['fullName', 'nationalId', 'phoneNumber', 'cooperativeId']
 
@@ -48,7 +49,12 @@ export function RegisterFarmerPage() {
         cooperativeId: Number(values.cooperativeId),
       })
       await queryClient.invalidateQueries({ queryKey: ['farmers'] })
-      toast.success(`${farmer.fullName} registered with membership number ${farmer.membershipNumber}`)
+      toast.success(
+        t('{fullName} registered with membership number {membershipNumber}', {
+          fullName: farmer.fullName,
+          membershipNumber: farmer.membershipNumber,
+        }),
+      )
       navigate(`/farmers/${farmer.id}`)
     } catch (error) {
       const apiError = toApiError(error)
@@ -64,9 +70,12 @@ export function RegisterFarmerPage() {
   return (
     <>
       <Link to="/farmers" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
-        ← Farmers
+        {t('← Farmers')}
       </Link>
-      <PageHeader title="Register farmer" description="The membership number is created by the system when you save." />
+      <PageHeader
+        title={t('Register farmer')}
+        description={t('The membership number is created by the system when you save.')}
+      />
       <form
         onSubmit={submit}
         noValidate
@@ -74,22 +83,22 @@ export function RegisterFarmerPage() {
       >
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <TextField
-          label="Full name"
+          label={t('Full name')}
           autoComplete="off"
           error={errors.fullName?.message}
           {...register('fullName', fullNameRules)}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
-            label="National ID"
+            label={t('National ID')}
             inputMode="numeric"
             maxLength={16}
-            hint="16 digits"
+            hint={t('16 digits')}
             error={errors.nationalId?.message}
             {...register('nationalId', nationalIdRules)}
           />
           <TextField
-            label="Phone number (optional)"
+            label={t('Phone number (optional)')}
             type="tel"
             placeholder="+250788123456"
             error={errors.phoneNumber?.message}
@@ -98,14 +107,14 @@ export function RegisterFarmerPage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Select
-            label="District"
+            label={t('District')}
             error={errors.districtId?.message}
             {...register('districtId', {
-              required: 'Choose a district.',
+              required: t('Choose a district.'),
               onChange: () => setValue('cooperativeId', ''),
             })}
           >
-            <option value="">Choose a district…</option>
+            <option value="">{t('Choose a district…')}</option>
             {districts.data?.content.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
@@ -113,18 +122,18 @@ export function RegisterFarmerPage() {
             ))}
           </Select>
           <Select
-            label="Cooperative"
+            label={t('Cooperative')}
             error={errors.cooperativeId?.message}
             blockedReason={
               !districtId
-                ? 'Choose a district first.'
+                ? t('Choose a district first.')
                 : cooperatives.data?.content.length === 0
-                  ? 'This district has no cooperatives yet (Reference data).'
+                  ? t('This district has no cooperatives yet (Reference data).')
                   : undefined
             }
-            {...register('cooperativeId', { required: 'Choose a cooperative.' })}
+            {...register('cooperativeId', { required: t('Choose a cooperative.') })}
           >
-            <option value="">Choose a cooperative…</option>
+            <option value="">{t('Choose a cooperative…')}</option>
             {cooperatives.data?.content.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -134,10 +143,10 @@ export function RegisterFarmerPage() {
         </div>
         <div className="flex gap-2 pt-2">
           <Button type="submit" loading={isSubmitting}>
-            Register farmer
+            {t('Register farmer')}
           </Button>
           <Button variant="secondary" onClick={() => navigate('/farmers')} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
         </div>
       </form>

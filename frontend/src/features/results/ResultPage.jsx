@@ -11,12 +11,13 @@ import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable } from '../../components/ui/DataTable'
 import { Spinner } from '../../components/ui/Spinner'
-import { formatDateTime } from '../../utils/format'
+import { formatDateTime, formatPercent } from '../../utils/format'
 import { ForbiddenPage } from '../errors/ForbiddenPage'
 import { CorrectionDialog } from './CorrectionDialog'
 import { ReasonDialog } from './ReasonDialog'
 import { scoreText } from './resultFields'
 import { ResultStatusBadge } from './ResultStatusBadge'
+import { t, tx } from '../../i18n/i18n'
 
 /**
  * /results/:id: one result with its scores, final score, grade, stage dates and correction history
@@ -42,7 +43,10 @@ export function ResultPage() {
     mutationFn: () => approveResult(id),
     onSuccess: async (saved) => {
       setDialog(null)
-      await settle(saved, `Result published: ${saved.finalScore} (${saved.grade})`)
+      await settle(
+        saved,
+        t('Result published: {finalScore} ({grade})', { finalScore: scoreText(saved.finalScore), grade: saved.grade }),
+      )
     },
     onError: (error) => setApproveError(toApiError(error)),
   })
@@ -50,7 +54,7 @@ export function ResultPage() {
   if (result.isPending) {
     return (
       <div className="py-12 text-center text-link">
-        <Spinner label="Loading the result" className="size-8" />
+        <Spinner label={t('Loading the result')} className="size-8" />
       </div>
     )
   }
@@ -62,13 +66,13 @@ export function ResultPage() {
   const r = result.data
   const isStaff = hasPermission('INSPECTION_READ')
   const back = isStaff
-    ? { to: `/offerings/${r.offeringId}/results`, label: '← Offering results' }
-    : { to: '/my/results', label: '← My results' }
+    ? { to: `/offerings/${r.offeringId}/results`, label: t('← Offering results') }
+    : { to: '/my/results', label: t('← My results') }
   const actions = []
   if (hasPermission('RESULT_APPROVE') && r.status === 'SUBMITTED') {
     actions.push(
       <Button key="return" variant="secondary" onClick={() => setDialog('return')}>
-        Return to draft
+        {t('Return to draft')}
       </Button>,
       <Button
         key="approve"
@@ -77,14 +81,14 @@ export function ResultPage() {
           setDialog('approve')
         }}
       >
-        Approve and publish
+        {t('Approve and publish')}
       </Button>,
     )
   }
   if (hasPermission('RESULT_CORRECT') && r.status === 'PUBLISHED') {
     actions.push(
       <Button key="correct" variant="secondary" onClick={() => setDialog('correct')}>
-        Correct a score
+        {t('Correct a score')}
       </Button>,
     )
   }
@@ -95,18 +99,18 @@ export function ResultPage() {
         to={`/enrolments/${r.enrolmentId}/scores`}
         className="inline-flex min-h-11 items-center rounded-lg border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface"
       >
-        Edit scores
+        {t('Edit scores')}
       </Link>,
     )
   }
 
   const facts = [
-    { label: 'Status', value: <ResultStatusBadge status={r.status} /> },
-    { label: 'Final score', value: <span className="text-lg font-semibold">{scoreText(r.finalScore)}</span> },
-    { label: 'Grade', value: <span className="text-lg font-semibold">{r.grade ?? '—'}</span> },
-    { label: 'Submitted', value: formatDateTime(r.submittedAt) },
-    { label: 'Published', value: formatDateTime(r.publishedAt) },
-    { label: 'Corrections', value: r.correctionCount },
+    { label: t('Status'), value: <ResultStatusBadge status={r.status} /> },
+    { label: t('Final score'), value: <span className="text-lg font-semibold">{scoreText(r.finalScore)}</span> },
+    { label: t('Grade'), value: <span className="text-lg font-semibold">{r.grade ?? '—'}</span> },
+    { label: t('Submitted'), value: formatDateTime(r.submittedAt) },
+    { label: t('Published'), value: formatDateTime(r.publishedAt) },
+    { label: t('Corrections'), value: r.correctionCount },
   ]
 
   return (
@@ -131,21 +135,21 @@ export function ResultPage() {
       </section>
 
       <section className="mb-6 space-y-3">
-        <h2 className="text-lg font-semibold">Scores</h2>
+        <h2 className="text-lg font-semibold">{t('Scores')}</h2>
         <DataTable
-          caption="Scores"
+          caption={t('Scores')}
           columns={[
-            { header: 'Inspection', cell: (s) => <span className="font-medium">{s.inspectionName}</span> },
-            { header: 'Weight', className: 'text-right', cell: (s) => `${s.weight}%` },
+            { header: t('Inspection'), cell: (s) => <span className="font-medium">{s.inspectionName}</span> },
+            { header: t('Weight'), className: 'text-right', cell: (s) => formatPercent(s.weight) },
             {
-              header: 'Score',
+              header: t('Score'),
               className: 'text-right',
               cell: (s) => (
                 <span>
-                  {scoreText(s.currentScore)} <span className="text-muted">/ {s.maxScore}</span>
+                  {scoreText(s.currentScore)} <span className="text-muted">/ {scoreText(s.maxScore)}</span>
                   {s.corrected && (
                     <span className="block text-xs text-muted">
-                      corrected; originally <s>{scoreText(s.originalScore)}</s>
+                      {tx('corrected; originally {score}', { score: <s>{scoreText(s.originalScore)}</s> })}
                     </span>
                   )}
                 </span>
@@ -154,35 +158,38 @@ export function ResultPage() {
           ]}
           rows={r.scores}
           rowKey={(s) => s.inspectionId}
-          emptyMessage="No inspections."
+          emptyMessage={t('No inspections.')}
         />
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Correction history</h2>
+        <h2 className="text-lg font-semibold">{t('Correction history')}</h2>
         <DataTable
-          caption="Correction history"
+          caption={t('Correction history')}
           columns={[
-            { header: 'When', cell: (c) => formatDateTime(c.correctedAt) },
-            { header: 'Inspection', cell: (c) => c.inspectionName },
-            { header: 'Score', cell: (c) => `${c.originalScore} → ${c.correctedScore}` },
-            { header: 'Final score', cell: (c) => `${c.originalFinalScore} → ${c.correctedFinalScore}` },
-            { header: 'Grade', cell: (c) => `${c.originalGrade} → ${c.correctedGrade}` },
-            { header: 'Reason', cell: (c) => c.reason },
-            { header: 'By', cell: (c) => c.correctedByUsername },
+            { header: t('When'), cell: (c) => formatDateTime(c.correctedAt) },
+            { header: t('Inspection'), cell: (c) => c.inspectionName },
+            { header: t('Score'), cell: (c) => `${scoreText(c.originalScore)} → ${scoreText(c.correctedScore)}` },
+            {
+              header: t('Final score'),
+              cell: (c) => `${scoreText(c.originalFinalScore)} → ${scoreText(c.correctedFinalScore)}`,
+            },
+            { header: t('Grade'), cell: (c) => `${c.originalGrade} → ${c.correctedGrade}` },
+            { header: t('Reason'), cell: (c) => c.reason },
+            { header: t('By'), cell: (c) => c.correctedByUsername },
           ]}
           rows={corrections.data}
           rowKey={(c) => c.id}
           loading={corrections.isPending}
           error={corrections.error}
-          emptyMessage="No corrections."
+          emptyMessage={t('No corrections.')}
         />
       </section>
 
       <ConfirmDialog
         open={dialog === 'approve'}
-        title={`Publish the result of ${r.farmerName}?`}
-        confirmLabel="Approve and publish"
+        title={t('Publish the result of {farmerName}?', { farmerName: r.farmerName })}
+        confirmLabel={t('Approve and publish')}
         busy={approve.isPending}
         onConfirm={() => approve.mutate()}
         onCancel={() => setDialog(null)}
@@ -190,17 +197,18 @@ export function ResultPage() {
         <div className="space-y-3">
           {approveError && <Alert tone="error">{approveError.message}</Alert>}
           <p>
-            The farmer will see the final score and grade. After publication, a score can change only through a
-            correction with a reason.
+            {t(
+              'The farmer will see the final score and grade. After publication, a score can change only through a correction with a reason.',
+            )}
           </p>
         </div>
       </ConfirmDialog>
       {dialog === 'return' && (
         <ReasonDialog
-          title="Return this result to the Field Officer?"
-          intro="It goes back to DRAFT so the Field Officer can change the scores and submit again."
-          confirmLabel="Return to draft"
-          onConfirm={async (reason) => settle(await returnResult(id, reason), 'Result returned to draft')}
+          title={t('Return this result to the Field Officer?')}
+          intro={t('It goes back to DRAFT so the Field Officer can change the scores and submit again.')}
+          confirmLabel={t('Return to draft')}
+          onConfirm={async (reason) => settle(await returnResult(id, reason), t('Result returned to draft'))}
           onClose={() => setDialog(null)}
         />
       )}
@@ -209,7 +217,13 @@ export function ResultPage() {
           result={r}
           onCorrect={async (correction) => {
             const saved = await correctResult(id, correction)
-            await settle(saved, `Score corrected; final score now ${saved.finalScore} (${saved.grade})`)
+            await settle(
+              saved,
+              t('Score corrected; final score now {finalScore} ({grade})', {
+                finalScore: scoreText(saved.finalScore),
+                grade: saved.grade,
+              }),
+            )
           }}
           onClose={() => setDialog(null)}
         />

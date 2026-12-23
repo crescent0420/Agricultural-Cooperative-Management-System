@@ -5,7 +5,7 @@ questions. Each step names what to show, the request, and the answer to point at
 
 ## The day before
 
-1. `.\mvnw clean test`: **162 tests, 0 failures**. Keep the window open with the result, or take a screenshot.
+1. `.\mvnw clean test`: **170 tests, 0 failures**. Keep the window open with the result, or take a screenshot.
 2. Create a clean demonstration database and switch to it:
    ```powershell
    scripts\create-demo-database.bat          # asks for the postgres password
@@ -57,7 +57,7 @@ Mailpit (`http://localhost:8025`), a PowerShell window in the project folder, an
 | | (g) | `GET /api/permits/attempts` | Every attempt with its outcome |
 | 13:30 | (h) | Part I: outstanding contributions as `demo.finance`, capacity as `demo.officer` | Totals equal the rows; the officer sees only their offering |
 | 14:30 | (b) | In PowerShell: `psql -U <DB_USERNAME> -d acms_demo -c "DELETE FROM payments WHERE id = 1"` (a payment from the demo data) | Refused by the database trigger: history cannot be deleted, even in SQL |
-| 15:00 | (i) | The test result: 162 green | What each group proves (README section 7) |
+| 15:00 | (i) | The test result: 170 green | What each group proves (README section 7) |
 
 ## If something goes wrong
 

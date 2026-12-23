@@ -81,8 +81,7 @@ public class FarmerAccessService extends BaseService {
         }
 
         Farmer farmer = farmerRepository.findById(farmerId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Farmer with id " + farmerId + " was not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Farmer with id {0} was not found.", farmerId));
 
         if (role == Role.FIELD_OFFICER
                 || role == Role.DISTRICT_AGRONOMIST) {

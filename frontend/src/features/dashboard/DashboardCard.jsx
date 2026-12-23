@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { Spinner } from '../../components/ui/Spinner'
+import { t } from '../../i18n/i18n'
 
 /**
  * One dashboard card. It waits for its own request and shows its own error, so one failing request never
@@ -13,7 +14,7 @@ export function DashboardCard({ title, query, to, linkLabel, wide = false, child
   if (query?.isPending) {
     body = (
       <div className="py-4 text-link">
-        <Spinner label={`Loading ${title.toLowerCase()}`} />
+        <Spinner label={t('Loading {title}', { title: title.toLowerCase() })} />
       </div>
     )
   } else if (query?.error) {

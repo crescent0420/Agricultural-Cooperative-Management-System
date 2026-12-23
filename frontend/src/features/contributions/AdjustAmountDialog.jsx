@@ -9,6 +9,7 @@ import { TextField } from '../../components/ui/TextField'
 import { formatAmount } from '../../utils/format'
 import { applyFieldErrors } from '../../utils/formErrors'
 import { amountRules } from './contributionFields'
+import { t } from '../../i18n/i18n'
 
 /**
  * FR-FIN-03: change the amount owed, with a mandatory reason; the change joins the adjustment history.
@@ -35,15 +36,15 @@ export function AdjustAmountDialog({ contribution, onAdjust, onClose }) {
   return (
     <Dialog
       open
-      title="Adjust the amount owed"
+      title={t('Adjust the amount owed')}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" form="adjust-form" loading={isSubmitting}>
-            Adjust
+            {t('Adjust')}
           </Button>
         </>
       }
@@ -51,20 +52,23 @@ export function AdjustAmountDialog({ contribution, onAdjust, onClose }) {
       <form id="adjust-form" onSubmit={submit} noValidate className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <TextField
-          label="New amount due"
+          label={t('New amount due')}
           inputMode="decimal"
-          hint={`Now ${formatAmount(contribution.amountDue)}; ${formatAmount(contribution.confirmedPaid)} already confirmed.`}
+          hint={t('Now {amountDue}; {confirmedPaid} already confirmed.', {
+            amountDue: formatAmount(contribution.amountDue),
+            confirmedPaid: formatAmount(contribution.confirmedPaid),
+          })}
           error={errors.newAmountDue?.message}
-          {...register('newAmountDue', amountRules('the new amount'))}
+          {...register('newAmountDue', amountRules(t('the new amount')))}
         />
         <TextArea
-          label="Reason"
+          label={t('Reason')}
           maxLength={500}
-          hint="Kept in the adjustment history with the old and new amounts."
+          hint={t('Kept in the adjustment history with the old and new amounts.')}
           error={errors.reason?.message}
           {...register('reason', {
-            validate: (v) => v.trim().length > 0 || 'Give the reason for the change.',
-            maxLength: { value: 500, message: 'Use at most 500 characters.' },
+            validate: (v) => v.trim().length > 0 || t('Give the reason for the change.'),
+            maxLength: { value: 500, message: t('Use at most 500 characters.') },
           })}
         />
       </form>

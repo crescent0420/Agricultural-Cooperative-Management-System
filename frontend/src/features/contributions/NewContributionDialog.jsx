@@ -10,6 +10,7 @@ import { applyFieldErrors } from '../../utils/formErrors'
 import { useSeasonOptions } from '../seasons/useSeasonOptions'
 import { amountRules } from './contributionFields'
 import { FarmerPicker } from './FarmerPicker'
+import { t } from '../../i18n/i18n'
 
 /** FR-FIN-02: a new contribution obligation. One per farmer and season: a second answers 409, shown here. */
 export function NewContributionDialog({ onCreate, onClose }) {
@@ -41,15 +42,15 @@ export function NewContributionDialog({ onCreate, onClose }) {
   return (
     <Dialog
       open
-      title="New contribution"
+      title={t('New contribution')}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" form="contribution-form" loading={isSubmitting}>
-            Create
+            {t('Create')}
           </Button>
         </>
       }
@@ -59,17 +60,17 @@ export function NewContributionDialog({ onCreate, onClose }) {
         <Controller
           name="farmer"
           control={control}
-          rules={{ validate: (v) => v != null || 'Find and choose the farmer.' }}
+          rules={{ validate: (v) => v != null || t('Find and choose the farmer.') }}
           render={({ field, fieldState }) => (
             <FarmerPicker value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
           )}
         />
         <Select
-          label="Season"
+          label={t('Season')}
           error={errors.seasonId?.message}
-          {...register('seasonId', { required: 'Choose a season.' })}
+          {...register('seasonId', { required: t('Choose a season.') })}
         >
-          <option value="">Choose a season…</option>
+          <option value="">{t('Choose a season…')}</option>
           {seasons.data?.content.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
@@ -77,11 +78,11 @@ export function NewContributionDialog({ onCreate, onClose }) {
           ))}
         </Select>
         <TextField
-          label="Amount due"
+          label={t('Amount due')}
           inputMode="decimal"
-          hint="Seed, fertiliser and other inputs for the season."
+          hint={t('Seed, fertiliser and other inputs for the season.')}
           error={errors.amountDue?.message}
-          {...register('amountDue', amountRules('the amount due'))}
+          {...register('amountDue', amountRules(t('the amount due')))}
         />
       </form>
     </Dialog>

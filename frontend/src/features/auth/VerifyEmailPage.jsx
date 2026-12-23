@@ -4,11 +4,12 @@ import { verifyEmail } from '../../api/auth'
 import { Alert } from '../../components/ui/Alert'
 import { Spinner } from '../../components/ui/Spinner'
 import { AuthLayout } from './AuthLayout'
+import { t } from '../../i18n/i18n'
 
 function LogInLink() {
   return (
     <Link to="/login" className="inline-block text-sm font-semibold text-link hover:underline">
-      Go to log in
+      {t('Go to log in')}
     </Link>
   )
 }
@@ -34,10 +35,10 @@ export function VerifyEmailPage() {
 
   if (token === '') {
     return (
-      <AuthLayout title="Confirm your email address">
+      <AuthLayout title={t('Confirm your email address')}>
         <div className="space-y-4">
           <Alert tone="error">
-            This link is incomplete. Open the link exactly as it appears in your account email.
+            {t('This link is incomplete. Open the link exactly as it appears in your account email.')}
           </Alert>
           <LogInLink />
         </div>
@@ -47,9 +48,9 @@ export function VerifyEmailPage() {
 
   if (verification.isPending) {
     return (
-      <AuthLayout title="Confirm your email address">
+      <AuthLayout title={t('Confirm your email address')}>
         <div className="py-6 text-link">
-          <Spinner label="Confirming your email address" />
+          <Spinner label={t('Confirming your email address')} />
         </div>
       </AuthLayout>
     )
@@ -57,12 +58,13 @@ export function VerifyEmailPage() {
 
   if (verification.error) {
     return (
-      <AuthLayout title="Confirm your email address">
+      <AuthLayout title={t('Confirm your email address')}>
         <div className="space-y-4">
           <Alert tone="error">{verification.error.message}</Alert>
           <p className="text-sm text-muted">
-            A link works once, for 24 hours. If you already used it, simply log in. Otherwise ask your system
-            administrator to send you a new email (Reset password).
+            {t(
+              'A link works once, for 24 hours. If you already used it, simply log in. Otherwise ask your system administrator to send you a new email (Reset password).',
+            )}
           </p>
           <LogInLink />
         </div>
@@ -71,11 +73,11 @@ export function VerifyEmailPage() {
   }
 
   return (
-    <AuthLayout title="Email address confirmed">
+    <AuthLayout title={t('Email address confirmed')}>
       <div className="space-y-4">
         <Alert tone="success">{verification.data}</Alert>
         <p className="text-sm text-muted">
-          Log in with the one-time password from the same email. You will then choose your own password.
+          {t('Log in with the one-time password from the same email. You will then choose your own password.')}
         </p>
         <LogInLink />
       </div>

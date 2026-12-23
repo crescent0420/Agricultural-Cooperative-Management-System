@@ -12,9 +12,11 @@ import { DataTable } from '../../components/ui/DataTable'
 import { ForbiddenPage } from '../errors/ForbiddenPage'
 import { useOffering } from '../offerings/useOffering'
 import { InspectionDialog } from './InspectionDialog'
+import { t, tx } from '../../i18n/i18n'
+import { formatAmount, formatPercent } from '../../utils/format'
 
-const FROZEN =
-  'Results of this offering have been submitted, so its inspections can no longer change (they decide the scores).'
+const frozen = () =>
+  t('Results of this offering have been submitted, so its inspections can no longer change (they decide the scores).')
 
 /**
  * Offering page, Inspections tab (URD FR-INS-01, 02): the inspections with their weights' total.
@@ -41,7 +43,7 @@ export function OfferingInspectionsTab() {
       editing?.id ? updateInspection(editing.id, values) : createInspection(offering.id, values),
     onSuccess: async (saved) => {
       await refresh()
-      toast.success(`Inspection ${saved.name} saved`)
+      toast.success(t('Inspection {name} saved', { name: saved.name }))
     },
   })
   const remove = useMutation({
@@ -50,7 +52,7 @@ export function OfferingInspectionsTab() {
       const name = deleting.name
       setDeleting(null)
       await refresh()
-      toast.success(`Inspection ${name} deleted`)
+      toast.success(t('Inspection {name} deleted', { name }))
     },
     onError: (error) => setDeleteError(toApiError(error)),
   })
@@ -63,18 +65,22 @@ export function OfferingInspectionsTab() {
     data ? Number((100 - data.totalWeight + (inspection?.weight ?? 0)).toFixed(2)) : 100
 
   const columns = [
-    { header: 'Inspection', cell: (i) => <span className="font-medium">{i.name}</span> },
-    { header: 'Maximum score', className: 'text-right', cell: (i) => i.maxScore },
-    { header: 'Weight', className: 'text-right', cell: (i) => `${i.weight}%` },
+    { header: t('Inspection'), cell: (i) => <span className="font-medium">{i.name}</span> },
+    { header: t('Maximum score'), className: 'text-right', cell: (i) => formatAmount(i.maxScore) },
+    { header: t('Weight'), className: 'text-right', cell: (i) => formatPercent(i.weight) },
   ]
   if (canManage) {
     columns.push({
-      header: 'Actions',
+      header: t('Actions'),
       className: 'text-right',
       cell: (i) => (
         <span className="inline-flex gap-3">
-          <Button variant="link" onClick={tryChange(() => setEditing(i))} aria-label={`Edit ${i.name}`}>
-            Edit
+          <Button
+            variant="link"
+            onClick={tryChange(() => setEditing(i))}
+            aria-label={t('Edit {name}', { name: i.name })}
+          >
+            {t('Edit')}
           </Button>
           <Button
             variant="link"
@@ -82,9 +88,9 @@ export function OfferingInspectionsTab() {
               setDeleteError(null)
               setDeleting(i)
             })}
-            aria-label={`Delete ${i.name}`}
+            aria-label={t('Delete {name}', { name: i.name })}
           >
-            Delete
+            {t('Delete')}
           </Button>
         </span>
       ),
@@ -96,22 +102,23 @@ export function OfferingInspectionsTab() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-sm">
           <span>
-            Weights total <strong>{data ? `${data.totalWeight}%` : '…'}</strong> of 100%
+            {tx('Weights total {total} of 100%', { total: <strong>{data ? `${data.totalWeight}%` : '…'}</strong> })}
           </span>
-          {data && (data.weightsComplete ? <Badge tone="success">Complete</Badge> : <Badge>Not complete</Badge>)}
-          {data?.frozen && <Badge>Frozen</Badge>}
+          {data &&
+            (data.weightsComplete ? <Badge tone="success">{t('Complete')}</Badge> : <Badge>{t('Not complete')}</Badge>)}
+          {data?.frozen && <Badge>{t('Frozen')}</Badge>}
         </p>
-        {canManage && <Button onClick={tryChange(() => setEditing({}))}>Add inspection</Button>}
+        {canManage && <Button onClick={tryChange(() => setEditing({}))}>{t('Add inspection')}</Button>}
       </div>
-      {frozenTried && <Alert tone="warning">{FROZEN}</Alert>}
+      {frozenTried && <Alert tone="warning">{frozen()}</Alert>}
       <DataTable
-        caption="Inspections"
+        caption={t('Inspections')}
         columns={columns}
         rows={data?.inspections}
         rowKey={(i) => i.id}
         loading={list.isPending}
         error={list.error}
-        emptyMessage="No inspections defined yet."
+        emptyMessage={t('No inspections defined yet.')}
       />
       {editing && (
         <InspectionDialog
@@ -123,15 +130,15 @@ export function OfferingInspectionsTab() {
       )}
       <ConfirmDialog
         open={deleting !== null}
-        title={`Delete ${deleting?.name ?? ''}?`}
-        confirmLabel="Delete"
+        title={t('Delete {name}?', { name: deleting?.name ?? '' })}
+        confirmLabel={t('Delete')}
         busy={remove.isPending}
         onConfirm={() => remove.mutate(deleting)}
         onCancel={() => setDeleting(null)}
       >
         <div className="space-y-3">
           {deleteError && <Alert tone="error">{deleteError.message}</Alert>}
-          <p>The inspection is removed from this offering. Its weight becomes free again.</p>
+          <p>{t('The inspection is removed from this offering. Its weight becomes free again.')}</p>
         </div>
       </ConfirmDialog>
     </section>

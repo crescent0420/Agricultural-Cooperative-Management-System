@@ -9,13 +9,14 @@ import { DataTable } from '../../components/ui/DataTable'
 import { Pagination } from '../../components/ui/Pagination'
 import { Select } from '../../components/ui/Select'
 import { usePagedList } from '../../hooks/usePagedList'
-import { formatDateTime } from '../../utils/format'
+import { formatDateTime, formatAmount } from '../../utils/format'
 import { ForbiddenPage } from '../errors/ForbiddenPage'
 import { useOffering } from '../offerings/useOffering'
 import { CancelEnrolmentDialog } from './CancelEnrolmentDialog'
 import { EnrolmentStatusBadge } from './EnrolmentStatusBadge'
 import { ENROLMENT_SORTABLE } from './enrolmentFields'
 import { useCancelEnrolment } from './useCancelEnrolment'
+import { t } from '../../i18n/i18n'
 
 /**
  * Offering page, Enrolments tab (URD FR-ENR-05). A Field Officer sees only the offerings assigned to them:
@@ -39,7 +40,7 @@ export function OfferingEnrolmentsTab() {
 
   const columns = [
     {
-      header: 'Membership no.',
+      header: t('Membership no.'),
       cell: (e) => (
         <Link to={`/enrolments/${e.id}`} className="font-mono text-xs text-link hover:underline">
           {e.membershipNumber}
@@ -47,7 +48,7 @@ export function OfferingEnrolmentsTab() {
       ),
     },
     {
-      header: 'Farmer',
+      header: t('Farmer'),
       cell: (e) =>
         hasPermission('FARMER_READ') ? (
           <Link to={`/farmers/${e.farmerId}`} className="font-medium text-link hover:underline">
@@ -57,35 +58,39 @@ export function OfferingEnrolmentsTab() {
           <span className="font-medium">{e.farmerName}</span>
         ),
     },
-    { header: 'Hectares', className: 'text-right', cell: (e) => e.hectares },
-    { header: 'Enrolled', sortField: 'enrolledAt', cell: (e) => formatDateTime(e.enrolledAt) },
-    { header: 'Status', cell: (e) => <EnrolmentStatusBadge status={e.status} /> },
+    { header: t('Hectares'), className: 'text-right', cell: (e) => formatAmount(e.hectares) },
+    { header: t('Enrolled'), sortField: 'enrolledAt', cell: (e) => formatDateTime(e.enrolledAt) },
+    { header: t('Status'), cell: (e) => <EnrolmentStatusBadge status={e.status} /> },
   ]
   if (status === 'CANCELLED') {
-    columns.push({ header: 'Reason', cell: (e) => e.cancellationReason ?? '—' })
+    columns.push({ header: t('Reason'), cell: (e) => e.cancellationReason ?? '—' })
   }
   // FR-RES-01: the offering's own Field Officer enters each farmer's scores.
   if (status === 'ENROLLED' && hasPermission('RESULT_ENTER') && user?.id === offering.fieldOfficerId) {
     columns.push({
-      header: 'Scores',
+      header: t('Scores'),
       cell: (e) => (
         <Link
           to={`/enrolments/${e.id}/scores`}
-          aria-label={`Scores of ${e.farmerName}`}
+          aria-label={t('Scores of {farmerName}', { farmerName: e.farmerName })}
           className="font-semibold text-link hover:underline"
         >
-          Scores
+          {t('Scores')}
         </Link>
       ),
     })
   }
   if (status === 'ENROLLED' && hasPermission('ENROLMENT_CANCEL')) {
     columns.push({
-      header: 'Actions',
+      header: t('Actions'),
       className: 'text-right',
       cell: (e) => (
-        <Button variant="link" onClick={() => setCancelling(e)} aria-label={`Cancel the enrolment of ${e.farmerName}`}>
-          Cancel
+        <Button
+          variant="link"
+          onClick={() => setCancelling(e)}
+          aria-label={t('Cancel the enrolment of {farmerName}', { farmerName: e.farmerName })}
+        >
+          {t('Cancel')}
         </Button>
       ),
     })
@@ -94,19 +99,19 @@ export function OfferingEnrolmentsTab() {
   return (
     <section className="space-y-3">
       <div className="max-w-xs">
-        <Select label="Status" value={status} onChange={(e) => list.setFilter('status', e.target.value)}>
-          <option value="ENROLLED">Enrolled</option>
-          <option value="CANCELLED">Cancelled</option>
+        <Select label={t('Status')} value={status} onChange={(e) => list.setFilter('status', e.target.value)}>
+          <option value="ENROLLED">{t('Enrolled')}</option>
+          <option value="CANCELLED">{t('Cancelled')}</option>
         </Select>
       </div>
       <DataTable
-        caption="Enrolled farmers"
+        caption={t('Enrolled farmers')}
         columns={columns}
         rows={enrolments.data?.content}
         rowKey={(e) => e.id}
         loading={enrolments.isPending}
         error={enrolments.error}
-        emptyMessage={status === 'ENROLLED' ? 'No farmer has enrolled yet.' : 'No cancelled enrolments.'}
+        emptyMessage={status === 'ENROLLED' ? t('No farmer has enrolled yet.') : t('No cancelled enrolments.')}
         sort={list.params}
         onSort={list.toggleSort}
       />

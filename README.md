@@ -210,7 +210,7 @@ The 5 provinces and 30 districts of Rwanda are always present
 
 ## 7. Automated tests
 
-### Backend (162 tests)
+### Backend (170 tests)
 
 ```powershell
 .\mvnw clean test
@@ -247,10 +247,12 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `DemoDataSeederTest` | The demo data: only on an empty system, the admin first, accounts usable at once, never twice; the two seasons give the expected grades, balances, capacity and a valid permit |
 | `ReferenceDataSeederTest` | At start-up a missing district is added back from the data file, a district without a province gets its province, and a second run changes nothing |
 | `ReferenceDataFileTest` | (unit) the data file lists the 30 districts in 5 provinces; a broken file stops the start-up with the line number |
+| `TranslationListsTest` | (unit) every sentence the backend says to people has a French and a Kinyarwanda translation with the same values in it, and none is left over |
+| `ResponseLanguageTest` | The `Accept-Language` header decides the language of errors (400, 401, 403, 409) and of the password reset email; an unknown language gets English |
 | `EntityTimestampsTest` | `created_at` and `updated_at` are set on create, only `updated_at` moves on update, and every entity table has both |
 | `ProjectStructureTest` | (unit) every entity extends `BaseEntity`, and every status or type enum is in `com.acms.enums` |
 
-### Web app (282 component tests)
+### Web app (291 component tests)
 
 ```powershell
 Set-Location frontend
@@ -298,6 +300,11 @@ Environment variables (keep the passwords as type **secret**; the environment fi
 
 ## 9. Database
 
+* **Languages:** English, French and Kinyarwanda. The English sentence is the key: Java code writes
+  `Messages.say("Season '{0}' already exists.", name)` or passes the same text to an exception, and the translations are in
+  `src/main/resources/i18n/fr.json` and `rw.json`. The web app does the same with `t('Save')` and
+  `frontend/src/i18n/fr.js` and `rw.js`. A new sentence needs a line in both lists, or a test fails. Logs, the audit
+  details and Swagger stay in English.
 * **Migrations:** `src/main/resources/db/migration`, named `V<yyyyMMddHHmmss>__<description>.sql`. Create a new one
   with `scripts\new-migration.bat <description>`. A migration that has been applied is **never edited**; a change is
   always a new migration. Hibernate runs with `ddl-auto=validate`: it checks the tables but never changes them.
@@ -331,6 +338,7 @@ src/main/java/com/acms
   security/     the Permission list and the PermissionMatrix
   service/      business rules, district and ownership checks, transactions
 src/main/resources/db/migration   Flyway migrations
+src/main/resources/i18n           French and Kinyarwanda sentences
 src/main/resources/seed           reference data read at start-up (provinces and districts)
 src/test/java/com/acms            automated tests
 frontend/                         the React web app (its own README explains the folders)

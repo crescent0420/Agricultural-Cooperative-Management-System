@@ -6,6 +6,7 @@ import { Select } from '../../components/ui/Select'
 import { Spinner } from '../../components/ui/Spinner'
 import { useProgrammeOptions } from '../reference/useReferenceOptions'
 import { useFarmer } from './useFarmer'
+import { t, tn } from '../../i18n/i18n'
 
 /**
  * Missing prerequisites tab (URD FR-FAR-08): pick a crop programme of the farmer's district and see which of
@@ -25,15 +26,15 @@ export function MissingPrerequisitesTab() {
 
   return (
     <section className="space-y-4 rounded-xl border border-line bg-card shadow-xs p-6">
-      <h2 className="text-lg font-semibold">Missing prerequisite trainings</h2>
+      <h2 className="text-lg font-semibold">{t('Missing prerequisite trainings')}</h2>
       <Select
-        label="Crop programme"
+        label={t('Crop programme')}
         className="max-w-sm"
         value={programmeId}
-        hint={`Programmes of ${farmer.districtName} district`}
+        hint={t('Programmes of {districtName} district', { districtName: farmer.districtName })}
         onChange={(e) => setProgrammeId(e.target.value)}
       >
-        <option value="">Choose a programme…</option>
+        <option value="">{t('Choose a programme…')}</option>
         {programmes.data?.content.map((p) => (
           <option key={p.id} value={p.id}>
             {p.name}
@@ -43,22 +44,29 @@ export function MissingPrerequisitesTab() {
 
       {programmeId !== '' &&
         (missing.isPending ? (
-          <Spinner label="Checking the trainings" />
+          <Spinner label={t('Checking the trainings')} />
         ) : missing.error ? (
           <Alert tone="error">{missing.error.message}</Alert>
         ) : missing.data.length === 0 ? (
           <Alert tone="success">
-            None missing: {farmer.fullName} has completed every prerequisite training of {programmeName}.
+            {t('None missing: {fullName} has completed every prerequisite training of {programmeName}.', {
+              fullName: farmer.fullName,
+              programmeName,
+            })}
           </Alert>
         ) : (
           <div>
             <p className="mb-2 text-sm">
-              {farmer.fullName} still needs {missing.data.length === 1 ? 'this training' : 'these trainings'} to enrol
-              in {programmeName}:
+              {tn(
+                missing.data.length,
+                '{fullName} still needs this training to enrol in {programmeName}:',
+                '{fullName} still needs these trainings to enrol in {programmeName}:',
+                { fullName: farmer.fullName, programmeName },
+              )}
             </p>
-            <ul aria-label="Missing trainings" className="list-disc space-y-1 pl-6 text-sm">
-              {missing.data.map((t) => (
-                <li key={t.id}>{t.name}</li>
+            <ul aria-label={t('Missing trainings')} className="list-disc space-y-1 pl-6 text-sm">
+              {missing.data.map((training) => (
+                <li key={training.id}>{training.name}</li>
               ))}
             </ul>
           </div>

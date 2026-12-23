@@ -1,4 +1,5 @@
 import { Badge } from '../../components/ui/Badge'
+import { t } from '../../i18n/i18n'
 
 /**
  * The backend's two payment rules, shown as they come (URD FR-FIN-01, FR-FIN-07):
@@ -7,11 +8,15 @@ import { Badge } from '../../components/ui/Badge'
 export function ContributionFlags({ contribution }) {
   return (
     <span className="inline-flex flex-wrap gap-1.5">
-      {contribution.enrolmentAllowed ? <Badge tone="success">May enrol</Badge> : <Badge>Cannot enrol yet</Badge>}
-      {contribution.inputCollectionAllowed ? (
-        <Badge tone="success">May collect inputs</Badge>
+      {contribution.enrolmentAllowed ? (
+        <Badge tone="success">{t('May enrol')}</Badge>
       ) : (
-        <Badge>Cannot collect yet</Badge>
+        <Badge>{t('Cannot enrol yet')}</Badge>
+      )}
+      {contribution.inputCollectionAllowed ? (
+        <Badge tone="success">{t('May collect inputs')}</Badge>
+      ) : (
+        <Badge>{t('Cannot collect yet')}</Badge>
       )}
     </span>
   )

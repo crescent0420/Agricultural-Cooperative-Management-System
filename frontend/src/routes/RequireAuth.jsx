@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { PageSpinner } from '../components/ui/Spinner'
+import { t } from '../i18n/i18n'
 
 /**
  * Guards every logged-in page (URD SEC-01). In order:
@@ -14,7 +15,7 @@ export function RequireAuth() {
   const { status, user, notice } = useAuth()
   const location = useLocation()
 
-  if (status === 'loading') return <PageSpinner label="Checking your session" />
+  if (status === 'loading') return <PageSpinner label={t('Checking your session')} />
   if (status === 'anonymous' || !user) {
     return <Navigate to="/login" replace state={notice === 'logged-out' ? null : { from: location }} />
   }

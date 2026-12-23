@@ -1,5 +1,6 @@
 package com.acms.dto;
 
+import com.acms.common.Messages;
 import com.acms.enums.Role;
 import com.acms.security.Permission;
 import com.acms.security.PermissionMatrix;
@@ -20,7 +21,7 @@ public record PermissionMatrixResponse(List<Row> rows, Map<Role, List<Permission
 
     public static PermissionMatrixResponse current() {
         List<Row> rows = Arrays.stream(Permission.values())
-                .map(p -> new Row(p, p.group(), p.description(),
+                .map(p -> new Row(p, Messages.say(p.group()), Messages.say(p.description()),
                         Arrays.stream(Role.values()).filter(r -> PermissionMatrix.has(r, p)).toList()))
                 .toList();
         Map<Role, List<Permission>> byRole = new LinkedHashMap<>();

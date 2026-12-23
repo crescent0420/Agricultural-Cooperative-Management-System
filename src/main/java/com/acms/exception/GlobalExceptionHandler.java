@@ -3,6 +3,7 @@ package com.acms.exception;
 import com.acms.common.ApiError;
 import com.acms.common.ApiException;
 import com.acms.common.ApiResponse;
+import com.acms.common.Messages;
 import com.acms.entity.AppUser;
 import com.acms.enums.AuditEventType;
 import com.acms.repository.AppUserRepository;
@@ -39,7 +40,15 @@ public class GlobalExceptionHandler {
     // 404, 409, 422, 400: all our own exceptions carry their status (see ApiException and its subclasses)
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiResponse<Void>> handleApiException(ApiException ex, HttpServletRequest request) {
-        return build(ex.getStatus(), ex.getMessage(), request, List.of());
+        return build(ex.getStatus(), ex.translated(), request, List.of());
+    }
+
+    // 409 about one field of the form (for example a username that is taken)
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiResponse<Void>> handleConflict(ConflictException ex, HttpServletRequest request) {
+        List<ApiError.FieldIssue> issues = ex.getField() == null
+                ? List.of() : List.of(new ApiError.FieldIssue(ex.getField(), ex.translated()));
+        return build(ex.getStatus(), ex.translated(), request, issues);
     }
 
     // 429: too many wrong passwords. Retry-After is the standard header for "try again in N seconds".
@@ -48,7 +57,7 @@ public class GlobalExceptionHandler {
                                                                    HttpServletRequest request) {
         return ResponseEntity.status(ex.getStatus())
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
-                .body(errorBody(ex.getStatus(), ex.getMessage(), request.getRequestURI(), List.of()));
+                .body(errorBody(ex.getStatus(), ex.translated(), request.getRequestURI(), List.of()));
     }
 
     // 400: a field failed @Valid (@NotBlank, @Size, ...)
@@ -56,9 +65,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex,
                                                               HttpServletRequest request) {
         List<ApiError.FieldIssue> issues = ex.getBindingResult().getFieldErrors().stream()
-                .map(fe -> new ApiError.FieldIssue(fe.getField(), fe.getDefaultMessage()))
+                .map(fe -> new ApiError.FieldIssue(fe.getField(), Messages.say(fe.getDefaultMessage())))
                 .toList();
-        return build(HttpStatus.BAD_REQUEST, "Validation failed", request, issues);
+        return build(HttpStatus.BAD_REQUEST, Messages.say("Validation failed"), request, issues);
     }
 
     // 400: the JSON body is broken or has the wrong types
@@ -66,7 +75,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleUnreadable(HttpMessageNotReadableException ex,
                                                               HttpServletRequest request) {
         log.warn("Unreadable request body on {}: {}", request.getRequestURI(), ex.getMessage());
-        return build(HttpStatus.BAD_REQUEST, "Malformed or unreadable request body.", request, List.of());
+        return build(HttpStatus.BAD_REQUEST, Messages.say("Malformed or unreadable request body."), request, List.of());
     }
 
     // 409: the database itself refused (unique or foreign key constraint). Never show the SQL message.
@@ -75,7 +84,7 @@ public class GlobalExceptionHandler {
                                                                  HttpServletRequest request) {
         log.warn("Database constraint violation on {}: {}", request.getRequestURI(),
                 ex.getMostSpecificCause().getMessage());
-        return build(HttpStatus.CONFLICT, "The request conflicts with existing data.", request, List.of());
+        return build(HttpStatus.CONFLICT, Messages.say("The request conflicts with existing data."), request, List.of());
     }
 
     // 400: a URL or query parameter has the wrong type
@@ -83,7 +92,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
                                                                 HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST,
-                "Parameter '" + ex.getName() + "' has an invalid value.", request, List.of());
+                Messages.say("Parameter '{0}' has an invalid value.", ex.getName()), request, List.of());
     }
 
     // 409: another request changed the record concurrently
@@ -91,7 +100,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleOptimisticLock(ObjectOptimisticLockingFailureException ex,
                                                                   HttpServletRequest request) {
         return build(HttpStatus.CONFLICT,
-                "This record was changed by another request. Reload it and try again.", request, List.of());
+                Messages.say("This record was changed by another request. Reload it and try again."), request, List.of());
     }
 
     // 403: role, district or ownership check failed
@@ -128,14 +137,15 @@ public class GlobalExceptionHandler {
                     request.getMethod(), request.getRequestURI(), auditException);
         }
 
-        return build(HttpStatus.FORBIDDEN, "You do not have permission to perform this action.", request, List.of());
+        return build(HttpStatus.FORBIDDEN,
+                Messages.say("You do not have permission to perform this action."), request, List.of());
     }
 
     // 401: login failed or the account cannot authenticate
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ApiResponse<Void>> handleAuthentication(AuthenticationException ex,
                                                                   HttpServletRequest request) {
-        return build(HttpStatus.UNAUTHORIZED, "Invalid username or password.", request, List.of());
+        return build(HttpStatus.UNAUTHORIZED, Messages.say("Invalid username or password."), request, List.of());
     }
 
     // Everything else
@@ -149,7 +159,7 @@ public class GlobalExceptionHandler {
             }
         }
         log.error("Unexpected error on {}", request.getRequestURI(), ex);
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred.", request, List.of());
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, Messages.say("An unexpected error occurred."), request, List.of());
     }
 
     /** The same error envelope for every case. Also used by SecurityErrorHandlers for 401/403 from the filters. */

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
+import { t } from '../../i18n/i18n'
 
 /**
  * A modal window: darkened background, Esc closes it, focus moves into it when it opens and
@@ -33,7 +34,13 @@ export function Dialog({ open, title, onClose, children, footer }) {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center p-4 sm:items-center">
-      <button type="button" aria-label="Close" data-close className="absolute inset-0 bg-black/60" onClick={onClose} />
+      <button
+        type="button"
+        aria-label={t('Close')}
+        data-close
+        className="absolute inset-0 bg-black/60"
+        onClick={onClose}
+      />
       <div
         ref={panel}
         role="dialog"

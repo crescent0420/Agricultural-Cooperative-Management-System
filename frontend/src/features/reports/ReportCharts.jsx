@@ -1,5 +1,6 @@
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CHROME } from './chartColors'
+import { t } from '../../i18n/i18n'
 
 const ROW_HEIGHT = 34
 const shorten = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
@@ -22,7 +23,7 @@ function Swatch({ color }) {
 /** The legend, in HTML above the chart: names in the text colour, a coloured square beside each. */
 export function ChartLegend({ series }) {
   return (
-    <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Legend">
+    <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label={t('Legend')}>
       {series.map((s) => (
         <li key={s.key} className="flex items-center gap-1.5">
           <Swatch color={s.color} />
@@ -131,7 +132,7 @@ export function StackedBars({ label, data, series, format, total, note }) {
  *   formatPercent: (v: number | null) => string }} props
  */
 export function GradeColumns({ label, grades, color, formatPercent }) {
-  const data = grades.map((g) => ({ ...g, fullLabel: `Grade ${g.grade}`, count: Number(g.count) }))
+  const data = grades.map((g) => ({ ...g, fullLabel: t('Grade {grade}', { grade: g.grade }), count: Number(g.count) }))
   return (
     <figure className="rounded-xl border border-line bg-card shadow-xs p-4">
       <figcaption className="mb-2 text-sm font-semibold text-ink">{label}</figcaption>
@@ -146,9 +147,9 @@ export function GradeColumns({ label, grades, color, formatPercent }) {
               content={(props) => (
                 <ChartTooltip
                   {...props}
-                  series={[{ key: 'count', label: 'Published results', color }]}
+                  series={[{ key: 'count', label: t('Published results'), color }]}
                   format={(v) => String(v)}
-                  total={{ label: 'Share', value: (row) => row.percent, format: formatPercent }}
+                  total={{ label: t('Share'), value: (row) => row.percent, format: formatPercent }}
                 />
               )}
             />
@@ -159,7 +160,7 @@ export function GradeColumns({ label, grades, color, formatPercent }) {
         </ResponsiveContainer>
       </div>
       <p className="mt-2 text-xs text-muted">
-        Shares: {grades.map((g) => `${g.grade} ${formatPercent(g.percent)}`).join(' · ')}
+        {t('Shares: {shares}', { shares: grades.map((g) => `${g.grade} ${formatPercent(g.percent)}`).join(' · ') })}
       </p>
     </figure>
   )

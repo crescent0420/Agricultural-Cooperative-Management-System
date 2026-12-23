@@ -106,13 +106,12 @@ public class EnrolmentService extends BaseService {
         // 4.
         enrolmentRepository.lockSeasonForShare(season.getId());
         if (season.hasEnded(LocalDate.now(clock)) || !seasonService.isEnrolmentOpen(season.getId())) {
-            throw new BusinessRuleException("Enrolment for season '" + season.getName() + "' is not open.");
+            throw new BusinessRuleException("Enrolment for season '{0}' is not open.", season.getName());
         }
 
         // 5.
         if (farmer.getStatus() != FarmerStatus.ACTIVE) {
-            throw new BusinessRuleException("Only Active farmers may enrol; this farmer is "
-                    + farmer.getStatus() + ".");
+            throw new BusinessRuleException("Only Active farmers may enrol; this farmer is {0}.", farmer.getStatus());
         }
 
         // 6.
@@ -122,8 +121,9 @@ public class EnrolmentService extends BaseService {
         List<Training> missing = farmerTrainingRepository.findMissingPrerequisites(
                 farmerId, offering.getProgramme().getId());
         if (!missing.isEmpty()) {
-            throw new BusinessRuleException("Prerequisite training not completed: "
-                    + missing.stream().map(Training::getName).collect(Collectors.joining(", ")) + ".");
+            throw new BusinessRuleException(
+                    "Prerequisite training not completed: {0}.",
+                    missing.stream().map(Training::getName).collect(Collectors.joining(", ")));
         }
 
         // 8.
@@ -138,8 +138,9 @@ public class EnrolmentService extends BaseService {
         BigDecimal used = enrolmentRepository.sumHectares(farmerId, season.getId(), EnrolmentStatus.ENROLLED);
         BigDecimal total = (used == null ? BigDecimal.ZERO : used).add(hectares);
         if (total.compareTo(season.getMaxLandHectares()) > 0) {
-            throw new BusinessRuleException("This enrolment would bring the farmer's land in season '"
-                    + season.getName() + "' to " + total + " ha; the limit is " + season.getMaxLandHectares() + " ha.");
+            throw new BusinessRuleException(
+                    "This enrolment would bring the farmer's land in season '{0}' to {1} ha; the limit is {2} ha.",
+                    season.getName(), total, season.getMaxLandHectares());
         }
 
         // 10.
@@ -191,7 +192,7 @@ public class EnrolmentService extends BaseService {
 
         Season season = enrolment.getOffering().getSeason();
         if (season.hasEnded(LocalDate.now(clock))) {
-            throw new BusinessRuleException("Season '" + season.getName() + "' has ended; enrolments are final.");
+            throw new BusinessRuleException("Season '{0}' has ended; enrolments are final.", season.getName());
         }
         if (isFarmer && !seasonService.isEnrolmentOpen(season.getId())) {
             throw new BusinessRuleException("The enrolment window is closed; ask the Union Registrar to cancel.");
@@ -275,10 +276,10 @@ public class EnrolmentService extends BaseService {
     }
 
     private static ResourceNotFoundException offeringNotFound(Long offeringId) {
-        return new ResourceNotFoundException("Programme offering with id " + offeringId + " was not found.");
+        return new ResourceNotFoundException("Programme offering with id {0} was not found.", offeringId);
     }
 
     private static ResourceNotFoundException enrolmentNotFound(Long enrolmentId) {
-        return new ResourceNotFoundException("Enrolment with id " + enrolmentId + " was not found.");
+        return new ResourceNotFoundException("Enrolment with id {0} was not found.", enrolmentId);
     }
 }

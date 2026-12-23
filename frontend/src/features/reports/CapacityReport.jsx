@@ -7,10 +7,23 @@ import { formatAmount, formatCount, formatPercent } from '../../utils/format'
 import { CHART_LIMIT, limitNote, REMAINDER, SERIES } from './chartColors'
 import { StackedBars } from './ReportCharts'
 import { ReportTable, ReportView } from './ReportView'
+import { t } from '../../i18n/i18n'
 
 const SEATS = [
-  { key: 'enrolled', label: 'Enrolled', color: SERIES.blue },
-  { key: 'placesLeft', label: 'Places left', color: REMAINDER },
+  {
+    key: 'enrolled',
+    get label() {
+      return t('Enrolled')
+    },
+    color: SERIES.blue,
+  },
+  {
+    key: 'placesLeft',
+    get label() {
+      return t('Places left')
+    },
+    color: REMAINDER,
+  },
 ]
 
 /** FR-REP-02: enrolments and capacity per programme offering. */
@@ -28,39 +41,50 @@ export function CapacityReport({ filters, names }) {
     <ReportView
       query={query}
       names={{ ...names, withSeason: true }}
-      emptyMessage="No programme offerings match these filters."
-      tiles={(t) => [
-        { label: 'Offerings', value: formatCount(t.offerings) },
-        { label: 'Full offerings', value: formatCount(t.fullOfferings) },
-        { label: 'Enrolled', value: formatCount(t.enrolled), sub: `of ${formatCount(t.maxParticipants)} places` },
-        { label: 'Capacity used', value: formatPercent(t.capacityUsedPercent) },
-        { label: 'Places left', value: formatCount(t.placesLeft), sub: `${formatCount(t.cancelled)} cancelled` },
-        { label: 'Hectares enrolled', value: formatAmount(t.hectaresEnrolled) },
+      emptyMessage={t('No programme offerings match these filters.')}
+      tiles={(totals) => [
+        { label: t('Offerings'), value: formatCount(totals.offerings) },
+        { label: t('Full offerings'), value: formatCount(totals.fullOfferings) },
+        {
+          label: t('Enrolled'),
+          value: formatCount(totals.enrolled),
+          sub: t('of {maxParticipants} places', { maxParticipants: formatCount(totals.maxParticipants) }),
+        },
+        { label: t('Capacity used'), value: formatPercent(totals.capacityUsedPercent) },
+        {
+          label: t('Places left'),
+          value: formatCount(totals.placesLeft),
+          sub: t('{cancelled} cancelled', { cancelled: formatCount(totals.cancelled) }),
+        },
+        { label: t('Hectares enrolled'), value: formatAmount(totals.hectaresEnrolled) },
       ]}
       chart={({ rows }) => (
         <StackedBars
-          label="Enrolled and places left per offering"
+          label={t('Enrolled and places left per offering')}
           data={rows.slice(0, CHART_LIMIT).map((r) => ({
             ...r,
             label: name(r),
             fullLabel: name(r),
-            detail: `${r.fieldOfficerUsername ?? 'No field officer'} · ${formatPercent(r.capacityUsedPercent)} used`,
+            detail: t('{fieldOfficerUsername} · {capacityUsedPercent} used', {
+              fieldOfficerUsername: r.fieldOfficerUsername ?? t('No field officer'),
+              capacityUsedPercent: formatPercent(r.capacityUsedPercent),
+            }),
           }))}
           series={SEATS}
           format={formatCount}
-          total={{ label: 'Places', value: (r) => r.maxParticipants }}
-          note={limitNote(rows.length, 'offerings (newest season first)')}
+          total={{ label: t('Places'), value: (r) => r.maxParticipants }}
+          note={limitNote(rows.length, t('offerings (newest season first)'))}
         />
       )}
       table={({ rows, totals }) => (
         <ReportTable
-          caption="Enrolments and capacity per offering"
+          caption={t('Enrolments and capacity per offering')}
           rows={rows}
           rowKey={(r) => r.offeringId}
           totals={totals}
           columns={[
             {
-              header: 'Offering',
+              header: t('Offering'),
               cell: (r) =>
                 canOpen ? (
                   <Link to={`/offerings/${r.offeringId}`} className="font-medium text-link hover:underline">
@@ -70,49 +94,53 @@ export function CapacityReport({ filters, names }) {
                   r.programmeName
                 ),
             },
-            { header: 'Season', cell: (r) => r.seasonName, total: (t) => `${formatCount(t.offerings)} offerings` },
-            { header: 'District', cell: (r) => r.districtName },
-            { header: 'Field officer', cell: (r) => r.fieldOfficerUsername ?? '—' },
             {
-              header: 'Places',
+              header: t('Season'),
+              cell: (r) => r.seasonName,
+              total: (totals) => t('{offerings} offerings', { offerings: formatCount(totals.offerings) }),
+            },
+            { header: t('District'), cell: (r) => r.districtName },
+            { header: t('Field officer'), cell: (r) => r.fieldOfficerUsername ?? '—' },
+            {
+              header: t('Places'),
               numeric: true,
               cell: (r) => formatCount(r.maxParticipants),
-              total: (t) => formatCount(t.maxParticipants),
+              total: (totals) => formatCount(totals.maxParticipants),
             },
             {
-              header: 'Enrolled',
+              header: t('Enrolled'),
               numeric: true,
               cell: (r) => formatCount(r.enrolled),
-              total: (t) => formatCount(t.enrolled),
+              total: (totals) => formatCount(totals.enrolled),
             },
             {
-              header: 'Cancelled',
+              header: t('Cancelled'),
               numeric: true,
               cell: (r) => formatCount(r.cancelled),
-              total: (t) => formatCount(t.cancelled),
+              total: (totals) => formatCount(totals.cancelled),
             },
             {
-              header: 'Places left',
+              header: t('Places left'),
               numeric: true,
               cell: (r) => formatCount(r.placesLeft),
-              total: (t) => formatCount(t.placesLeft),
+              total: (totals) => formatCount(totals.placesLeft),
             },
             {
-              header: 'Used',
+              header: t('Used'),
               numeric: true,
               cell: (r) => (
                 <span className="inline-flex items-center gap-2">
-                  {r.full && <Badge>Full</Badge>}
+                  {r.full && <Badge>{t('Full')}</Badge>}
                   {formatPercent(r.capacityUsedPercent)}
                 </span>
               ),
-              total: (t) => formatPercent(t.capacityUsedPercent),
+              total: (totals) => formatPercent(totals.capacityUsedPercent),
             },
             {
-              header: 'Hectares',
+              header: t('Hectares'),
               numeric: true,
               cell: (r) => formatAmount(r.hectaresEnrolled),
-              total: (t) => formatAmount(t.hectaresEnrolled),
+              total: (totals) => formatAmount(totals.hectaresEnrolled),
             },
           ]}
         />

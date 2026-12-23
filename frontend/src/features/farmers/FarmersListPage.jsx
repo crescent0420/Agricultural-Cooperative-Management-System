@@ -16,6 +16,7 @@ import { useCooperativeOptions, useDistrictOptions } from '../reference/useRefer
 import { useDistrictScope } from '../reference/useDistrictScope'
 import { FARMER_STATUSES, STATUS_LABELS } from './farmerStatus'
 import { StatusBadge } from './StatusBadge'
+import { t } from '../../i18n/i18n'
 
 /** The fields GET /api/farmers can sort by (FarmerService.SORTABLE_FIELDS). */
 const SORTABLE = ['id', 'fullName', 'membershipNumber', 'status', 'createdAt']
@@ -67,12 +68,12 @@ export function FarmersListPage() {
 
   const columns = [
     {
-      header: 'Membership no.',
+      header: t('Membership no.'),
       sortField: 'membershipNumber',
       cell: (f) => <span className="font-mono text-xs">{f.membershipNumber}</span>,
     },
     {
-      header: 'Name',
+      header: t('Name'),
       sortField: 'fullName',
       cell: (f) =>
         canOpen ? (
@@ -83,25 +84,25 @@ export function FarmersListPage() {
           <span className="font-medium">{f.fullName}</span>
         ),
     },
-    { header: 'Cooperative', cell: (f) => f.cooperativeName },
-    { header: 'District', cell: (f) => f.districtName },
-    { header: 'Status', sortField: 'status', cell: (f) => <StatusBadge status={f.status} /> },
-    { header: 'Registered', sortField: 'createdAt', cell: (f) => formatDate(f.createdAt) },
+    { header: t('Cooperative'), cell: (f) => f.cooperativeName },
+    { header: t('District'), cell: (f) => f.districtName },
+    { header: t('Status'), sortField: 'status', cell: (f) => <StatusBadge status={f.status} /> },
+    { header: t('Registered'), sortField: 'createdAt', cell: (f) => formatDate(f.createdAt) },
   ]
 
   return (
     <>
       <PageHeader
         photo="harvest"
-        title="Farmers"
-        description="Search the Union's registered farmers."
+        title={t('Farmers')}
+        description={t("Search the Union's registered farmers.")}
         actions={
           canRegister && (
             <Link
               to="/farmers/new"
               className="inline-flex items-center justify-center rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
             >
-              Register farmer
+              {t('Register farmer')}
             </Link>
           )
         }
@@ -109,13 +110,13 @@ export function FarmersListPage() {
 
       <form
         role="search"
-        aria-label="Search farmers"
+        aria-label={t('Search farmers')}
         onSubmit={applyText}
         className="mb-4 grid gap-3 rounded-xl border border-line bg-card shadow-xs p-4 sm:grid-cols-2 lg:grid-cols-4"
       >
-        <TextField label="Name" value={text.name} onChange={(e) => setText({ ...text, name: e.target.value })} />
+        <TextField label={t('Name')} value={text.name} onChange={(e) => setText({ ...text, name: e.target.value })} />
         <TextField
-          label="Membership number"
+          label={t('Membership number')}
           placeholder="RCU-000123"
           value={text.membershipNumber}
           onChange={(e) => setText({ ...text, membershipNumber: e.target.value })}
@@ -126,20 +127,20 @@ export function FarmersListPage() {
           districts={districts.data?.content}
         />
         <Select
-          label="Cooperative"
+          label={t('Cooperative')}
           value={filters.cooperativeId}
-          blockedReason={districtId == null ? 'Choose a district first.' : undefined}
+          blockedReason={districtId == null ? t('Choose a district first.') : undefined}
           onChange={(e) => list.setFilter('cooperativeId', e.target.value)}
         >
-          <option value="">All cooperatives</option>
+          <option value="">{t('All cooperatives')}</option>
           {cooperatives.data?.content.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
         </Select>
-        <Select label="Status" value={filters.status} onChange={(e) => list.setFilter('status', e.target.value)}>
-          <option value="">All statuses</option>
+        <Select label={t('Status')} value={filters.status} onChange={(e) => list.setFilter('status', e.target.value)}>
+          <option value="">{t('All statuses')}</option>
           {FARMER_STATUSES.map((s) => (
             <option key={s} value={s}>
               {STATUS_LABELS[s]}
@@ -147,21 +148,21 @@ export function FarmersListPage() {
           ))}
         </Select>
         <div className="flex items-end gap-2 lg:col-span-3">
-          <Button type="submit">Search</Button>
+          <Button type="submit">{t('Search')}</Button>
           <Button variant="secondary" onClick={clearAll}>
-            Clear
+            {t('Clear')}
           </Button>
         </div>
       </form>
 
       <DataTable
-        caption="Farmers"
+        caption={t('Farmers')}
         columns={columns}
         rows={farmers.data?.content}
         rowKey={(f) => f.id}
         loading={farmers.isPending}
         error={farmers.error}
-        emptyMessage={searching ? 'No farmers match this search.' : 'No farmers registered yet.'}
+        emptyMessage={searching ? t('No farmers match this search.') : t('No farmers registered yet.')}
         sort={list.params}
         onSort={list.toggleSort}
       />

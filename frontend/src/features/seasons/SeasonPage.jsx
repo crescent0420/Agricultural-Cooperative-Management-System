@@ -14,10 +14,11 @@ import { DataTable } from '../../components/ui/DataTable'
 import { Pagination } from '../../components/ui/Pagination'
 import { Spinner } from '../../components/ui/Spinner'
 import { usePagedList } from '../../hooks/usePagedList'
-import { formatDate, formatDateTime } from '../../utils/format'
+import { formatDate, formatDateTime, formatAmount } from '../../utils/format'
 import { ForbiddenPage } from '../errors/ForbiddenPage'
 import { SeasonDialog } from './SeasonDialog'
 import { WindowBadge } from './WindowBadge'
+import { t } from '../../i18n/i18n'
 
 /** The fields GET /api/seasons/{id}/windows can sort by (SeasonService.WINDOW_SORT_FIELDS). */
 const WINDOW_SORTABLE = ['id', 'openedAt', 'closedAt']
@@ -52,7 +53,7 @@ export function SeasonPage() {
     onSuccess: async (s) => {
       queryClient.setQueryData(['seasons', 'detail', id], s)
       await refresh()
-      toast.success('Season saved')
+      toast.success(t('Season saved'))
     },
   })
   const changeWindow = useMutation({
@@ -60,7 +61,7 @@ export function SeasonPage() {
     onSuccess: async (w) => {
       setWindowAction(null)
       await refresh()
-      toast.success(w.status === 'OPEN' ? 'Enrolment window opened' : 'Enrolment window closed')
+      toast.success(w.status === 'OPEN' ? t('Enrolment window opened') : t('Enrolment window closed'))
     },
     onError: (error) => setWindowError(toApiError(error)),
   })
@@ -68,7 +69,7 @@ export function SeasonPage() {
   if (season.isPending) {
     return (
       <div className="py-12 text-center text-link">
-        <Spinner label="Loading the season" className="size-8" />
+        <Spinner label={t('Loading the season')} className="size-8" />
       </div>
     )
   }
@@ -90,7 +91,7 @@ export function SeasonPage() {
   return (
     <>
       <Link to="/seasons" className="mb-3 inline-block text-sm font-semibold text-link hover:underline">
-        ← Seasons
+        {t('← Seasons')}
       </Link>
       <PageHeader
         title={s.name}
@@ -100,13 +101,13 @@ export function SeasonPage() {
             <>
               {s.enrolmentOpen ? (
                 <Button variant="secondary" onClick={() => askWindow('close')}>
-                  Close enrolment window
+                  {t('Close enrolment window')}
                 </Button>
               ) : (
-                <Button onClick={() => askWindow('open')}>Open enrolment window</Button>
+                <Button onClick={() => askWindow('open')}>{t('Open enrolment window')}</Button>
               )}
               <Button variant="secondary" onClick={tryEdit} disabled={windows.isPending}>
-                Edit
+                {t('Edit')}
               </Button>
             </>
           )
@@ -116,18 +117,22 @@ export function SeasonPage() {
       {editBlocked && hasWindows && (
         <div className="mb-4">
           <Alert tone="warning">
-            These details can no longer be edited: an enrolment window has been opened for this season, and
-            farmers&apos; enrolments depend on them.
+            {t(
+              "These details can no longer be edited: an enrolment window has been opened for this season, and farmers' enrolments depend on them.",
+            )}
           </Alert>
         </div>
       )}
       <section className="mb-6 rounded-xl border border-line bg-card shadow-xs p-6">
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { label: 'Starts on', value: formatDate(s.startsOn) },
-            { label: 'Ends on', value: formatDate(s.endsOn) },
-            { label: 'Land limit per farmer', value: `${s.maxLandHectares} ha` },
-            { label: 'Distribution date', value: formatDate(s.distributionDate) },
+            { label: t('Starts on'), value: formatDate(s.startsOn) },
+            { label: t('Ends on'), value: formatDate(s.endsOn) },
+            {
+              label: t('Land limit per farmer'),
+              value: t('{maxLandHectares} ha', { maxLandHectares: formatAmount(s.maxLandHectares) }),
+            },
+            { label: t('Distribution date'), value: formatDate(s.distributionDate) },
           ].map(({ label, value }) => (
             <div key={label}>
               <dt className="text-xs font-semibold text-muted">{label}</dt>
@@ -138,24 +143,25 @@ export function SeasonPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Enrolment window history</h2>
+        <h2 className="text-lg font-semibold">{t('Enrolment window history')}</h2>
         <DataTable
-          caption="Enrolment window history"
+          caption={t('Enrolment window history')}
           columns={[
             {
-              header: 'Status',
-              cell: (w) => (w.status === 'OPEN' ? <Badge tone="success">Open</Badge> : <Badge>Closed</Badge>),
+              header: t('Status'),
+              cell: (w) =>
+                w.status === 'OPEN' ? <Badge tone="success">{t('Open')}</Badge> : <Badge>{t('Closed')}</Badge>,
             },
-            { header: 'Opened', sortField: 'openedAt', cell: (w) => formatDateTime(w.openedAt) },
-            { header: 'Opened by', cell: (w) => w.openedBy },
-            { header: 'Closed', sortField: 'closedAt', cell: (w) => formatDateTime(w.closedAt) },
-            { header: 'Closed by', cell: (w) => w.closedBy ?? '—' },
+            { header: t('Opened'), sortField: 'openedAt', cell: (w) => formatDateTime(w.openedAt) },
+            { header: t('Opened by'), cell: (w) => w.openedBy },
+            { header: t('Closed'), sortField: 'closedAt', cell: (w) => formatDateTime(w.closedAt) },
+            { header: t('Closed by'), cell: (w) => w.closedBy ?? '—' },
           ]}
           rows={windows.data?.content}
           rowKey={(w) => w.id}
           loading={windows.isPending}
           error={windows.error}
-          emptyMessage="No enrolment window has been opened for this season yet."
+          emptyMessage={t('No enrolment window has been opened for this season yet.')}
           sort={list.params}
           onSort={list.toggleSort}
         />
@@ -164,8 +170,12 @@ export function SeasonPage() {
 
       <ConfirmDialog
         open={windowAction !== null}
-        title={windowAction === 'open' ? `Open enrolment for ${s.name}?` : `Close enrolment for ${s.name}?`}
-        confirmLabel={windowAction === 'open' ? 'Open window' : 'Close window'}
+        title={
+          windowAction === 'open'
+            ? t('Open enrolment for {name}?', { name: s.name })
+            : t('Close enrolment for {name}?', { name: s.name })
+        }
+        confirmLabel={windowAction === 'open' ? t('Open window') : t('Close window')}
         busy={changeWindow.isPending}
         onConfirm={() => changeWindow.mutate(windowAction)}
         onCancel={() => setWindowAction(null)}
@@ -174,11 +184,14 @@ export function SeasonPage() {
           {windowError && <Alert tone="error">{windowError.message}</Alert>}
           {windowAction === 'open' ? (
             <p>
-              Farmers will be able to enrol in this season&apos;s offerings until you close the window. After the first
-              window is opened, the season&apos;s dates and land limit can no longer be edited.
+              {t(
+                "Farmers will be able to enrol in this season's offerings until you close the window. After the first window is opened, the season's dates and land limit can no longer be edited.",
+              )}
             </p>
           ) : (
-            <p>Farmers will no longer be able to enrol. You can open a new window later while the season lasts.</p>
+            <p>
+              {t('Farmers will no longer be able to enrol. You can open a new window later while the season lasts.')}
+            </p>
           )}
         </div>
       </ConfirmDialog>

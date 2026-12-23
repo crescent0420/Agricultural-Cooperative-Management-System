@@ -5,6 +5,7 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { TextArea } from '../../components/ui/TextArea'
+import { t } from '../../i18n/i18n'
 
 /** A dialog that asks for a required reason (max 500) before an action, e.g. returning a result to draft. */
 export function ReasonDialog({ title, intro, confirmLabel, onConfirm, onClose }) {
@@ -31,7 +32,7 @@ export function ReasonDialog({ title, intro, confirmLabel, onConfirm, onClose })
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" form="reason-form" loading={isSubmitting}>
             {confirmLabel}
@@ -43,13 +44,13 @@ export function ReasonDialog({ title, intro, confirmLabel, onConfirm, onClose })
         {failure && <Alert tone="error">{failure.message}</Alert>}
         {intro && <p className="text-sm">{intro}</p>}
         <TextArea
-          label="Reason"
+          label={t('Reason')}
           maxLength={500}
-          hint="At most 500 characters. Kept in the record."
+          hint={t('At most 500 characters. Kept in the record.')}
           error={errors.reason?.message}
           {...register('reason', {
-            validate: (v) => v.trim().length > 0 || 'Give the reason.',
-            maxLength: { value: 500, message: 'Use at most 500 characters.' },
+            validate: (v) => v.trim().length > 0 || t('Give the reason.'),
+            maxLength: { value: 500, message: t('Use at most 500 characters.') },
           })}
         />
       </form>

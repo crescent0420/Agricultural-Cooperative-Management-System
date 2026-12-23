@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { TextArea } from '../../components/ui/TextArea'
 import { applyFieldErrors } from '../../utils/formErrors'
+import { t, tx } from '../../i18n/i18n'
 
 /**
  * Cancel an enrolment (URD FR-ENR-04, decision E1). The reason is optional for the farmer and required for the
@@ -35,15 +36,15 @@ export function CancelEnrolmentDialog({ enrolment, reasonRequired, onCancel, onC
   return (
     <Dialog
       open
-      title="Cancel this enrolment?"
+      title={t('Cancel this enrolment?')}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-            Keep enrolment
+            {t('Keep enrolment')}
           </Button>
           <Button type="submit" form="cancel-enrolment-form" loading={isSubmitting}>
-            Cancel enrolment
+            {t('Cancel enrolment')}
           </Button>
         </>
       }
@@ -51,17 +52,20 @@ export function CancelEnrolmentDialog({ enrolment, reasonRequired, onCancel, onC
       <form id="cancel-enrolment-form" onSubmit={submit} noValidate className="space-y-4">
         {failure && <Alert tone="error">{failure.message}</Alert>}
         <p className="text-sm">
-          <strong>{enrolment.farmerName}</strong> will leave <strong>{enrolment.programmeName}</strong> (
-          {enrolment.seasonName}), and the place goes back to the offering.
+          {tx('{farmer} will leave {programme} ({season}), and the place goes back to the offering.', {
+            farmer: <strong>{enrolment.farmerName}</strong>,
+            programme: <strong>{enrolment.programmeName}</strong>,
+            season: enrolment.seasonName,
+          })}
         </p>
         <TextArea
-          label={reasonRequired ? 'Reason' : 'Reason (optional)'}
+          label={reasonRequired ? t('Reason') : t('Reason (optional)')}
           maxLength={500}
-          hint="At most 500 characters. Kept in the enrolment's record."
+          hint={t("At most 500 characters. Kept in the enrolment's record.")}
           error={errors.reason?.message}
           {...register('reason', {
-            validate: (v) => !reasonRequired || v.trim().length > 0 || 'Give the reason for cancelling.',
-            maxLength: { value: 500, message: 'Use at most 500 characters.' },
+            validate: (v) => !reasonRequired || v.trim().length > 0 || t('Give the reason for cancelling.'),
+            maxLength: { value: 500, message: t('Use at most 500 characters.') },
           })}
         />
       </form>

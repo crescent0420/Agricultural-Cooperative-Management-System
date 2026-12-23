@@ -11,6 +11,7 @@ import {
   FinanceDashboard,
   RegistrarDashboard,
 } from '../dashboard/StaffDashboards'
+import { t } from '../../i18n/i18n'
 
 const DASHBOARDS = {
   FARMER: FarmerDashboard,
@@ -24,45 +25,117 @@ const DASHBOARDS = {
 /** The words and buttons on the start page's photo, per role. Each button leads to a page the role may open. */
 const HEROES = {
   FARMER: {
-    title: 'Your farm, this season',
+    get title() {
+      return t('Your farm, this season')
+    },
     links: [
-      { label: 'Find an offering', to: '/my/offerings' },
-      { label: 'My permits', to: '/my/permits' },
+      {
+        get label() {
+          return t('Find an offering')
+        },
+        to: '/my/offerings',
+      },
+      {
+        get label() {
+          return t('My permits')
+        },
+        to: '/my/permits',
+      },
     ],
   },
   FIELD_OFFICER: {
-    title: 'Your fields, from seed to score',
+    get title() {
+      return t('Your fields, from seed to score')
+    },
     links: [
-      { label: 'My assigned offerings', to: '/offerings/mine' },
-      { label: 'Verify a permit', to: '/permits/verify' },
+      {
+        get label() {
+          return t('My assigned offerings')
+        },
+        to: '/offerings/mine',
+      },
+      {
+        get label() {
+          return t('Verify a permit')
+        },
+        to: '/permits/verify',
+      },
     ],
   },
   DISTRICT_AGRONOMIST: {
-    title: 'Good results start with a careful check',
+    get title() {
+      return t('Good results start with a careful check')
+    },
     links: [
-      { label: 'Review offerings', to: '/offerings' },
-      { label: 'See the grades', to: '/reports/grades' },
+      {
+        get label() {
+          return t('Review offerings')
+        },
+        to: '/offerings',
+      },
+      {
+        get label() {
+          return t('See the grades')
+        },
+        to: '/reports/grades',
+      },
     ],
   },
   UNION_REGISTRAR: {
-    title: 'Every farmer, every season, in one place',
+    get title() {
+      return t('Every farmer, every season, in one place')
+    },
     links: [
-      { label: 'Register a farmer', to: '/farmers/new' },
-      { label: 'Plan the seasons', to: '/seasons' },
+      {
+        get label() {
+          return t('Register a farmer')
+        },
+        to: '/farmers/new',
+      },
+      {
+        get label() {
+          return t('Plan the seasons')
+        },
+        to: '/seasons',
+      },
     ],
   },
   FINANCE_OFFICER: {
-    title: 'Every contribution, accounted for',
+    get title() {
+      return t('Every contribution, accounted for')
+    },
     links: [
-      { label: 'Open contributions', to: '/contributions' },
-      { label: 'See what is owed', to: '/reports/contributions' },
+      {
+        get label() {
+          return t('Open contributions')
+        },
+        to: '/contributions',
+      },
+      {
+        get label() {
+          return t('See what is owed')
+        },
+        to: '/reports/contributions',
+      },
     ],
   },
   SYSTEM_ADMIN: {
-    title: 'The right access for the right people',
+    get title() {
+      return t('The right access for the right people')
+    },
     links: [
-      { label: 'Create an account', to: '/admin/users/new' },
-      { label: 'Read the audit log', to: '/admin/audit-log' },
+      {
+        get label() {
+          return t('Create an account')
+        },
+        to: '/admin/users/new',
+      },
+      {
+        get label() {
+          return t('Read the audit log')
+        },
+        to: '/admin/audit-log',
+      },
     ],
   },
 }
@@ -77,7 +150,7 @@ export function HomePage() {
   const notice = location.state?.notice
   if (!user) return null
   const Dashboard = DASHBOARDS[user.role]
-  const hero = HEROES[user.role] ?? { title: 'Dashboard' }
+  const hero = HEROES[user.role] ?? { title: t('Dashboard') }
 
   return (
     <>
@@ -85,12 +158,15 @@ export function HomePage() {
         hero
         photo="terraces"
         title={hero.title}
-        description={`Welcome, ${user.username} · ${ROLE_LABELS[user.role] ?? user.role}`}
+        description={t('Welcome, {username} · {role}', {
+          username: user.username,
+          role: ROLE_LABELS[user.role] ?? user.role,
+        })}
         links={hero.links}
       />
       <div className="mt-6 space-y-4">
         {notice && <Alert tone="success">{notice}</Alert>}
-        {Dashboard ? <Dashboard /> : <p className="text-muted">The menu shows what your role can open.</p>}
+        {Dashboard ? <Dashboard /> : <p className="text-muted">{t('The menu shows what your role can open.')}</p>}
       </div>
     </>
   )

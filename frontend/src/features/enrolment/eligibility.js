@@ -1,3 +1,6 @@
+import { t } from '../../i18n/i18n'
+import { STATUS_LABELS } from '../farmers/farmerStatus'
+
 /**
  * The eligibility checklist of URD FR-ENR-01: one line per condition, each with a tick or a cross and a reason.
  * Every answer is read from the backend's data (enrolmentOpen, the farmer's status, the contribution's own
@@ -13,54 +16,65 @@
  * @returns {{ label: string, ok: boolean | null, reason: string }[]}  ok null = not known yet
  */
 export function eligibilityChecklist({ offering, season, profile, contribution, missing }) {
-  const unknown = (label) => ({ label, ok: null, reason: 'Checking…' })
+  const unknown = (label) => ({ label, ok: null, reason: t('Checking…') })
   return [
     season
       ? {
-          label: 'Enrolment window open',
+          label: t('Enrolment window open'),
           ok: season.enrolmentOpen,
           reason: season.enrolmentOpen
-            ? `Enrolment for ${season.name} is open.`
-            : `Enrolment for ${season.name} is closed.`,
+            ? t('Enrolment for {name} is open.', { name: season.name })
+            : t('Enrolment for {name} is closed.', { name: season.name }),
         }
-      : unknown('Enrolment window open'),
+      : unknown(t('Enrolment window open')),
     profile
       ? {
-          label: 'Your status is Active',
+          label: t('Your status is Active'),
           ok: profile.status === 'ACTIVE',
-          reason: profile.status === 'ACTIVE' ? 'You are Active.' : `Your status is ${profile.status.toLowerCase()}.`,
+          reason:
+            profile.status === 'ACTIVE'
+              ? t('You are Active.')
+              : t('Your status is {status}.', { status: STATUS_LABELS[profile.status].toLowerCase() }),
         }
-      : unknown('Your status is Active'),
+      : unknown(t('Your status is Active')),
     contribution === undefined
-      ? unknown('At least 30% of the contribution paid')
+      ? unknown(t('At least 30% of the contribution paid'))
       : contribution === null
         ? {
-            label: 'At least 30% of the contribution paid',
+            label: t('At least 30% of the contribution paid'),
             ok: false,
-            reason: `No input contribution is recorded for you in ${offering.seasonName}.`,
+            reason: t('No input contribution is recorded for you in {seasonName}.', {
+              seasonName: offering.seasonName,
+            }),
           }
         : {
-            label: 'At least 30% of the contribution paid',
+            label: t('At least 30% of the contribution paid'),
             ok: contribution.enrolmentAllowed,
-            reason: `You have paid ${contribution.paidPercent}% of the ${offering.seasonName} contribution.`,
+            reason: t('You have paid {paidPercent}% of the {seasonName} contribution.', {
+              paidPercent: contribution.paidPercent,
+              seasonName: offering.seasonName,
+            }),
           },
     missing === undefined
-      ? unknown('Prerequisite trainings completed')
+      ? unknown(t('Prerequisite trainings completed'))
       : {
-          label: 'Prerequisite trainings completed',
+          label: t('Prerequisite trainings completed'),
           ok: missing.length === 0,
           reason:
             missing.length === 0
-              ? 'All prerequisite trainings completed.'
-              : `Still needed: ${missing.map((t) => t.name).join(', ')}.`,
+              ? t('All prerequisite trainings completed.')
+              : t('Still needed: {trainings}.', { trainings: missing.map((training) => training.name).join(', ') }),
         },
     {
-      label: 'Places left',
+      label: t('Places left'),
       ok: offering.remainingPlaces > 0,
       reason:
         offering.remainingPlaces > 0
-          ? `${offering.remainingPlaces} of ${offering.maxParticipants} places left.`
-          : 'This offering is full.',
+          ? t('{remainingPlaces} of {maxParticipants} places left.', {
+              remainingPlaces: offering.remainingPlaces,
+              maxParticipants: offering.maxParticipants,
+            })
+          : t('This offering is full.'),
     },
   ]
 }

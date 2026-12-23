@@ -9,7 +9,7 @@ export function ToastProvider({ children }) {
   const success = useCallback((message) => {
     const id = nextId.current++
     setToasts((current) => [...current, { id, message }])
-    window.setTimeout(() => setToasts((current) => current.filter((t) => t.id !== id)), 4000)
+    window.setTimeout(() => setToasts((current) => current.filter((toast) => toast.id !== id)), 4000)
   }, [])
 
   const api = useMemo(() => ({ success }), [success])

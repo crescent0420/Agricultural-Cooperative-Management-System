@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button'
 import { EditFarmerDialog } from './EditFarmerDialog'
 import { FarmerDetailsCard } from './FarmerDetailsCard'
 import { useFarmer } from './useFarmer'
+import { t } from '../../i18n/i18n'
 
 /** Details tab: the record, and Edit for the Registrar (URD FR-FAR-02, FR-FAR-04). */
 export function FarmerDetailsTab() {
@@ -21,7 +22,7 @@ export function FarmerDetailsTab() {
     onSuccess: async (saved) => {
       queryClient.setQueryData(['farmers', 'detail', farmer.id], saved)
       await queryClient.invalidateQueries({ queryKey: ['farmers', 'search'] })
-      toast.success('Farmer details saved')
+      toast.success(t('Farmer details saved'))
     },
   })
 
@@ -32,7 +33,7 @@ export function FarmerDetailsTab() {
         actions={
           hasPermission('FARMER_MANAGE') && (
             <Button variant="secondary" onClick={() => setEditing(true)}>
-              Edit
+              {t('Edit')}
             </Button>
           )
         }

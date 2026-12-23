@@ -12,6 +12,7 @@ import { DistrictFilter } from './DistrictFilter'
 import { useDistrictScope } from './useDistrictScope'
 import { NameDialog } from './NameDialog'
 import { useDistrictOptions } from './useReferenceOptions'
+import { t } from '../../i18n/i18n'
 
 const SORTABLE = ['id', 'name', 'createdAt']
 
@@ -36,13 +37,13 @@ export function ProgrammesTab() {
     mutationFn: ({ name, districtId }) => createProgramme(name, districtId),
     onSuccess: async (p) => {
       await queryClient.invalidateQueries({ queryKey: ['programmes'] })
-      toast.success(`Crop programme ${p.name} created`)
+      toast.success(t('Crop programme {name} created', { name: p.name }))
     },
   })
 
   const columns = [
     {
-      header: 'Name',
+      header: t('Name'),
       sortField: 'name',
       cell: (p) => (
         <Link to={`/reference/programmes/${p.id}`} className="font-medium text-link hover:underline">
@@ -50,10 +51,11 @@ export function ProgrammesTab() {
         </Link>
       ),
     },
-    { header: 'District', cell: (p) => p.districtName },
+    { header: t('District'), cell: (p) => p.districtName },
     {
-      header: 'Prerequisite trainings',
-      cell: (p) => (p.prerequisites.length === 0 ? 'None' : p.prerequisites.map((t) => t.name).join(', ')),
+      header: t('Prerequisite trainings'),
+      cell: (p) =>
+        p.prerequisites.length === 0 ? t('None') : p.prerequisites.map((training) => training.name).join(', '),
     },
   ]
 
@@ -65,24 +67,24 @@ export function ProgrammesTab() {
           onChange={(v) => list.setFilter('districtId', v)}
           districts={districts.data?.content}
         />
-        {canManage && <Button onClick={() => setCreating(true)}>New crop programme</Button>}
+        {canManage && <Button onClick={() => setCreating(true)}>{t('New crop programme')}</Button>}
       </div>
       <DataTable
-        caption="Crop programmes"
+        caption={t('Crop programmes')}
         columns={columns}
         rows={programmes.data?.content}
         rowKey={(p) => p.id}
         loading={programmes.isPending}
         error={programmes.error}
-        emptyMessage="No crop programmes yet in this district."
+        emptyMessage={t('No crop programmes yet in this district.')}
         sort={list.params}
         onSort={list.toggleSort}
       />
       <Pagination page={programmes.data} onPage={list.setPage} onSize={list.setSize} />
       {creating && (
         <NameDialog
-          title="New crop programme"
-          submitLabel="Create"
+          title={t('New crop programme')}
+          submitLabel={t('Create')}
           maxLength={150}
           initial={{ districtId: districtFilter }}
           districts={districts.data?.content ?? []}

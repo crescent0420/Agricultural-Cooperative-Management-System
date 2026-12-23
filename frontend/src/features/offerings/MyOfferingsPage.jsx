@@ -6,6 +6,7 @@ import { usePagedList } from '../../hooks/usePagedList'
 import { OFFERING_SORTABLE } from './offeringRules'
 import { OfferingsTable } from './OfferingsTable'
 import { SeasonFilter } from './SeasonFilter'
+import { t } from '../../i18n/i18n'
 
 /** /offerings/mine: the offerings the logged-in Field Officer is assigned to (URD FR-OFF-02). */
 export function MyOfferingsPage() {
@@ -21,8 +22,8 @@ export function MyOfferingsPage() {
     <>
       <PageHeader
         photo="tea"
-        title="My assigned offerings"
-        description="The offerings you are the Field Officer for: you inspect and score their farmers."
+        title={t('My assigned offerings')}
+        description={t('The offerings you are the Field Officer for: you inspect and score their farmers.')}
       />
       <div className="mb-4 max-w-xs">
         <SeasonFilter value={seasonId} onChange={(v) => list.setFilter('seasonId', v)} />
@@ -31,7 +32,7 @@ export function MyOfferingsPage() {
         query={offerings}
         sort={list.params}
         onSort={list.toggleSort}
-        emptyMessage="You are not assigned to any offering yet."
+        emptyMessage={t('You are not assigned to any offering yet.')}
       />
       <Pagination page={offerings.data} onPage={list.setPage} onSize={list.setSize} />
     </>

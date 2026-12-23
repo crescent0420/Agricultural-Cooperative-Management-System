@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios'
 import { describe, expect, it } from 'vitest'
-import { ApiError, SERVER_UNREACHABLE, toApiError } from './errors'
+import { ApiError, serverUnreachable, toApiError } from './errors'
 
 const config = { headers: new AxiosHeaders() }
 const failure = (status, data) =>
@@ -29,10 +29,10 @@ describe('toApiError', () => {
   it('treats no answer at all as "server unreachable" (status 0)', () => {
     const error = toApiError(new AxiosError('Network Error', 'ERR_NETWORK', config))
     expect(error.status).toBe(0)
-    expect(error.message).toBe(SERVER_UNREACHABLE)
+    expect(error.message).toBe(serverUnreachable())
   })
 
   it('treats a 5xx without the envelope (e.g. the dev proxy failing) as "server unreachable"', () => {
-    expect(toApiError(failure(502, '')).message).toBe(SERVER_UNREACHABLE)
+    expect(toApiError(failure(502, '')).message).toBe(serverUnreachable())
   })
 })
