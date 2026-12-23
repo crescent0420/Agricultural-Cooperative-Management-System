@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { LazyOutlet } from './LazyOutlet'
-import { PhotoCredits } from './PhotoCredits'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 import { t } from '../../i18n/i18n'
@@ -17,7 +16,7 @@ function startsSmall() {
   }
 }
 
-/** The frame of every logged-in page: the sidebar (behind a menu button on phones) and the page itself. */
+/** The frame of every logged-in page: the bar on top, the sidebar (behind a menu button on phones) and the page. */
 export function AppShell() {
   const location = useLocation()
   // The phone menu remembers the page it was opened on, so moving to another page closes it.
@@ -57,7 +56,7 @@ export function AppShell() {
 
       <div className="flex">
         <aside
-          className={`sticky top-0 hidden h-screen shrink-0 overflow-y-auto overscroll-contain border-r border-line bg-side lg:block print:!hidden ${small ? 'w-18' : 'w-60'}`}
+          className={`sticky top-15 hidden h-[calc(100dvh-3.75rem)] shrink-0 self-start border-r border-line bg-side lg:block print:!hidden ${small ? 'w-18' : 'w-60'}`}
         >
           <Sidebar small={small} onResize={resize} />
         </aside>
@@ -72,20 +71,17 @@ export function AppShell() {
             />
             <div
               id="mobile-menu"
-              className="absolute top-[61px] bottom-0 left-0 w-72 max-w-[85vw] overflow-y-auto overscroll-contain border-r border-line bg-side"
+              className="absolute top-15 bottom-0 left-0 w-72 max-w-[85vw] border-r border-line bg-side"
             >
               <Sidebar onNavigate={() => setMenuOpen(false)} />
             </div>
           </div>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col lg:min-h-screen">
-          <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 flex-1 flex-col lg:min-h-[calc(100dvh-3.75rem)]">
+          <main id="main" className="mx-auto w-full max-w-7xl flex-1 scroll-mt-15 px-4 py-6 sm:px-6 lg:px-8">
             <LazyOutlet />
           </main>
-          <footer className="mx-auto w-full max-w-7xl px-4 pb-6 text-sm text-muted sm:px-6 lg:px-8 print:hidden">
-            <PhotoCredits />
-          </footer>
         </div>
       </div>
     </div>

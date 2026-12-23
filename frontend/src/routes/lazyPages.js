@@ -6,6 +6,7 @@ import { lazy } from 'react'
 /** React.lazy for a named export. */
 const named = (load, name) => lazy(() => load().then((module) => ({ default: module[name] })))
 
+export const AccountPage = named(() => import('../features/account/AccountPage'), 'AccountPage')
 export const AuditLogPage = named(() => import('../features/admin/AuditLogPage'), 'AuditLogPage')
 export const ContributionPage = named(() => import('../features/contributions/ContributionPage'), 'ContributionPage')
 export const ContributionsListPage = named(

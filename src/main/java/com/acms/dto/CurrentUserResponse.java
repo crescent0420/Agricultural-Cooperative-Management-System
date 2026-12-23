@@ -8,6 +8,7 @@ import java.util.List;
 public record CurrentUserResponse(
         Long id,
         String username,
+        String fullName,              // null until the user fills it in; a farmer's comes from the farmer record
         String email,
         Role role,
         boolean emailVerified,

@@ -12,25 +12,30 @@ export default {
   // components/layout/AppShell.jsx
   'Skip to content': 'Aller au contenu',
   'Close menu': 'Fermer le menu',
+  // components/layout/FeatureSearch.jsx
+  'Search a page or action…': 'Rechercher une page ou une action…',
+  'Pages and actions': 'Pages et actions',
+  'Nothing found. Try another word.': 'Aucun résultat. Essayez un autre mot.',
+  'Close search': 'Fermer la recherche',
+  'Open search': 'Ouvrir la recherche',
   // components/layout/LanguageSelect.jsx
   Language: 'Langue',
   // components/layout/LazyOutlet.jsx
   'Loading the page': 'Chargement de la page',
-  // components/layout/PhotoCredits.jsx
-  'Photo credits': 'Crédits photo',
-  'From Wikimedia Commons, made smaller:': 'De Wikimedia Commons, réduites :',
-  '{title} by {author} ({licence})': '{title}, par {author} ({licence})',
   // components/layout/Sidebar.jsx
-  'Make the sidebar wider': 'Élargir la barre latérale',
-  'Make the sidebar smaller': 'Réduire la barre latérale',
+  'Expand menu': 'Développer le menu',
+  'Collapse menu': 'Réduire le menu',
   Main: 'Principal',
-  'Change password': 'Changer le mot de passe',
-  'Log out': 'Se déconnecter',
   // components/layout/ThemeButton.jsx
   'Dark mode': 'Mode sombre',
   'Light mode': 'Mode clair',
   // components/layout/TopBar.jsx
   'Open menu': 'Ouvrir le menu',
+  // components/layout/UserMenu.jsx
+  'Your account': 'Votre compte',
+  'Profile settings': 'Paramètres du profil',
+  'Change password': 'Changer le mot de passe',
+  'Log out': 'Se déconnecter',
   // components/ui/Button.jsx
   'Please wait': 'Veuillez patienter',
   // components/ui/ConfirmDialog.jsx
@@ -52,11 +57,36 @@ export default {
   'Show {label}': 'Afficher {label}',
   Hide: 'Masquer',
   Show: 'Afficher',
+  // features/account/AccountPage.jsx
+  'Your profile has been saved.': 'Votre profil a été enregistré.',
+  'Full name': 'Nom complet',
+  'Shown in the menu at the top. Leave it empty to show your username.':
+    "Affiché dans le menu en haut. Laissez vide pour afficher votre nom d'utilisateur.",
+  'Use at most 150 characters.': 'Utilisez au plus 150 caractères.',
+  'Save changes': 'Enregistrer les modifications',
+  'Your name, password, language and colours.': 'Votre nom, mot de passe, langue et couleurs.',
+  'Your profile': 'Votre profil',
+  'Your name comes from your farmer record. If it is wrong, ask the Union Registrar to correct it.':
+    "Votre nom vient de votre fiche d'agriculteur. S'il est incorrect, demandez au registraire de l'Union de le corriger.",
+  'Open my farmer record': "Ouvrir ma fiche d'agriculteur",
+  Username: "Nom d'utilisateur",
+  'Email address': 'Adresse e-mail',
+  'Email verified': 'E-mail vérifié',
+  'Email not verified': 'E-mail non vérifié',
+  'Your username, email address and role cannot be changed here.':
+    "Votre nom d'utilisateur, votre adresse e-mail et votre rôle ne peuvent pas être modifiés ici.",
+  Password: 'Mot de passe',
+  'Use a password that you do not use anywhere else.':
+    "Utilisez un mot de passe que vous n'utilisez nulle part ailleurs.",
+  'Language and colours': 'Langue et couleurs',
+  'Remembered in this browser only.': 'Mémorisé dans ce navigateur uniquement.',
+  Colours: 'Couleurs',
+  'Same as this device': 'Comme cet appareil',
+  Light: 'Clair',
+  Dark: 'Sombre',
   // features/admin/AccountBadges.jsx
   Enabled: 'Activé',
   Disabled: 'Désactivé',
-  'Email verified': 'E-mail vérifié',
-  'Email not verified': 'E-mail non vérifié',
   'Farmer #{farmerId}': 'Agriculteur n° {farmerId}',
   'Not linked': 'Non lié',
   // features/admin/AccountRoleFields.jsx
@@ -98,7 +128,6 @@ export default {
   'Create account': 'Créer le compte',
   'The system generates a one-time password and emails it; the user must change it at first login.':
     "Le système génère un mot de passe à usage unique et l'envoie par e-mail ; l'utilisateur doit le changer à la première connexion.",
-  Username: "Nom d'utilisateur",
   'Lowercase letters, digits, dot, underscore or hyphen.': 'Lettres minuscules, chiffres, point, tiret bas ou tiret.',
   Email: 'E-mail',
   'The one-time password is sent here.': 'Le mot de passe à usage unique est envoyé ici.',
@@ -122,7 +151,6 @@ export default {
   'This farmer account is not linked to a farmer record yet, so the farmer cannot use the system. Use {button}.':
     "Ce compte d'agriculteur n'est pas encore lié à une fiche d'agriculteur : l'agriculteur ne peut donc pas utiliser le système. Utilisez {button}.",
   Account: 'Compte',
-  Password: 'Mot de passe',
   'One-time password, not changed yet': 'Mot de passe à usage unique, pas encore changé',
   'Set by the user': "Choisi par l'utilisateur",
   Created: 'Créé',
@@ -192,7 +220,6 @@ export default {
   'Forgot your password?': 'Mot de passe oublié ?',
   'Enter the email address of your account. We send you a link to choose a new password.':
     "Saisissez l'adresse e-mail de votre compte. Nous vous envoyons un lien pour choisir un nouveau mot de passe.",
-  'Email address': 'Adresse e-mail',
   'Enter your email address.': 'Saisissez votre adresse e-mail.',
   'This email address is too long.': 'Cette adresse e-mail est trop longue.',
   'Send the link': 'Envoyer le lien',
@@ -575,7 +602,6 @@ export default {
     'La sortie est définitive. Une fois {fullName} définitivement sorti, son statut ne peut plus jamais changer.',
   // features/farmers/EditFarmerDialog.jsx
   'Edit {fullName}': 'Modifier {fullName}',
-  'Full name': 'Nom complet',
   'Phone number (optional)': 'Numéro de téléphone (facultatif)',
   'The national ID and the cooperative cannot be changed after registration.':
     "La carte d'identité et la coopérative ne peuvent plus être changées après l'enregistrement.",
@@ -663,7 +689,6 @@ export default {
   'No completed trainings recorded yet.': 'Aucune formation terminée enregistrée.',
   // features/farmers/farmerRules.js
   'Enter the full name.': 'Saisissez le nom complet.',
-  'Use at most 150 characters.': 'Utilisez au plus 150 caractères.',
   'Enter the national ID.': "Saisissez le numéro de la carte d'identité.",
   'The national ID has exactly 16 digits.': "Le numéro de la carte d'identité a exactement 16 chiffres.",
   'Use 9 to 15 digits, optionally starting with +.': 'Utilisez 9 à 15 chiffres, avec un + au début si besoin.',
@@ -1107,6 +1132,12 @@ export default {
   'No seasons yet.': 'Aucune saison pour le moment.',
   // features/seasons/WindowBadge.jsx
   'Enrolment closed': 'Inscriptions fermées',
+  // navigation/features.js: other words people may search for
+  'payments, money, fees': 'paiements, argent, frais',
+  'accounts, people, roles': 'comptes, personnes, rôles',
+  'name, language, dark mode, colours': 'nom, langue, mode sombre, couleurs',
+  'marks, scores, grades': 'notes, points, mentions',
+  'history, events, logins': 'historique, événements, connexions',
   // navigation/menu.js
   'My area': 'Mon espace',
   Operations: 'Opérations',
@@ -1115,11 +1146,6 @@ export default {
   Insight: 'Analyse',
   Setup: 'Configuration',
   Administration: 'Administration',
-  // photos/photos.js
-  'A hill with terraces': 'Une colline en terrasses',
-  'Maize at sunset': 'Maïs au coucher du soleil',
-  'A harvest celebration': 'Fête de la récolte',
-  'Picking tea in Nyabihu': 'Cueillette du thé à Nyabihu',
   // routes/RequireAuth.jsx
   'Checking your session': 'Vérification de votre session',
   // types/auth.js
@@ -1136,6 +1162,7 @@ export default {
   'Password reset': 'Mot de passe réinitialisé',
   'Password reset requested': 'Réinitialisation du mot de passe demandée',
   'Password reset failed': 'Échec de la réinitialisation du mot de passe',
+  'Profile updated': 'Profil modifié',
   'User created': 'Utilisateur créé',
   'User registered': 'Utilisateur inscrit',
   'User role changed': "Rôle de l'utilisateur changé",

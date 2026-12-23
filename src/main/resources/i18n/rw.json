@@ -306,5 +306,8 @@
   "PUBLISHED": "byatangajwe",
   "PENDING": "burategereje",
   "CONFIRMED": "bwemejwe",
-  "FAILED": "bwanze"
+  "FAILED": "bwanze",
+  "Your name comes from your farmer record. Ask the Union Registrar to correct it.": "Amazina yawe ava mu mwirondoro wawe w'umuhinzi. Saba Umwanditsi w'Ihuriro kuyakosora.",
+  "The one-time password must be replaced first.": "Banza usimbuze ijambo ry'ibanga rikoreshwa rimwe.",
+  "Profile saved": "Umwirondoro wabitswe"
 }

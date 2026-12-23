@@ -2,33 +2,7 @@ import { NavLink } from 'react-router'
 import { LazyOutlet } from '../../components/layout/LazyOutlet'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { t } from '../../i18n/i18n'
-
-const TABS = [
-  {
-    to: 'districts',
-    get label() {
-      return t('Districts')
-    },
-  },
-  {
-    to: 'cooperatives',
-    get label() {
-      return t('Cooperatives')
-    },
-  },
-  {
-    to: 'programmes',
-    get label() {
-      return t('Crop programmes')
-    },
-  },
-  {
-    to: 'trainings',
-    get label() {
-      return t('Trainings')
-    },
-  },
-]
+import { REFERENCE_TABS } from './referenceTabs'
 
 /** /reference: the four reference lists as tabs (URD FR-REF-01..06). */
 export function ReferencePage() {
@@ -40,7 +14,7 @@ export function ReferencePage() {
         description={t('Districts, cooperatives, crop programmes and trainings used across ACMS.')}
       />
       <nav aria-label={t('Reference data')} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
-        {TABS.map((tab) => (
+        {REFERENCE_TABS.map((tab) => (
           <NavLink
             key={tab.to}
             to={tab.to}

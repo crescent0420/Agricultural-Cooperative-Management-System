@@ -60,7 +60,7 @@ export function SeasonsListPage() {
   return (
     <>
       <PageHeader
-        photo="maize"
+        photo="wheat"
         title={t('Seasons')}
         description={t('Growing seasons, their land limit per farmer and their enrolment windows.')}
         actions={canManage && <Button onClick={() => setCreating(true)}>{t('New season')}</Button>}

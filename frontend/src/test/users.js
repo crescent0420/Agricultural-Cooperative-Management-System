@@ -2,6 +2,7 @@
 export const registrar = {
   id: 2,
   username: 'demo.registrar',
+  fullName: null,
   email: 'registrar@example.test',
   role: 'UNION_REGISTRAR',
   emailVerified: true,

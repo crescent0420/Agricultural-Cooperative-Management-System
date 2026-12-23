@@ -17,6 +17,7 @@ import { LazyReportsPage } from '../features/reports/LazyReportsPage'
 import { RequireAuth } from './RequireAuth'
 import { RequirePermission } from './RequirePermission'
 import {
+  AccountPage,
   AuditLogPage,
   ContributionPage,
   ContributionsListPage,
@@ -192,7 +193,12 @@ export const routes = [
             children: [
               {
                 errorElement: <PageError />,
-                children: [{ path: '/', element: <HomePage /> }, ...moduleRoutes, ...placeholderRoutes],
+                children: [
+                  { path: '/', element: <HomePage /> },
+                  { path: '/account', element: <AccountPage /> },
+                  ...moduleRoutes,
+                  ...placeholderRoutes,
+                ],
               },
             ],
           },

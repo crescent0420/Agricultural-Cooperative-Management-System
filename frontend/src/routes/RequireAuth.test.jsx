@@ -5,6 +5,7 @@ import * as authApi from '../api/auth'
 import { notifyUnauthorized } from '../api/client'
 import { saveSession } from '../auth/tokenStore'
 import { renderRoute } from '../test/renderRoute'
+import { openUserMenu } from '../test/userMenu'
 import { loginAnswer, registrar, unlinkedFarmer } from '../test/users'
 
 vi.mock('../api/auth')
@@ -54,7 +55,7 @@ describe('RequireAuth', () => {
       vi.mocked(authApi.getCurrentUser).mockResolvedValue(registrar)
       vi.mocked(authApi.login).mockResolvedValue(loginAnswer())
       const view = renderRoute('/seasons')
-      await screen.findByRole('button', { name: 'Log out' })
+      await screen.findByRole('button', { name: /^Your account/ })
       return view
     }
     const logInAgain = async (user) => {
@@ -75,6 +76,7 @@ describe('RequireAuth', () => {
     it("after logging out: the Dashboard, never the previous user's page", async () => {
       const user = userEvent.setup()
       const { router } = await openSeasonsAsRegistrar()
+      await openUserMenu(user)
       await user.click(screen.getByRole('button', { name: 'Log out' }))
       await logInAgain(user)
       expect(await screen.findByText('Welcome, demo.registrar · Union Registrar')).toBeInTheDocument()

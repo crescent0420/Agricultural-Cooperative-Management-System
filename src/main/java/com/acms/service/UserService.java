@@ -8,6 +8,7 @@ import com.acms.dto.ChangePasswordRequest;
 import com.acms.dto.ChangeRoleRequest;
 import com.acms.dto.CreateUserRequest;
 import com.acms.dto.CurrentUserResponse;
+import com.acms.dto.UpdateAccountRequest;
 import com.acms.dto.UserResponse;
 import com.acms.entity.AppUser;
 import com.acms.entity.District;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -153,12 +155,36 @@ public class UserService extends BaseService {
                 "Password changed successfully", null);
     }
 
+    /** The user's own profile settings. Username, email, role and district stay with the administrator. */
+    @Transactional
+    public CurrentUserResponse updateOwnAccount(Long actorUserId, UpdateAccountRequest request) {
+        AppUser user = findUser(actorUserId);
+        if (user.isMustChangePassword()) {
+            throw new AccessDeniedException("The one-time password must be replaced first.");
+        }
+        if (user.getFarmer() != null) {
+            throw new BusinessRuleException(
+                    "Your name comes from your farmer record. Ask the Union Registrar to correct it.");
+        }
+        String fullName = request.fullName() == null || request.fullName().isBlank()
+                ? null : request.fullName().strip();
+        user.changeFullName(fullName);
+        appUserRepository.save(user);
+        auditLogService.recordInCurrentTransaction(AuditEventType.PROFILE_UPDATED, true,
+                user.getId(), user.getUsername(), "USER", user.getId(), "Full name changed", null);
+        return toCurrentUser(user);
+    }
+
     @Transactional(readOnly = true)
     public CurrentUserResponse getCurrentUser(Long userId) {
-        AppUser user = findUser(userId);
+        return toCurrentUser(findUser(userId));
+    }
+
+    private static CurrentUserResponse toCurrentUser(AppUser user) {
         return new CurrentUserResponse(
                 user.getId(),
                 user.getUsername(),
+                user.displayedName(),
                 user.getEmail(),
                 user.getRole(),
                 user.isEmailVerified(),

@@ -37,7 +37,7 @@ describe('LoginPage', () => {
     await logIn('demo.registrar', 'correct-password')
 
     expect(await screen.findByText('Welcome, demo.registrar · Union Registrar')).toBeInTheDocument()
-    expect(screen.getByTestId('role-line')).toHaveTextContent('Union Registrar')
+    expect(screen.getByRole('button', { name: /^Your account/ })).toHaveTextContent('demo.registrar')
     expect(authApi.login).toHaveBeenCalledWith('demo.registrar', 'correct-password')
     expect(sessionStorage.getItem('acms.session')).toContain('test-token')
   })
