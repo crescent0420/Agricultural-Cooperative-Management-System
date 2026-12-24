@@ -5,6 +5,17 @@ quality grades, and keeps reliable agricultural and financial records on the way
 input contributions and payments, field inspections and results, collection permits, and management reports.
 Every function is also an HTTP endpoint that can be tried in Swagger UI or Postman.
 
+**Live:** <https://acms-028j.onrender.com> (a free server that sleeps when nobody uses it, so the first page can take
+about a minute).
+
+| Dashboard of the Union Registrar | Report: places taken per offering |
+|---|---|
+| ![Dashboard with the enrolment windows and the number of farmers](docs/screenshots/dashboard.jpg) | ![Report with a chart of the places taken and left](docs/screenshots/reports.jpg) |
+
+| A farmer's phone, in Kinyarwanda | The same page in English, in dark mode |
+|---|---|
+| <img src="docs/screenshots/farmer-phone-kinyarwanda.jpg" width="280" alt="A farmer's dashboard in Kinyarwanda"> | <img src="docs/screenshots/farmer-phone-dark.jpg" width="280" alt="The same dashboard in English, in dark mode"> |
+
 What the system must do, and the business rules it enforces, are in [`docs/requirements.md`](docs/requirements.md).
 
 | | |
@@ -205,6 +216,9 @@ To try it: log in as `demo.farmer` and enrol in *Climbing beans*, confirm Jean's
 Claudine's result as `demo.agronomist`. The data is created through the normal services, so it follows every business
 rule. An existing demo database does not get the seasons: create a new empty one.
 
+To show ACMS to somebody without giving them a password, the administrator makes a link under **Demo links**. It opens
+five of these roles (not the administrator), to look only, until its end date or until it is turned off.
+
 The 5 provinces and 30 districts of Rwanda are always present
 (read from `src/main/resources/seed/rwanda-districts.csv` at every start-up). Put `DB_NAME` back to your own database after the demonstration.
 
@@ -215,7 +229,7 @@ The 5 provinces and 30 districts of Rwanda are always present
 Every pull request runs all the tests below by itself on GitHub (`.github/workflows/tests.yml`): backend, web app and
 end-to-end, each in its own job with its own empty database. The result is at the bottom of the pull request.
 
-### Backend (210 tests)
+### Backend (215 tests)
 
 ```powershell
 .\mvnw clean test
@@ -236,6 +250,7 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `EmailChangeTest` | A user changes their own email address: nothing changes until the link is opened; an address in use is refused both times; a new password makes the link useless; one email per 2 minutes |
 | `UsernameChangeTest` | A user changes their own username: the open session goes on, the next login needs the new one, a username in use is refused, the current password is needed |
 | `RoleRequestTest` | A user asks for another role: nothing changes until an administrator approves; a denial needs a reason; one waiting request even with five at the same moment (concurrency); nobody decides about their own |
+| `DemoLinkTest` | An administrator makes a demo link; a visitor with it reads what the chosen role reads and changes nothing; turned off or past its end date it stops at once, also for a visitor who is inside |
 | `ProfilePictureTest` | Own picture and a user's picture by the administrator; only a real JPEG of at most 512 pixels is stored; nobody else can see or change it; no old picture stays in the database |
 | `KigaliTimeTest` | "Today" is today in Kigali, whatever the time zone of the server |
 | `AccountScopeTest` | Field Officers and District Agronomists have exactly one district; a farmer has at most one login, even with five requests at the same moment (concurrency); the database refuses both too |
@@ -272,7 +287,7 @@ npm run test:run     # component tests; no backend needed
 npm run lint
 ```
 
-The 57 end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
+The end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
 set-up is in [`frontend/e2e/README.md`](frontend/e2e/README.md).
 
 ---

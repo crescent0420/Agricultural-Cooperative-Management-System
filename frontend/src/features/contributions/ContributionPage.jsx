@@ -142,7 +142,7 @@ export function ContributionPage() {
             <Button
               variant="link"
               onClick={() => setDialog({ kind: 'fail', payment: p })}
-              aria-label={t('Mark {transactionReference} failed', { transactionReference: p.transactionReference })}
+              aria-label={t('Mark failed: {transactionReference}', { transactionReference: p.transactionReference })}
             >
               {t('Mark failed')}
             </Button>

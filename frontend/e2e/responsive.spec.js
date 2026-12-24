@@ -23,7 +23,14 @@ const PAGES = {
     '/reports/farmers',
   ],
   [ACCOUNTS.farmer]: ['/', '/my/offerings', '/my/enrolments', '/my/contributions', '/my/permits'],
-  [ACCOUNTS.admin]: ['/account', '/admin/users', '/admin/role-requests?status=ALL', '/admin/audit-log', '/permissions'],
+  [ACCOUNTS.admin]: [
+    '/account',
+    '/admin/users',
+    '/admin/role-requests?status=ALL',
+    '/admin/demo-links',
+    '/admin/audit-log',
+    '/permissions',
+  ],
 }
 
 for (const size of SIZES) {

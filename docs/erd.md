@@ -2,7 +2,7 @@
 
 Generated from the real database: every Flyway migration was applied to PostgreSQL, and the tables, columns, primary
 keys (PK), foreign keys (FK) and unique keys (UK) were read back from the database catalog. The diagram therefore
-shows exactly what the migrations create: 28 tables and 51 foreign keys.
+shows exactly what the migrations create: 29 tables and 52 foreign keys.
 
 | File | Content |
 |---|---|
@@ -32,6 +32,7 @@ erDiagram
     app_users ||--o{ role_requests : "user_id"
     app_users |o--o{ role_requests : "decided_by"
     districts |o--o{ role_requests : "district_id"
+    app_users ||--o{ demo_links : "created_by"
     app_users ||--o{ password_reset_tokens : "user_id"
     seasons ||--o{ enrolment_windows : "season_id"
     farmers ||--o{ enrolments : "farmer_id"
@@ -162,6 +163,18 @@ erDiagram
         timestamptz decided_at
         varchar denial_reason
         bigint version
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    demo_links {
+        bigint id PK
+        varchar label
+        varchar token_hash UK
+        timestamptz expires_at
+        timestamptz turned_off_at
+        int times_opened
+        timestamptz last_opened_at
+        bigint created_by FK
         timestamptz created_at
         timestamptz updated_at
     }
@@ -354,7 +367,7 @@ erDiagram
 | Area | Tables | Notes |
 |---|---|---|
 | Geography and structure | `provinces`, `districts`, `cooperatives`, `crop_programmes`, `trainings`, `programme_prerequisites` | The 5 provinces and 30 districts of Rwanda are seeded by a migration. A district's farmers are those of its cooperatives. |
-| People | `farmers`, `farmer_trainings`, `app_users`, `email_verification_tokens`, `password_reset_tokens`, `profile_pictures`, `role_requests` | `farmers.membership_number` and `national_id` are unique. A user account is linked to a district (Field Officer, District Agronomist) or to one farmer (Farmer), never both (check constraint). A profile picture is a small row of its own, so reading an account never loads it. At most one *waiting* role request per user (partial unique index); decided ones are kept. |
+| People | `farmers`, `farmer_trainings`, `app_users`, `email_verification_tokens`, `password_reset_tokens`, `profile_pictures`, `role_requests`, `demo_links` | `farmers.membership_number` and `national_id` are unique. A user account is linked to a district (Field Officer, District Agronomist) or to one farmer (Farmer), never both (check constraint). A profile picture is a small row of its own, so reading an account never loads it. At most one *waiting* role request per user (partial unique index); decided ones are kept. A demo link keeps only the hash of its token. |
 | Seasons and enrolment | `seasons`, `enrolment_windows`, `programme_offerings`, `enrolments` | At most one *open* window per season (partial unique index); the window history is kept. `enrolled_count` cannot exceed `max_participants` (check constraint). |
 | Money | `contribution_obligations`, `contribution_adjustments`, `payments` | One obligation per farmer and season. `transaction_reference` is unique, which makes a repeated payment request harmless. Every change of an amount is recorded as an adjustment row (old and new value, reason, who, when). |
 | Quality | `inspections`, `inspection_results`, `inspection_scores`, `result_corrections`, `grading_bands` | One result per enrolment. Published scores change only through a correction row that keeps the original values. |

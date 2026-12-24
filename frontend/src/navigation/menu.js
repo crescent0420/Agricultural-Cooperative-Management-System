@@ -250,6 +250,15 @@ export const MENU = [
       },
       {
         get label() {
+          return t('Demo links')
+        },
+        to: '/admin/demo-links',
+        icon: 'link',
+        requires: { allOf: ['USER_MANAGE'] },
+        arrivesIn: 'administration',
+      },
+      {
+        get label() {
           return t('Audit log')
         },
         to: '/admin/audit-log',

@@ -12,6 +12,11 @@ export default {
   // components/layout/AppShell.jsx
   'Skip to content': 'Aller au contenu',
   'Close menu': 'Fermer le menu',
+  // components/layout/DemoNotice.jsx
+  Demo: 'Démo',
+  'Demo, as {role}: you can look at everything, but not change anything.':
+    'Démo, en tant que {role} : vous pouvez tout regarder, mais rien modifier.',
+  'Leave the demo': 'Quitter la démo',
   // components/layout/FeatureSearch.jsx
   'Search a page or action…': 'Rechercher une page ou une action…',
   'Pages and actions': 'Pages et actions',
@@ -163,6 +168,43 @@ export default {
   Save: 'Enregistrer',
   "The change applies from {username}'s next request.":
     "Le changement s'applique dès la prochaine demande de {username}.",
+  // features/admin/DemoLinksPage.jsx
+  'Demo links': 'Liens de démo',
+  'The demo link has been turned off.': 'Le lien de démo a été désactivé.',
+  'Show ACMS to somebody without an account. Whoever has the link can look at everything, farmers included, but cannot change anything.':
+    "Montrez ACMS à quelqu'un sans compte. Toute personne qui a le lien peut tout regarder, agriculteurs compris, mais rien modifier.",
+  'Make a demo link': 'Créer un lien de démo',
+  For: 'Pour',
+  State: 'État',
+  Works: 'Fonctionne',
+  'Turned off': 'Désactivé',
+  Ended: 'Terminé',
+  'Works until': "Fonctionne jusqu'au",
+  Visits: 'Visites',
+  'Last: {when}': 'Dernière : {when}',
+  Made: 'Créé le',
+  'Turn off the link for {label}': 'Désactiver le lien pour {label}',
+  'Turn off': 'Désactiver',
+  'There are no demo links yet.': "Il n'y a pas encore de lien de démo.",
+  'Turn off this demo link?': 'Désactiver ce lien de démo ?',
+  'The link for {label} stops at once, also for visitors who are looking around now.':
+    "Le lien pour {label} s'arrête tout de suite, même pour les visiteurs en ce moment.",
+  'Make the link': 'Créer le lien',
+  'Who is it for?': 'Pour qui ?',
+  'Only administrators see this, for example: Interview on Monday.':
+    'Seuls les administrateurs le voient, par exemple : Entretien de lundi.',
+  'Say who the link is for.': 'Indiquez à qui le lien est destiné.',
+  'How long does it work?': 'Combien de temps fonctionne-t-il ?',
+  '1 day': '1 jour',
+  '7 days': '7 jours',
+  '30 days': '30 jours',
+  'The demo link is ready': 'Le lien de démo est prêt',
+  'Copy the link': 'Copier le lien',
+  'Copy the link now: ACMS does not show it again.': "Copiez le lien maintenant : ACMS ne l'affichera plus.",
+  'Link for {label}': 'Lien pour {label}',
+  'Copied. Paste it in a message.': 'Copié. Collez-le dans un message.',
+  'This browser did not allow copying. Select the link and copy it yourself.':
+    "Ce navigateur n'a pas permis la copie. Sélectionnez le lien et copiez-le vous-même.",
   // features/admin/EditAccountDialog.jsx
   'Edit account': 'Modifier le compte',
   'Change your own email address in Profile settings.':
@@ -294,6 +336,14 @@ export default {
   'The two new passwords do not match.': 'Les deux nouveaux mots de passe ne sont pas identiques.',
   'Save new password': 'Enregistrer le nouveau mot de passe',
   'Log out instead': 'Se déconnecter plutôt',
+  // features/auth/DemoPage.jsx
+  'This link is incomplete. Open the link exactly as you received it.':
+    "Ce lien est incomplet. Ouvrez-le exactement comme vous l'avez reçu.",
+  'Look around in ACMS': 'Découvrir ACMS',
+  'You see what the role you choose sees, but you cannot change anything.':
+    'Vous voyez ce que voit le rôle choisi, mais vous ne pouvez rien modifier.',
+  'Opening the demo': 'Ouverture de la démo',
+  'Look around as:': 'Regarder en tant que :',
   // features/auth/ForgotPasswordPage.jsx
   'Check your email': 'Consultez vos e-mails',
   'The link works once, for 30 minutes. Nothing after a few minutes? Look in your spam folder, or ask your system administrator.':
@@ -403,7 +453,7 @@ export default {
   Actions: 'Actions',
   'Confirm {transactionReference}': 'Confirmer {transactionReference}',
   Confirm: 'Confirmer',
-  'Mark {transactionReference} failed': 'Marquer {transactionReference} comme échoué',
+  'Mark failed: {transactionReference}': 'Marquer comme échoué : {transactionReference}',
   'Mark failed': 'Marquer comme échoué',
   '{membershipNumber} · input contribution': '{membershipNumber} · cotisation pour les intrants',
   'Adjust amount': 'Ajuster le montant',
@@ -601,7 +651,7 @@ export default {
   // features/enrolment/MyEnrolmentsPage.jsx
   Programme: 'Programme',
   'Reason: {cancellationReason}': 'Motif : {cancellationReason}',
-  'Get the permit for {programmeName}': 'Obtenir le permis pour {programmeName}',
+  'Get permit for {programmeName}': 'Obtenir le permis pour {programmeName}',
   'Cancel {programmeName}': 'Annuler {programmeName}',
   'The crop programmes you are enrolled in, season by season.':
     'Les programmes de culture où vous êtes inscrit, saison par saison.',
@@ -1257,6 +1307,8 @@ export default {
   'Role request cancelled': 'Demande de rôle annulée',
   'Role request approved': 'Demande de rôle approuvée',
   'Role request denied': 'Demande de rôle refusée',
+  'Demo link created': 'Lien de démo créé',
+  'Demo link turned off': 'Lien de démo désactivé',
   'Profile updated': 'Profil modifié',
   'User details changed': "Informations de l'utilisateur modifiées",
   'Profile picture changed': 'Photo de profil changée',

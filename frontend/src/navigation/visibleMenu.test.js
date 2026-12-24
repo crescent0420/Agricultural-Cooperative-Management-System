@@ -78,6 +78,7 @@ const EXPECTED = {
     'Grading scale',
     'Users',
     'Role requests',
+    'Demo links',
     'Audit log',
     'Permission matrix',
   ],
