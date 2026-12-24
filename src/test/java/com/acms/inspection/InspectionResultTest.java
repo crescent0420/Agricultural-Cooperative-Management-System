@@ -2,6 +2,7 @@ package com.acms.inspection;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -172,6 +173,41 @@ class InspectionResultTest extends IntegrationTestBase {
     }
 
     // ---------- inspections ----------
+
+    @Test
+    @DisplayName("An inspection is changed or removed only by its own officer, before a score is entered or a result submitted")
+    void inspectionsChangeUntilScored() throws Exception {
+        Setup s = standardSetup();
+        change(officerAToken, s.soil(), "Pest and disease control", 20, 25).andExpect(status().isConflict());
+        change(officerAToken, s.soil(), "Soil", 20, 26).andExpect(status().isUnprocessableContent());
+        change(otherOfficerAToken, s.soil(), "Soil", 20, 25).andExpect(status().isForbidden());
+        change(officerAToken, s.soil(), "Soil", 40, 15).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("Soil"))
+                .andExpect(jsonPath("$.data.maxScore").value(40))
+                .andExpect(jsonPath("$.data.weight").value(15));
+
+        remove(otherOfficerAToken, s.pest()).andExpect(status().isForbidden());
+        remove(officerAToken, s.pest()).andExpect(status().isNoContent());
+        remove(officerAToken, s.pest()).andExpect(status().isNotFound());
+        change(officerAToken, s.pest(), "Pest", 10, 10).andExpect(status().isNotFound());
+
+        enterScores(officerAToken, s.enrolmentId(), Map.of(s.soil(), 10.0)).andExpect(status().isOk());
+        change(officerAToken, s.soil(), "Soil again", 40, 15).andExpect(status().isConflict());
+        remove(officerAToken, s.soil()).andExpect(status().isConflict());
+        remove(officerAToken, s.postHarvest()).andExpect(status().isNoContent());
+        assertThat(jdbc().queryForList("SELECT event_type FROM audit_log WHERE target_type = 'INSPECTION' "
+                + "AND target_id IN (?, ?) ORDER BY id", String.class, s.soil(), s.pest()))
+                .containsExactly("INSPECTION_CREATED", "INSPECTION_CREATED", "INSPECTION_UPDATED", "INSPECTION_DELETED");
+    }
+
+    private ResultActions change(String token, long id, String name, double max, double weight) throws Exception {
+        return mockMvc.perform(put("/api/inspections/" + id).header("Authorization", bearer(token))
+                .contentType(MediaType.APPLICATION_JSON).content(json("name", name, "maxScore", max, "weight", weight)));
+    }
+
+    private ResultActions remove(String token, long id) throws Exception {
+        return mockMvc.perform(delete("/api/inspections/" + id).header("Authorization", bearer(token)));
+    }
 
     @Test
     @DisplayName("Weights: never above 100% (422); submitting needs exactly 100% and every score (422)")

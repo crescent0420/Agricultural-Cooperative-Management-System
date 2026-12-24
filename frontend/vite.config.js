@@ -29,6 +29,13 @@ export default defineConfig({
     alias: [
       { find: /^\.\/lazyPages$/, replacement: fileURLToPath(new URL('./src/test/eagerPages.js', import.meta.url)) },
     ],
+    // npm run test:coverage: how much of the code the tests run. The e2e tests are not counted.
+    coverage: {
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/test/**', 'src/**/*.test.{js,jsx}'],
+      reporter: ['text-summary', 'html'],
+      thresholds: { lines: 90, branches: 83 },
+    },
     // Generous limits so the same tests pass on slower machines (e.g. Windows with antivirus scanning),
     // where setting up the simulated browser can take 10-15x longer than on a fast one.
     testTimeout: 20_000,
