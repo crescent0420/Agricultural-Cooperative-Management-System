@@ -448,7 +448,7 @@ export default {
   Actions: 'Ibikorwa',
   'Confirm {transactionReference}': 'Kwemeza {transactionReference}',
   Confirm: 'Kwemeza',
-  'Mark {transactionReference} failed': 'Kwandika ko {transactionReference} byanze',
+  'Mark failed: {transactionReference}': 'Kwandika ko byanze: {transactionReference}',
   'Mark failed': 'Kwandika ko byanze',
   '{membershipNumber} · input contribution': "{membershipNumber} · umusanzu w'inyongeramusaruro",
   'Adjust amount': 'Guhindura amafaranga',
@@ -646,7 +646,7 @@ export default {
   // features/enrolment/MyEnrolmentsPage.jsx
   Programme: 'Porogaramu',
   'Reason: {cancellationReason}': 'Impamvu: {cancellationReason}',
-  'Get the permit for {programmeName}': 'Gusaba uruhushya rwa {programmeName}',
+  'Get permit for {programmeName}': 'Gusaba uruhushya rwa {programmeName}',
   'Cancel {programmeName}': 'Guhagarika {programmeName}',
   'The crop programmes you are enrolled in, season by season.':
     "Porogaramu z'ibihingwa wiyandikishijemo, igihembwe ku kindi.",

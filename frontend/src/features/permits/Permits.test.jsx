@@ -30,7 +30,7 @@ describe('Get permit (FR-PER-01)', () => {
   async function getPermit() {
     renderRoute('/my/enrolments')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Get the permit for Maize' }))
+    await user.click(await screen.findByRole('button', { name: 'Get permit for Maize' }))
     return screen.getByRole('dialog', { name: 'Collection permit: Maize, 2026B' })
   }
 

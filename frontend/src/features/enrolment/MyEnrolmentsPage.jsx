@@ -75,7 +75,7 @@ export function MyEnrolmentsPage() {
               <Button
                 variant="link"
                 onClick={() => setPermitFor(e)}
-                aria-label={t('Get the permit for {programmeName}', { programmeName: e.programmeName })}
+                aria-label={t('Get permit for {programmeName}', { programmeName: e.programmeName })}
               >
                 {t('Get permit')}
               </Button>

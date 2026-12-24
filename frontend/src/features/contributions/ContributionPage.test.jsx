@@ -166,7 +166,7 @@ describe('ContributionPage (FR-FIN-03..06)', () => {
     expect(await screen.findByText('Payment confirmed; the balance is updated')).toBeInTheDocument()
     expect(paymentsApi.confirmPayment).toHaveBeenCalledWith(302, 'BK-998877')
 
-    await user.click(screen.getByRole('button', { name: `Mark ${pendingPayment.transactionReference} failed` }))
+    await user.click(screen.getByRole('button', { name: `Mark failed: ${pendingPayment.transactionReference}` }))
     dialog = screen.getByRole('dialog', { name: 'Mark this payment as failed?' })
     await user.click(within(dialog).getByRole('button', { name: 'Mark failed' }))
     expect(await within(dialog).findByText('Give the reason.')).toBeInTheDocument()
