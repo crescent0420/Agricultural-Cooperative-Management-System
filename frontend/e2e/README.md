@@ -47,6 +47,8 @@ All commands in PowerShell.
    It builds the app and serves the production build on port 4173 by itself (your `npm run dev` on 5173
    can keep running). When a test fails, `npm run e2e:report` opens a report with a screenshot and a
    step-by-step trace of the failure.
+   To test in Safari's engine instead: `npx playwright install webkit` once, then set the browser for this window
+   with `$env:E2E_BROWSER = "webkit"` and run `npm run e2e`.
 3. Back to development, in the **ACMS** folder:
    ```powershell
    docker compose up -d

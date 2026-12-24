@@ -229,7 +229,7 @@ The 5 provinces and 30 districts of Rwanda are always present
 Every pull request runs all the tests below by itself on GitHub (`.github/workflows/tests.yml`): backend, web app and
 end-to-end, each in its own job with its own empty database. The result is at the bottom of the pull request.
 
-### Backend (215 tests)
+### Backend (221 tests)
 
 ```powershell
 .\mvnw clean test
@@ -261,13 +261,14 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `OpenApiDocumentationTest` | Swagger documentation is complete: every endpoint has one of the 13 tags, a summary and a description; the public auth endpoints need no token; `docs/endpoints.md` lists every endpoint in both tables |
 | `FarmerTest` | Registration with a unique membership number; duplicate national id (409) and validation (400); search by name, number, cooperative and status with paging and sorting; district scope; status changes (a retired farmer can never be reactivated, 422) and their audit |
 | `FarmerStatusTest` | (unit) all 16 possible status changes: which are allowed and which are refused |
+| `ReferenceManagementTest` | Cooperatives, crop programmes and trainings: created, renamed, no name twice, own district only; the trainings a programme asks for, and when they may no longer change |
 | `RwandaReferenceDataTest` | The 5 provinces and 30 districts are seeded, and districts cannot be created through the API |
 | `SeasonAndWindowTest` | Seasons and enrolment windows: validation, open/close history, and two registrars opening the same window at once (concurrency) |
 | `ProgrammeOfferingTest` | Offerings: business rules, validation, district scope, and what can no longer change once farmers are enrolled |
 | `FieldOfficerLookupTest` | The Registrar's Field Officer list: enabled officers only, one district or all, sorted by username, no email; every other role 403 |
 | `EnrolmentTest` | Every enrolment rule (window, status, prerequisites, land limit, district), and eight farmers competing for the last place: exactly one gets it (concurrency) |
 | `ContributionPaymentTest` | Only confirmed payments count; a repeated payment request creates nothing new, even six at the same moment (idempotency, concurrency); no overpayment; history cannot be rewritten |
-| `InspectionResultTest` | Weights total 100%; score limits; Draft → Submitted → Published with the grade; return for rework; authorised corrections keep the original; the database refuses direct changes; IDOR (403) |
+| `InspectionResultTest` | Weights total 100%; inspections change only until a score is entered; score limits; Draft → Submitted → Published with the grade; return for rework; authorised corrections keep the original; the database refuses direct changes; IDOR (403) |
 | `CollectionPermitTest` | Permits only when fully paid, active and before distribution; one permit per enrolment even with five requests at once; every attempt recorded; verification |
 | `ReportTest` | The four reports' numbers, totals and rounding, and that district staff see only their own district |
 | `ReportMathTest` | (unit) the rounding rules of the reports, which match a farmer's own balance |
@@ -288,7 +289,22 @@ npm run lint
 ```
 
 The end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
-set-up is in [`frontend/e2e/README.md`](frontend/e2e/README.md).
+set-up is in [`frontend/e2e/README.md`](frontend/e2e/README.md). On GitHub they run twice: in Chromium (Chrome and Edge)
+and in WebKit, the engine of Safari.
+
+The main pages were also used with a real screen reader (Orca, in Chromium, 24 December 2026): logging in, the menu,
+searching, filtering a list, filling in a form with mistakes, the dialogs and the reports. What it showed is fixed and
+has its own tests. NVDA (Windows) and VoiceOver (Mac, iPhone) were not tried.
+
+### Coverage
+
+How much of the code the tests above run, without counting the end-to-end tests. A pull request that brings the lines
+below 90% fails.
+
+| Part | Lines | Branches (each side of an "if") | Report |
+|---|---|---|---|
+| Backend | 95% | 82% | `.\mvnw clean test`, then open `target/site/jacoco/index.html` |
+| Web app | 91% | 84% | `npm run test:coverage` in `frontend/`, then open `coverage/index.html` |
 
 ---
 

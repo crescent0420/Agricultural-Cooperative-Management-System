@@ -81,9 +81,16 @@ export function StackedBars({ label, data, series, format, total, note }) {
     <figure className="rounded-xl border border-line bg-card shadow-xs p-4">
       <figcaption className="mb-2 text-sm font-semibold text-ink">{label}</figcaption>
       <ChartLegend series={series} />
-      <div style={{ height }}>
+      {/* A screen reader reads the table below the chart; the numbers of an axis alone say nothing. */}
+      <div style={{ height }} aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, bottom: 4, left: 4 }} barSize={20}>
+          <BarChart
+            accessibilityLayer={false}
+            data={data}
+            layout="vertical"
+            margin={{ top: 4, right: 16, bottom: 4, left: 4 }}
+            barSize={20}
+          >
             <CartesianGrid horizontal={false} stroke={CHROME.grid} />
             <XAxis
               type="number"
@@ -136,9 +143,14 @@ export function GradeColumns({ label, grades, color, formatPercent }) {
   return (
     <figure className="rounded-xl border border-line bg-card shadow-xs p-4">
       <figcaption className="mb-2 text-sm font-semibold text-ink">{label}</figcaption>
-      <div style={{ height: 260 }}>
+      <div style={{ height: 260 }} aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 20, right: 8, bottom: 4, left: 0 }} barSize={24}>
+          <BarChart
+            accessibilityLayer={false}
+            data={data}
+            margin={{ top: 20, right: 8, bottom: 4, left: 0 }}
+            barSize={24}
+          >
             <CartesianGrid vertical={false} stroke={CHROME.grid} />
             <XAxis dataKey="grade" tick={{ fill: CHROME.tick, fontSize: 12 }} stroke={CHROME.axis} />
             <YAxis allowDecimals={false} tick={{ fill: CHROME.tick, fontSize: 12 }} stroke={CHROME.axis} width={40} />

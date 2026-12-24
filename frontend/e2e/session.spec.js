@@ -170,6 +170,16 @@ test('on a low screen the menu scrolls above its button, and the user menu stays
   await expect(page.getByRole('button', { name: 'Se déconnecter' })).toBeVisible()
 })
 
+test('a page opened from the menu has the focus on its heading and its name in the browser tab', async ({ page }) => {
+  await logIn(page, ACCOUNTS.registrar)
+  await expect(page).toHaveTitle('Dashboard · ACMS')
+  for (const name of ['Farmers', 'Offerings', 'Seasons']) {
+    await mainMenu(page).getByRole('link', { name, exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name })).toBeFocused()
+    await expect(page).toHaveTitle(`${name} · ACMS`)
+  }
+})
+
 test('the search at the top opens a page by its name: with the keyboard, and on a phone', async ({ page }) => {
   await logIn(page, ACCOUNTS.registrar)
   const field = page.getByRole('combobox', { name: 'Search a page or action…' })
