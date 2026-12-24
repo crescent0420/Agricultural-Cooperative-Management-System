@@ -13,6 +13,7 @@ import com.acms.dto.LoginResponse;
 import com.acms.dto.RegisterRequest;
 import com.acms.dto.ResetPasswordRequest;
 import com.acms.dto.UpdateAccountRequest;
+import com.acms.security.DemoReadOnlyFilter;
 import com.acms.service.AccountOnboardingService;
 import com.acms.service.AuthenticationService;
 import com.acms.service.EmailChangeService;
@@ -134,14 +135,15 @@ public class AuthController extends BaseController {
     @Operation(
             summary = "Current user, role and permissions",
             description = """
-                    Who am I: account, role, district, permissions.
+                    Who am I: account, role, district, permissions, and whether this is a visitor of the demo.
 
                     - **Access:** any logged-in user
                     - **Success:** 200
                     """)
     @GetMapping("/me")
     public ApiResponse<CurrentUserResponse> me(Authentication authentication) {
-        return ok(userService.getCurrentUser(currentUserId(authentication)));
+        CurrentUserResponse user = userService.getCurrentUser(currentUserId(authentication));
+        return ok(DemoReadOnlyFilter.isDemo(authentication) ? user.asDemo() : user);
     }
 
     @Operation(

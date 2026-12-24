@@ -1,10 +1,10 @@
 # ACMS endpoint table
 
-Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 111 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
+Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 116 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
 
 **Every answer** uses the envelope `{success, message, data | error, timestamp}` (see the README).
 
-**Errors that apply everywhere:** `401` without a valid token (all endpoints except login, register, verify-email, forgot-password and reset-password); `403` when the role lacks the permission; `400` when the body or a parameter is invalid; `404` when an id in the URL does not exist. **Record-level 403** (★): the role may use the endpoint, but only for its own district, its own offerings, or (farmer) its own records; another record gives 403.
+**Errors that apply everywhere:** `401` without a valid token (all endpoints except login, the demo, register, verify-email, forgot-password and reset-password); `403` when the role lacks the permission; `400` when the body or a parameter is invalid; `404` when an id in the URL does not exist. A demo visitor's token gets `403` for every request that is not a read. **Record-level 403** (★): the role may use the endpoint, but only for its own district, its own offerings, or (farmer) its own records; another record gives 403.
 
 Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a page.
 
@@ -14,6 +14,8 @@ Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a
 |---|---|---|---|---|---|
 | GET | `/api/audit-logs` | Security audit log (logins, refusals, changes) *(paged)* | Admin | 200 | — |
 | POST | `/api/auth/login` | Log in; returns the access token | anyone (no login) | 200 | 400, 401 wrong credentials, 422 email not verified, 429 too many wrong passwords (see `Retry-After`) |
+| GET | `/api/auth/demo` | The roles a demo link opens (`token` from the link) | anyone with the link | 200 | 400 the link is wrong, has ended or was turned off |
+| POST | `/api/auth/demo` | Logs a visitor in as the demo account of one role; the access token can only read, and stops together with the link | anyone with the link | 200 | 400 the link is wrong, has ended or was turned off / no such role, 404 not open for this role |
 | POST | `/api/auth/register` | Self-registration; the very first user becomes System Admin | anyone (no login) | 201 | 400, 409 duplicate username/email |
 | GET | `/api/auth/verify-email` | Confirms an email address; called once by the web app's `/verify-email` page, which the link in the email opens | anyone (no login) | 200 | 400 invalid/expired token |
 | POST | `/api/auth/forgot-password` | Emails a link to choose a new password (works once, 30 minutes; at most one email per account every 2 minutes); the same answer whether or not the address has an account | anyone (no login) | 200 | 400 invalid email address |
@@ -42,6 +44,9 @@ Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a
 | GET | `/api/role-requests` | List role requests, optionally by `status` *(paged)* | Admin | 200 | — |
 | POST | `/api/role-requests/{id}/approve` | Give the user the role they asked for (and its district or farmer); emails the user | Admin | 200 | 400 district/farmer does not fit the role, 404, 409 already decided / own request / farmer already has an account |
 | POST | `/api/role-requests/{id}/deny` | Deny the request with a reason; emails the user | Admin | 200 | 400 no reason, 404, 409 already decided / own request |
+| GET | `/api/demo-links` | List demo links, with how often each was opened *(paged)* | Admin | 200 | — |
+| POST | `/api/demo-links` | Make a demo link that works for 1 to 30 days; its token is only in this answer | Admin | 201 | 400 no label / not 1 to 30 days, 422 no demo accounts in this system |
+| POST | `/api/demo-links/{id}/turn-off` | Turn a demo link off, also for visitors who are inside | Admin | 200 | 404, 409 already stopped working |
 | POST | `/api/auth/change-password` | Replace the (one-time) password; the current token stops working, so log in again | any logged-in user | 204 | 400 wrong current password / weak or unchanged password |
 
 ## Reference data
@@ -172,6 +177,8 @@ For reference, the permission each URL rule requires (see `docs/permission-matri
 |---|---|---|
 | GET | `/api/audit-logs` | `AUDIT_LOG_READ` |
 | POST | `/api/auth/login` | `permitAll` |
+| GET | `/api/auth/demo` | `permitAll` |
+| POST | `/api/auth/demo` | `permitAll` |
 | POST | `/api/auth/register` | `permitAll` |
 | GET | `/api/auth/verify-email` | `permitAll` |
 | POST | `/api/auth/forgot-password` | `permitAll` |
@@ -280,4 +287,7 @@ For reference, the permission each URL rule requires (see `docs/permission-matri
 | GET | `/api/role-requests` | `USER_MANAGE` |
 | POST | `/api/role-requests/{id}/approve` | `USER_MANAGE` |
 | POST | `/api/role-requests/{id}/deny` | `USER_MANAGE` |
+| GET | `/api/demo-links` | `USER_MANAGE` |
+| POST | `/api/demo-links` | `USER_MANAGE` |
+| POST | `/api/demo-links/{id}/turn-off` | `USER_MANAGE` |
 | POST | `/api/auth/change-password` | `authenticated` |

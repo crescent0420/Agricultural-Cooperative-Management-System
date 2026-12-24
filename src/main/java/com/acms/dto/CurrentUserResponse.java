@@ -16,5 +16,11 @@ public record CurrentUserResponse(
         Long districtId,
         Long farmerId,
         Long pictureId,               // null = no profile picture; another number = another picture
-        List<Permission> permissions) {   // empty while the one-time password must still be changed
+        List<Permission> permissions,   // empty while the one-time password must still be changed
+        boolean demo) {               // a visitor of the demo: can look, not change anything
+
+    public CurrentUserResponse asDemo() {
+        return new CurrentUserResponse(id, username, fullName, email, role, emailVerified, mustChangePassword,
+                districtId, farmerId, pictureId, permissions, true);
+    }
 }

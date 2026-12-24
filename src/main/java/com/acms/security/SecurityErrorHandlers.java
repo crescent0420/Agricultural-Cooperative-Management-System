@@ -54,6 +54,12 @@ public class SecurityErrorHandlers {
         };
     }
 
+    /** The answer to a demo visitor who tries to change something. Not in the audit log: nothing was at risk. */
+    void demoIsReadOnly(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        writeError(request, response, HttpStatus.FORBIDDEN, Messages.say(
+                "This is a demo: you can look at everything, but not change anything."));
+    }
+
     private void recordAccessDenied(HttpServletRequest request) {
         try {
             Long actorUserId = null;

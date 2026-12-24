@@ -286,7 +286,8 @@ Render's free hours (750 a month) are shared by all free sites of one workspace,
 
 The first start creates the tables and fills them with the demo accounts and data (README, section 6). Log in as
 `demo.admin`. The demo accounts have made-up addresses, so emails to them never arrive; to see an email, create an
-account with your own address. **Never type real farmers' details into the demo.**
+account with your own address. **Never type real farmers' details into the demo**: whoever
+gets a demo link (menu **Demo links**) sees every farmer in the system.
 
 After that, every merge to `main` goes live by itself once GitHub's tests are green.
 

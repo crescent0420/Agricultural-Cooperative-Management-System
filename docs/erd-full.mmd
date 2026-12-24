@@ -17,6 +17,7 @@ erDiagram
     app_users ||--o{ role_requests : "user_id"
     app_users |o--o{ role_requests : "decided_by"
     districts |o--o{ role_requests : "district_id"
+    app_users ||--o{ demo_links : "created_by"
     app_users ||--o{ password_reset_tokens : "user_id"
     app_users |o--o{ enrolment_windows : "closed_by"
     app_users ||--o{ enrolment_windows : "opened_by"
@@ -161,6 +162,18 @@ erDiagram
         timestamptz decided_at
         varchar denial_reason
         bigint version
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    demo_links {
+        bigint id PK
+        varchar label
+        varchar token_hash UK
+        timestamptz expires_at
+        timestamptz turned_off_at
+        int times_opened
+        timestamptz last_opened_at
+        bigint created_by FK
         timestamptz created_at
         timestamptz updated_at
     }
