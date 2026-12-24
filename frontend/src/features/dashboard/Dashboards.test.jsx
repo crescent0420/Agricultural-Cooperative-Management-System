@@ -10,6 +10,7 @@ import * as offeringsApi from '../../api/offerings'
 import * as permitsApi from '../../api/permits'
 import * as reportsApi from '../../api/reports'
 import * as resultsApi from '../../api/results'
+import * as roleRequestsApi from '../../api/roleRequests'
 import * as seasonsApi from '../../api/seasons'
 import * as usersApi from '../../api/users'
 import { adminAccount, auditEvents, officerAccount, unlinkedFarmerAccount } from '../../test/admin'
@@ -32,6 +33,7 @@ vi.mock('../../api/offerings')
 vi.mock('../../api/permits')
 vi.mock('../../api/reports')
 vi.mock('../../api/results')
+vi.mock('../../api/roleRequests')
 vi.mock('../../api/seasons')
 vi.mock('../../api/users')
 
@@ -297,7 +299,9 @@ describe('Dashboards (URD §17)', () => {
         paged([unlinkedFarmerAccount, { ...officerAccount, enabled: false }, adminAccount], 0, 5, 42),
       )
       vi.mocked(auditApi.listAuditLogs).mockResolvedValue(paged(auditEvents))
+      vi.mocked(roleRequestsApi.listRoleRequests).mockResolvedValue(paged([], 0, 1, 2))
       renderRoute('/')
+      expect(await screen.findByText(/^2 role requests wait for your decision/)).toBeInTheDocument()
       const accounts = await card('Accounts')
       expect(await within(accounts).findByText('42')).toBeInTheDocument()
       expect(within(accounts).getByText('Not linked')).toBeInTheDocument()

@@ -24,6 +24,11 @@ export function scopeFields(role, districtId, farmer) {
   }
 }
 
+/** "Field Officer · Huye" for a role request, or only the role. */
+export function roleWithDistrict({ requestedRole, districtName }) {
+  return [ROLE_LABELS[requestedRole], districtName].filter(Boolean).join(' · ')
+}
+
 /** Same pattern as CreateUserRequest. */
 export const USERNAME_RULES = {
   get required() {

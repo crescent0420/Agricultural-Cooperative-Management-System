@@ -66,7 +66,7 @@ const moreFeatures = () => [
     to: '/account',
     icon: 'user-round',
     place: t('Your account'),
-    words: t('name, email, picture, photo, language, dark mode, colours'),
+    words: t('name, username, email, role, picture, photo, language, dark mode, colours'),
     requires: {},
   },
   { label: t('Change password'), to: '/change-password', icon: 'key-round', place: t('Your account'), requires: {} },

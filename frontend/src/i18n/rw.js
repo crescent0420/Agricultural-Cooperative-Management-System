@@ -39,6 +39,7 @@ export default {
   // components/layout/ThemeButton.jsx
   'Dark mode': 'Ibara ryijimye',
   'Light mode': 'Ibara ryera',
+  '{count} waiting': '{count} butegereje',
   // components/layout/TopBar.jsx
   'Open menu': 'Gufungura menu',
   // components/layout/UserMenu.jsx
@@ -83,8 +84,6 @@ export default {
   'Email address': 'Imeri',
   'Email verified': 'Imeri yagenzuwe',
   'Email not verified': 'Imeri ntiragenzurwa',
-  'To change your username or role, ask a System Administrator.':
-    'Niba ushaka guhindura izina ukoresha cyangwa inshingano, bisabe umuyobozi wa sisitemu.',
   Password: "Ijambo ry'ibanga",
   'Use a password that you do not use anywhere else.': "Koresha ijambo ry'ibanga udakoresha ahandi.",
   'Language and colours': "Ururimi n'amabara",
@@ -93,11 +92,39 @@ export default {
   'Same as this device': "Nk'iki gikoresho",
   Light: 'Yera',
   Dark: 'Yijimye',
+  'Your role': 'Inshingano zawe',
+  'Your role decides what you can do: {role}. An administrator must approve another one.':
+    'Inshingano zawe ni zo zigena ibyo ushobora gukora: {role}. Umuyobozi agomba kwemeza izindi.',
+  'Your username is now {username}.': 'Izina ukoresha ubu ni {username}.',
   // features/account/ChangeEmailDialog.jsx
   'Change email address': 'Hindura imeri',
   'New email address': 'Imeri nshya',
   'We send a link to this address. Your email address changes when you open it.':
     'Twohereza linki kuri iyi imeri. Imeri yawe ihinduka iyo uyifunguye.',
+  // features/account/ChangeUsernameDialog.jsx
+  'Change username': 'Hindura izina ukoresha',
+  'New username': 'Izina rishya ukoresha',
+  'You need it the next time you log in. Lowercase letters, digits, dot, underscore or hyphen.':
+    'Uzarikenera ubutaha winjira. Inyuguti nto, imibare, akadomo, akarongo ko hasi cyangwa akanyuzo.',
+  // features/account/RoleRequestPanel.jsx
+  'Your request has been cancelled.': 'Ubusabe bwawe bwahagaritswe.',
+  'You asked for the role {role} on {date}. An administrator will decide.':
+    'Wasabye inshingano: {role}, ku wa {date}. Umuyobozi azafata icyemezo.',
+  'Your reason: {reason}': 'Impamvu yawe: {reason}',
+  'Your request for the role {role} was approved on {date}.':
+    "Ubusabe bwawe bw'inshingano ({role}) bwemejwe ku wa {date}.",
+  'Your request for the role {role} was denied on {date}.':
+    "Ubusabe bwawe bw'inshingano ({role}) bwanzwe ku wa {date}.",
+  "The administrator's reason: {reason}": "Impamvu y'umuyobozi: {reason}",
+  'Cancel the request': 'Hagarika ubusabe',
+  'Ask for another role': 'Saba izindi nshingano',
+  'Your request has been sent to the administrators.': 'Ubusabe bwawe bwohererejwe abayobozi.',
+  'Cancel the request?': 'Guhagarika ubusabe?',
+  'Administrators will no longer see it. You can ask again later.':
+    'Ntibuzaba bugitegereje icyemezo. Ushobora kongera gusaba nyuma.',
+  'Send the request': 'Ohereza ubusabe',
+  'Tell the administrators why you need this role. At most 500 characters.':
+    'Bwira abayobozi impamvu ukeneye izi nshingano. Ntirenze inyuguti 500.',
   // features/admin/AccountBadges.jsx
   Enabled: 'Irakora',
   Disabled: 'Yahagaritswe',
@@ -166,6 +193,30 @@ export default {
   '(you)': '(wowe)',
   Yes: 'Yego',
   No: 'Oya',
+  // features/admin/RoleRequestsPage.jsx
+  Waiting: 'Butegereje',
+  Approved: 'Bwemejwe',
+  Denied: 'Bwanzwe',
+  'Cancelled by the user': "Bwahagaritswe n'umukoresha",
+  'Role requests': "Ubusabe bw'inshingano",
+  'Users who ask for another role. They see your decision, and get it by email.':
+    'Abakoresha basaba izindi nshingano. Babona icyemezo cyawe, bakanagihabwa kuri imeri.',
+  'All requests': 'Ubusabe bwose',
+  'Role when asking': 'Inshingano yari afite',
+  'Asks for': 'Asaba',
+  Decision: 'Icyemezo',
+  'Your own request: another administrator must decide.': 'Ubusabe bwawe bwite: undi muyobozi agomba gufata icyemezo.',
+  Approve: 'Emeza',
+  Deny: 'Anga',
+  'No request waits for a decision.': 'Nta busabe butegereje icyemezo.',
+  'There are no such requests.': "Nta busabe nk'ubwo buhari.",
+  "Deny {username}'s request?": 'Kwanga ubusabe bwa {username}?',
+  'The role stays the same. The user sees your reason, and gets it by email.':
+    'Inshingano ntizihinduka. Ukoresha abona impamvu yawe, akanayihabwa kuri imeri.',
+  'The request has been denied.': 'Ubusabe bwanzwe.',
+  "Approve {username}'s request?": 'Kwemeza ubusabe bwa {username}?',
+  'The role changes from {from} to {to}.': 'Inshingano zihinduka ziva kuri {from} zijya kuri {to}.',
+  'Reason: {reason}': 'Impamvu: {reason}',
   // features/admin/UserPage.jsx
   'You cannot change your own role.': 'Ntushobora guhindura inshingano zawe bwite.',
   'You cannot disable your own account.': 'Ntushobora guhagarika konti yawe bwite.',
@@ -461,6 +512,9 @@ export default {
   'See all {count} →': 'Reba byose ({count}) →',
   'Open seasons →': 'Gufungura ibihembwe →',
   // features/dashboard/StaffDashboards.jsx
+  'A role request waits for your decision.': "Hari ubusabe bw'inshingano butegereje icyemezo cyawe.",
+  '{count} role requests wait for your decision.': "Hari ubusabe {count} bw'inshingano butegereje icyemezo cyawe.",
+  'Open role requests': "Fungura ubusabe bw'inshingano",
   'Only the {limit} newest of {total} offerings are checked.': 'Harebwa gusa porogaramu {limit} ziheruka kuri {total}.',
   'My offerings': 'Porogaramu zanjye',
   'Open my offerings': 'Gufungura porogaramu zanjye',
@@ -1161,8 +1215,8 @@ export default {
   // navigation/features.js: other words people may search for
   'payments, money, fees': 'ubwishyu, amafaranga',
   'accounts, people, roles': 'konti, abantu, inshingano',
-  'name, email, picture, photo, language, dark mode, colours':
-    'amazina, imeri, ifoto, ururimi, ibara ryijimye, amabara',
+  'name, username, email, role, picture, photo, language, dark mode, colours':
+    'amazina, izina ukoresha, imeri, inshingano, ifoto, ururimi, ibara ryijimye, amabara',
   'marks, scores, grades': 'amanota, inzego',
   'history, events, logins': 'amateka, ibyabaye, kwinjira',
   // navigation/menu.js
@@ -1192,6 +1246,12 @@ export default {
   'Email change requested': 'Hasabwe guhindura imeri',
   'Email change failed': 'Guhindura imeri byanze',
   'Email changed': 'Imeri yahinduwe',
+  'Username changed': 'Izina ukoresha ryahinduwe',
+  'Username change failed': 'Guhindura izina ukoresha byanze',
+  'Role requested': 'Hasabwe inshingano',
+  'Role request cancelled': "Ubusabe bw'inshingano bwahagaritswe",
+  'Role request approved': "Ubusabe bw'inshingano bwemejwe",
+  'Role request denied': "Ubusabe bw'inshingano bwanzwe",
   'Profile updated': 'Umwirondoro wahinduwe',
   'User details changed': "Amakuru y'ukoresha sisitemu yahinduwe",
   'Profile picture changed': "Ifoto y'umwirondoro yahinduwe",

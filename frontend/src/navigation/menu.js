@@ -241,6 +241,15 @@ export const MENU = [
       },
       {
         get label() {
+          return t('Role requests')
+        },
+        to: '/admin/role-requests',
+        icon: 'clipboard-list',
+        requires: { allOf: ['USER_MANAGE'] },
+        arrivesIn: 'administration',
+      },
+      {
+        get label() {
           return t('Audit log')
         },
         to: '/admin/audit-log',

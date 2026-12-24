@@ -124,6 +124,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PATCH, "/api/auth/me").authenticated()
                 .requestMatchers("/api/auth/me/picture").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/auth/me/email").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/auth/me/username").authenticated()
+                .requestMatchers("/api/auth/me/role-request").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/auth/change-password").authenticated()
 
                 // ---- The permission matrix itself ----
@@ -223,6 +225,7 @@ public class SecurityConfig {
 
                 // ---- Administration ----
                 .requestMatchers("/api/users", "/api/users/**").hasAuthority(can(USER_MANAGE))
+                .requestMatchers("/api/role-requests", "/api/role-requests/**").hasAuthority(can(USER_MANAGE))
                 .requestMatchers("/api/audit-logs", "/api/audit-logs/**").hasAuthority(can(AUDIT_LOG_READ))
 
                 // ---- Do not expose new endpoints by accident ----

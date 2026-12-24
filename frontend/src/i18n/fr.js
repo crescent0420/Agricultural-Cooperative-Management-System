@@ -39,6 +39,7 @@ export default {
   // components/layout/ThemeButton.jsx
   'Dark mode': 'Mode sombre',
   'Light mode': 'Mode clair',
+  '{count} waiting': '{count} en attente',
   // components/layout/TopBar.jsx
   'Open menu': 'Ouvrir le menu',
   // components/layout/UserMenu.jsx
@@ -83,8 +84,6 @@ export default {
   'Email address': 'Adresse e-mail',
   'Email verified': 'E-mail vérifié',
   'Email not verified': 'E-mail non vérifié',
-  'To change your username or role, ask a System Administrator.':
-    "Pour changer votre nom d'utilisateur ou votre rôle, demandez à un administrateur système.",
   Password: 'Mot de passe',
   'Use a password that you do not use anywhere else.':
     "Utilisez un mot de passe que vous n'utilisez nulle part ailleurs.",
@@ -94,11 +93,39 @@ export default {
   'Same as this device': 'Comme cet appareil',
   Light: 'Clair',
   Dark: 'Sombre',
+  'Your role': 'Votre rôle',
+  'Your role decides what you can do: {role}. An administrator must approve another one.':
+    'Votre rôle décide de ce que vous pouvez faire : {role}. Un administrateur doit approuver tout changement.',
+  'Your username is now {username}.': "Votre nom d'utilisateur est maintenant {username}.",
   // features/account/ChangeEmailDialog.jsx
   'Change email address': "Changer l'adresse e-mail",
   'New email address': 'Nouvelle adresse e-mail',
   'We send a link to this address. Your email address changes when you open it.':
     "Nous envoyons un lien à cette adresse. Votre adresse e-mail change quand vous l'ouvrez.",
+  // features/account/ChangeUsernameDialog.jsx
+  'Change username': "Changer le nom d'utilisateur",
+  'New username': "Nouveau nom d'utilisateur",
+  'You need it the next time you log in. Lowercase letters, digits, dot, underscore or hyphen.':
+    "Il vous le faudra à la prochaine connexion. Lettres minuscules, chiffres, point, tiret bas ou trait d'union.",
+  // features/account/RoleRequestPanel.jsx
+  'Your request has been cancelled.': 'Votre demande a été annulée.',
+  'You asked for the role {role} on {date}. An administrator will decide.':
+    'Vous avez demandé le rôle {role} le {date}. Un administrateur décidera.',
+  'Your reason: {reason}': 'Votre motif : {reason}',
+  'Your request for the role {role} was approved on {date}.':
+    'Votre demande pour le rôle {role} a été approuvée le {date}.',
+  'Your request for the role {role} was denied on {date}.':
+    'Votre demande pour le rôle {role} a été refusée le {date}.',
+  "The administrator's reason: {reason}": "Motif de l'administrateur : {reason}",
+  'Cancel the request': 'Annuler la demande',
+  'Ask for another role': 'Demander un autre rôle',
+  'Your request has been sent to the administrators.': 'Votre demande a été envoyée aux administrateurs.',
+  'Cancel the request?': 'Annuler la demande ?',
+  'Administrators will no longer see it. You can ask again later.':
+    "Elle n'attendra plus de décision. Vous pourrez redemander plus tard.",
+  'Send the request': 'Envoyer la demande',
+  'Tell the administrators why you need this role. At most 500 characters.':
+    'Dites aux administrateurs pourquoi vous avez besoin de ce rôle. Au plus 500 caractères.',
   // features/admin/AccountBadges.jsx
   Enabled: 'Activé',
   Disabled: 'Désactivé',
@@ -168,6 +195,31 @@ export default {
   '(you)': '(vous)',
   Yes: 'Oui',
   No: 'Non',
+  // features/admin/RoleRequestsPage.jsx
+  Waiting: 'En attente',
+  Approved: 'Approuvée',
+  Denied: 'Refusée',
+  'Cancelled by the user': "Annulée par l'utilisateur",
+  'Role requests': 'Demandes de rôle',
+  'Users who ask for another role. They see your decision, and get it by email.':
+    'Les utilisateurs qui demandent un autre rôle. Ils voient votre décision et la reçoivent par e-mail.',
+  'All requests': 'Toutes les demandes',
+  'Role when asking': 'Rôle au moment de la demande',
+  'Asks for': 'Demande',
+  Decision: 'Décision',
+  'Your own request: another administrator must decide.':
+    'Votre propre demande : un autre administrateur doit décider.',
+  Approve: 'Approuver',
+  Deny: 'Refuser',
+  'No request waits for a decision.': "Aucune demande n'attend une décision.",
+  'There are no such requests.': "Il n'y a pas de demande de ce type.",
+  "Deny {username}'s request?": 'Refuser la demande de {username} ?',
+  'The role stays the same. The user sees your reason, and gets it by email.':
+    "Le rôle ne change pas. L'utilisateur voit votre motif et le reçoit par e-mail.",
+  'The request has been denied.': 'La demande a été refusée.',
+  "Approve {username}'s request?": 'Approuver la demande de {username} ?',
+  'The role changes from {from} to {to}.': 'Le rôle passe de {from} à {to}.',
+  'Reason: {reason}': 'Motif : {reason}',
   // features/admin/UserPage.jsx
   'You cannot change your own role.': 'Vous ne pouvez pas changer votre propre rôle.',
   'You cannot disable your own account.': 'Vous ne pouvez pas désactiver votre propre compte.',
@@ -463,6 +515,9 @@ export default {
   'See all {count} →': 'Tout voir ({count}) →',
   'Open seasons →': 'Ouvrir les saisons →',
   // features/dashboard/StaffDashboards.jsx
+  'A role request waits for your decision.': 'Une demande de rôle attend votre décision.',
+  '{count} role requests wait for your decision.': '{count} demandes de rôle attendent votre décision.',
+  'Open role requests': 'Ouvrir les demandes de rôle',
   'Only the {limit} newest of {total} offerings are checked.':
     'Seules les {limit} offres les plus récentes sur {total} sont vérifiées.',
   'My offerings': 'Mes offres',
@@ -1165,8 +1220,8 @@ export default {
   // navigation/features.js: other words people may search for
   'payments, money, fees': 'paiements, argent, frais',
   'accounts, people, roles': 'comptes, personnes, rôles',
-  'name, email, picture, photo, language, dark mode, colours':
-    'nom, e-mail, photo, image, langue, mode sombre, couleurs',
+  'name, username, email, role, picture, photo, language, dark mode, colours':
+    'nom, utilisateur, e-mail, rôle, photo, image, langue, mode sombre, couleurs',
   'marks, scores, grades': 'notes, points, mentions',
   'history, events, logins': 'historique, événements, connexions',
   // navigation/menu.js
@@ -1196,6 +1251,12 @@ export default {
   'Email change requested': "Changement d'e-mail demandé",
   'Email change failed': "Échec du changement d'e-mail",
   'Email changed': 'E-mail changé',
+  'Username changed': "Nom d'utilisateur changé",
+  'Username change failed': "Échec du changement de nom d'utilisateur",
+  'Role requested': 'Rôle demandé',
+  'Role request cancelled': 'Demande de rôle annulée',
+  'Role request approved': 'Demande de rôle approuvée',
+  'Role request denied': 'Demande de rôle refusée',
   'Profile updated': 'Profil modifié',
   'User details changed': "Informations de l'utilisateur modifiées",
   'Profile picture changed': 'Photo de profil changée',

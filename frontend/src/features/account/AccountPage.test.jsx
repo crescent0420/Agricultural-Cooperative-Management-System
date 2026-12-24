@@ -3,16 +3,21 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as authApi from '../../api/auth'
 import * as picturesApi from '../../api/pictures'
+import * as referenceApi from '../../api/reference'
+import * as roleRequestsApi from '../../api/roleRequests'
 import { ApiError } from '../../api/errors'
 import { saveSession } from '../../auth/tokenStore'
 import { renderRoute } from '../../test/renderRoute'
 import { openUserMenu } from '../../test/userMenu'
+import { huye } from '../../test/farmers'
+import { paged } from '../../test/paged'
 import { registrar } from '../../test/users'
 import { squarePicture } from '../../utils/squarePicture'
 
 vi.mock('../../api/auth')
 vi.mock('../../api/reference')
 vi.mock('../../api/pictures')
+vi.mock('../../api/roleRequests')
 vi.mock('../../utils/squarePicture')
 
 async function openAs(user) {
@@ -24,7 +29,11 @@ async function openAs(user) {
 }
 
 describe('AccountPage', () => {
-  beforeEach(() => vi.resetAllMocks())
+  beforeEach(() => {
+    vi.resetAllMocks()
+    vi.mocked(roleRequestsApi.getMyRoleRequest).mockResolvedValue(null)
+    vi.mocked(referenceApi.listDistricts).mockResolvedValue(paged([huye]))
+  })
 
   it('shows the account and saves a new name, which the menu at the top then shows', async () => {
     const user = await openAs(registrar)
@@ -119,6 +128,86 @@ describe('AccountPage', () => {
     expect(await screen.findByText('Open the link we sent to the new address.')).toBeInTheDocument()
     expect(authApi.requestEmailChange).toHaveBeenLastCalledWith('new@example.test', secret)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('changes the username with the password, and shows the new one', async () => {
+    const user = await openAs(registrar)
+    await user.click(screen.getByRole('button', { name: 'Change username' }))
+    const secret = crypto.randomUUID()
+    await user.type(screen.getByLabelText('New username'), 'Not Valid')
+    await user.type(screen.getByLabelText('Current password'), secret)
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText(/^3 to 50 characters/)).toBeInTheDocument()
+    expect(authApi.changeUsername).not.toHaveBeenCalled()
+
+    const refusal = 'Username is already in use.'
+    vi.mocked(authApi.changeUsername).mockRejectedValueOnce(
+      new ApiError(409, refusal, [{ field: 'username', message: refusal }]),
+    )
+    await user.clear(screen.getByLabelText('New username'))
+    await user.type(screen.getByLabelText('New username'), 'aline')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText(refusal)).toBeInTheDocument()
+
+    const renamed = { ...registrar, username: 'aline' }
+    vi.mocked(authApi.changeUsername).mockResolvedValue(renamed)
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue(renamed)
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Your username is now aline.')).toBeInTheDocument()
+    expect(authApi.changeUsername).toHaveBeenLastCalledWith('aline', secret)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  describe('another role', () => {
+    const request = {
+      id: 3,
+      requestedRole: 'FIELD_OFFICER',
+      districtName: 'Huye',
+      reason: 'I moved',
+      status: 'PENDING',
+      denialReason: null,
+      decidedAt: null,
+      createdAt: '2026-12-24T09:00:00Z',
+    }
+
+    it('asks with a district and a reason, then shows that it waits, and can cancel it', async () => {
+      const user = await openAs(registrar)
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Ask for another role' })).toBeEnabled())
+      await user.click(screen.getByRole('button', { name: 'Ask for another role' }))
+      await user.selectOptions(screen.getByLabelText('Role'), 'Field Officer')
+      await user.click(screen.getByRole('button', { name: 'Send the request' }))
+      expect(await screen.findByText('Choose a district.')).toBeInTheDocument()
+      expect(screen.getByText('Give the reason.')).toBeInTheDocument()
+
+      await user.selectOptions(screen.getByLabelText('District'), 'Huye')
+      await user.type(screen.getByLabelText('Reason'), ' I moved ')
+      vi.mocked(roleRequestsApi.askForRole).mockResolvedValue(request)
+      await user.click(screen.getByRole('button', { name: 'Send the request' }))
+      expect(await screen.findByText(/^You asked for the role Field Officer · Huye/)).toBeInTheDocument()
+      expect(roleRequestsApi.askForRole).toHaveBeenCalledWith({
+        role: 'FIELD_OFFICER',
+        districtId: huye.id,
+        reason: 'I moved',
+      })
+
+      await user.click(screen.getByRole('button', { name: 'Cancel the request' }))
+      vi.mocked(roleRequestsApi.cancelMyRoleRequest).mockResolvedValue({ ...request, status: 'CANCELLED' })
+      const buttons = screen.getAllByRole('button', { name: 'Cancel the request' })
+      await user.click(buttons[buttons.length - 1])
+      expect(await screen.findByRole('button', { name: 'Ask for another role' })).toBeInTheDocument()
+    })
+
+    it("shows the administrator's reason for a denial", async () => {
+      vi.mocked(roleRequestsApi.getMyRoleRequest).mockResolvedValue({
+        ...request,
+        status: 'DENIED',
+        denialReason: 'Huye has enough officers',
+        decidedAt: '2026-12-24T10:00:00Z',
+      })
+      await openAs(registrar)
+      expect(await screen.findByText("The administrator's reason: Huye has enough officers")).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Ask for another role' })).toBeInTheDocument()
+    })
   })
 
   it('chooses the colours in step with the menu, and can follow the device again', async () => {

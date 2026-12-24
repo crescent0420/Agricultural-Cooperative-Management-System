@@ -2,10 +2,12 @@ package com.acms.service;
 
 import com.acms.common.BaseService;
 import com.acms.common.MessageResponse;
+import com.acms.common.Messages;
 import com.acms.common.PagedResponse;
 import com.acms.common.Paging;
 import com.acms.dto.ChangePasswordRequest;
 import com.acms.dto.ChangeRoleRequest;
+import com.acms.dto.ChangeUsernameRequest;
 import com.acms.dto.CreateUserRequest;
 import com.acms.dto.CurrentUserResponse;
 import com.acms.dto.UpdateAccountRequest;
@@ -20,14 +22,17 @@ import com.acms.exception.BadRequestException;
 import com.acms.exception.BusinessRuleException;
 import com.acms.exception.ConflictException;
 import com.acms.exception.ResourceNotFoundException;
+import com.acms.mail.UsernameChangedEvent;
 import com.acms.repository.AppUserRepository;
 import com.acms.repository.DistrictRepository;
 import com.acms.repository.FarmerRepository;
 import com.acms.security.PasswordRules;
 import com.acms.security.PermissionMatrix;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -46,6 +51,7 @@ public class UserService extends BaseService {
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
     private final AccountOnboardingService onboardingService;
+    private final ApplicationEventPublisher eventPublisher;
 
     /** A role's district or farmer link. FARMER accounts may have no farmer yet (linked later). */
     private record Scope(District district, Farmer farmer) {
@@ -198,7 +204,43 @@ public class UserService extends BaseService {
                 "Password changed successfully", null);
     }
 
-    /** The user's own profile settings. Username, email, role and district stay with the administrator. */
+    /** Users change their own username. The access token holds the user's id, so the open session goes on. */
+    @Transactional
+    public CurrentUserResponse changeOwnUsername(Long actorUserId, ChangeUsernameRequest request) {
+        AppUser user = findUser(actorUserId);
+        if (user.isMustChangePassword()) {
+            throw new AccessDeniedException("The one-time password must be replaced first.");
+        }
+        String previousUsername = user.getUsername();
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            auditLogService.record(AuditEventType.USERNAME_CHANGE_FAILED, false,
+                    actorUserId, previousUsername, "USER", actorUserId, "Current password verification failed", null);
+            throw new BadRequestException("Current password is incorrect.");
+        }
+        if (request.username().equals(previousUsername)) {
+            throw ConflictException.onField("username", "This is already your username.");
+        }
+        if (appUserRepository.existsByUsername(request.username())) {
+            throw ConflictException.onField("username", "Username is already in use.");
+        }
+        // The rule of PasswordRules, from the other side.
+        if (request.currentPassword().toLowerCase(Locale.ROOT).contains(request.username())) {
+            throw new BadRequestException("Your password contains this username. Choose another username.");
+        }
+
+        user.changeUsername(request.username());
+        AppUser saved = appUserRepository.saveAndFlush(user);   // flush now so a constraint error appears here
+        auditLogService.recordInCurrentTransaction(AuditEventType.USERNAME_CHANGED, true,
+                actorUserId, saved.getUsername(), "USER", actorUserId,
+                "Username changed from " + previousUsername + " to " + saved.getUsername(), null);
+        if (saved.getEmail() != null && saved.isEmailVerified()) {
+            eventPublisher.publishEvent(new UsernameChangedEvent(
+                    saved.getUsername(), saved.getEmail(), Messages.currentLanguage()));
+        }
+        return toCurrentUser(saved);
+    }
+
+    /** The user's own profile settings. The role is changed by an administrator (RoleRequestService). */
     @Transactional
     public CurrentUserResponse updateOwnAccount(Long actorUserId, UpdateAccountRequest request) {
         AppUser user = findUser(actorUserId);

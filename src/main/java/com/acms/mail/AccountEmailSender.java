@@ -136,6 +136,31 @@ public class AccountEmailSender {
                 event.username());
     }
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onUsernameChanged(UsernameChangedEvent event) {
+        String language = event.language();
+        send(event.email(), Messages.sayIn(language, "The username of your ACMS account was changed"),
+                Messages.sayIn(language, "Hello {0},", event.username()) + "\n\n"
+                        + Messages.sayIn(language, "From now on, log in with this username: {0}", event.username())
+                        + "\n"
+                        + Messages.sayIn(language, "Your password stays the same.") + "\n"
+                        + Messages.sayIn(language,
+                                "If you did not do this, tell your System Administrator at once.") + "\n",
+                event.username());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onRoleRequestDecided(RoleRequestDecidedEvent event) {
+        String language = event.language();
+        String decision = event.denialReason() == null
+                ? Messages.sayIn(language, "Your request was approved. Your role in ACMS is now: {0}.", event.role())
+                : Messages.sayIn(language, "Your request for this role was denied: {0}.", event.role()) + "\n"
+                        + Messages.sayIn(language, "Reason: {0}", event.denialReason());
+        send(event.email(), Messages.sayIn(language, "Your request for another role in ACMS"),
+                Messages.sayIn(language, "Hello {0},", event.username()) + "\n\n" + decision + "\n",
+                event.username());
+    }
+
     private void send(String to, String subject, String text, String username) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
@@ -144,10 +169,10 @@ public class AccountEmailSender {
         message.setText(text);
         try {
             mailSender.send(message);
-            log.info("Email about a new address sent to user '{}'.", username);
+            log.info("Email about a change of the account sent to user '{}'.", username);
         } catch (MailException ex) {
             // Only the error message is logged, never the text: it can hold a link.
-            log.error("Could not send the email about a new address to user '{}': {}", username,
+            log.error("Could not send the email about a change of the account to user '{}': {}", username,
                     ex.getMostSpecificCause().getMessage());
         }
     }

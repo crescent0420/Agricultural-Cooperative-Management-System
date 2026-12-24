@@ -11,6 +11,7 @@ erDiagram
     provinces |o--o{ districts : "province_id"
     profile_pictures |o--o| app_users : "picture_id"
     app_users ||--o{ email_verification_tokens : "user_id"
+    app_users ||--o{ role_requests : "user_id"
     app_users ||--o{ password_reset_tokens : "user_id"
     seasons ||--o{ enrolment_windows : "season_id"
     farmers ||--o{ enrolments : "farmer_id"
@@ -126,6 +127,21 @@ erDiagram
     profile_pictures {
         bigint id PK
         bytea content
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    role_requests {
+        bigint id PK
+        bigint user_id FK
+        varchar previous_role
+        varchar requested_role
+        bigint district_id FK
+        varchar reason
+        varchar status
+        bigint decided_by FK
+        timestamptz decided_at
+        varchar denial_reason
+        bigint version
         timestamptz created_at
         timestamptz updated_at
     }
