@@ -5,6 +5,17 @@ quality grades, and keeps reliable agricultural and financial records on the way
 input contributions and payments, field inspections and results, collection permits, and management reports.
 Every function is also an HTTP endpoint that can be tried in Swagger UI or Postman.
 
+**Live:** <https://acms-028j.onrender.com> (a free server that sleeps when nobody uses it, so the first page can take
+about a minute).
+
+| Dashboard of the Union Registrar | Report: places taken per offering |
+|---|---|
+| ![Dashboard with the enrolment windows and the number of farmers](docs/screenshots/dashboard.jpg) | ![Report with a chart of the places taken and left](docs/screenshots/reports.jpg) |
+
+| A farmer's phone, in Kinyarwanda | The same page in English, in dark mode |
+|---|---|
+| <img src="docs/screenshots/farmer-phone-kinyarwanda.jpg" width="280" alt="A farmer's dashboard in Kinyarwanda"> | <img src="docs/screenshots/farmer-phone-dark.jpg" width="280" alt="The same dashboard in English, in dark mode"> |
+
 What the system must do, and the business rules it enforces, are in [`docs/requirements.md`](docs/requirements.md).
 
 | | |
