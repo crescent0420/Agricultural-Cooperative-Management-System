@@ -15,6 +15,7 @@ export function TextArea({ label, error, warning, hint, id, className = '', rows
         id={areaId}
         rows={rows}
         aria-invalid={error ? true : undefined}
+        aria-errormessage={error ? `${areaId}-error` : undefined}
         aria-describedby={describedBy(areaId, { hint, warning, error })}
         className={`block w-full rounded-lg border bg-field px-3 min-h-11 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-link focus:ring-2 focus:ring-wash-edge ${error ? 'border-danger' : 'border-edge'}`}
         {...textareaProps}

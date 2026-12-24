@@ -71,6 +71,7 @@ export function FarmerPicker({ label = t('Farmer'), value, onChange, error, hint
         value={text}
         onChange={(e) => setText(e.target.value)}
         aria-invalid={error ? true : undefined}
+        aria-errormessage={error ? `${id}-error` : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         className={`block w-full rounded-lg border bg-field px-3 min-h-11 py-2.5 text-sm text-ink outline-none placeholder:text-xs placeholder:text-muted focus:border-link focus:ring-2 focus:ring-wash-edge ${error ? 'border-danger' : 'border-edge'}`}
       />

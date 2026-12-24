@@ -292,6 +292,10 @@ The end-to-end tests (`npm run e2e`) drive a real browser against the real backe
 set-up is in [`frontend/e2e/README.md`](frontend/e2e/README.md). On GitHub they run twice: in Chromium (Chrome and Edge)
 and in WebKit, the engine of Safari.
 
+The main pages were also used with a real screen reader (Orca, in Chromium, 24 December 2026): logging in, the menu,
+searching, filtering a list, filling in a form with mistakes, the dialogs and the reports. What it showed is fixed and
+has its own tests. NVDA (Windows) and VoiceOver (Mac, iPhone) were not tried.
+
 ### Coverage
 
 How much of the code the tests above run, without counting the end-to-end tests. A pull request that brings the lines

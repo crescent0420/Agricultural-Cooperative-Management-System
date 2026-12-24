@@ -15,6 +15,7 @@ import { ModulePlaceholder } from '../features/placeholder/ModulePlaceholder'
 import { MENU } from '../navigation/menu'
 import { REPORT_PERMISSIONS } from '../features/reports/reportTabs'
 import { LazyReportsPage } from '../features/reports/LazyReportsPage'
+import { PageTitle } from './PageTitle'
 import { RequireAuth } from './RequireAuth'
 import { RequirePermission } from './RequirePermission'
 import {
@@ -179,6 +180,7 @@ const placeholderRoutes = MENU.flatMap((group) => group.items)
 /** The route table. Tests render it with a memory router; the app with a browser router (AppRouter). */
 export const routes = [
   {
+    element: <PageTitle />,
     // Anything else that crashes (outside the shell) shows PageError on its own.
     errorElement: <PageError />,
     children: [
