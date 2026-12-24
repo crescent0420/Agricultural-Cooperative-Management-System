@@ -277,7 +277,7 @@ npm run test:run     # component tests; no backend needed
 npm run lint
 ```
 
-The 58 end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
+The end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
 set-up is in [`frontend/e2e/README.md`](frontend/e2e/README.md).
 
 ---
