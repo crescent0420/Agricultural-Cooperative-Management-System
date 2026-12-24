@@ -40,6 +40,25 @@ test('logging out ends the session; pages need a new login', async ({ page }) =>
   await expect(page).toHaveURL(/\/login$/)
 })
 
+test('a visitor opens the demo as Union Registrar: the pages open, a change is refused with the reason', async ({
+  page,
+}) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Union Registrar' }).click()
+  await expect(page.getByText(/^Demo, as Union Registrar:/)).toBeVisible()
+
+  await page.goto('/reference/trainings')
+  await page.getByRole('button', { name: 'New training' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Name').fill(unique('Demo training'))
+  await dialog.getByRole('button', { name: 'Create' }).click()
+  await expect(dialog.getByRole('alert')).toContainText('This is a demo')
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+
+  await page.getByRole('button', { name: 'Leave the demo' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+})
+
 test('choosing Kinyarwanda: the page, the refusal from the backend and the next visit are in Kinyarwanda', async ({
   page,
 }) => {

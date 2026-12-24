@@ -22,6 +22,7 @@ services:
     environment:
       APP_BASE_URL: https://localhost:8443
       APP_DEMO_SEED: "true"
+      DEMO_LOGIN: "true"
       # Taken from the PowerShell session (the guide reads it from the development ..\.env).
       DEMO_SEED_PASSWORD: ${DEMO_SEED_PASSWORD:?Set $$env:DEMO_SEED_PASSWORD first - see docs/deployment.md section 7}
       MAIL_HOST: mailpit

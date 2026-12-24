@@ -348,6 +348,8 @@
   "Your request for this role was denied: {0}.": "Ubusabe bwawe bw'izi nshingano bwanzwe: {0}.",
   "Reason: {0}": "Impamvu: {0}",
   "Your request for another role in ACMS": "Ubusabe bwawe bw'izindi nshingano muri ACMS",
+  "The demo is not open for this role.": "Demo ntifunguye kuri izi nshingano.",
+  "This is a demo: you can look at everything, but not change anything.": "Iyi ni demo: ushobora kureba byose, ariko nta cyo ushobora guhindura.",
   "FARMER": "Umuhinzi",
   "FIELD_OFFICER": "Umukozi wo mu murima",
   "DISTRICT_AGRONOMIST": "Impuguke mu buhinzi y'Akarere",

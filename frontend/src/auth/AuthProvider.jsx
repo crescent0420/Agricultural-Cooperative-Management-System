@@ -49,8 +49,7 @@ export function AuthProvider({ children }) {
     }
   }, [session.status, endSession])
 
-  const login = useCallback(async (username, password) => {
-    const answer = await authApi.login(username, password)
+  const startSession = useCallback(async (answer) => {
     saveSession(answer.accessToken, answer.expiresIn)
     try {
       const user = await authApi.getCurrentUser()
@@ -61,6 +60,12 @@ export function AuthProvider({ children }) {
       throw error
     }
   }, [])
+
+  /** Takes what the login form holds: the username, then the password. */
+  const login = useCallback(async (...typed) => startSession(await authApi.login(...typed)), [startSession])
+
+  /** A visitor looks around as the demo account of this role (BR-33). */
+  const openDemo = useCallback(async (role) => startSession(await authApi.openDemo(role)), [startSession])
 
   // 'logged-out': the next person to log in on this browser starts on their own Dashboard (RequireAuth).
   const logout = useCallback(() => endSession('logged-out'), [endSession])
@@ -102,8 +107,8 @@ export function AuthProvider({ children }) {
   )
 
   const value = useMemo(
-    () => ({ ...session, login, logout, changePassword, updateProfile, refreshUser, hasPermission }),
-    [session, login, logout, changePassword, updateProfile, refreshUser, hasPermission],
+    () => ({ ...session, login, openDemo, logout, changePassword, updateProfile, refreshUser, hasPermission }),
+    [session, login, openDemo, logout, changePassword, updateProfile, refreshUser, hasPermission],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

@@ -12,6 +12,11 @@ export default {
   // components/layout/AppShell.jsx
   'Skip to content': 'Jya ku biri kuri paji',
   'Close menu': 'Gufunga menu',
+  // components/layout/DemoNotice.jsx
+  Demo: 'Demo',
+  'Demo, as {role}: you can look at everything, but not change anything.':
+    'Demo, nka {role}: ushobora kureba byose, ariko nta cyo ushobora guhindura.',
+  'Leave the demo': 'Gusohoka muri demo',
   // components/layout/FeatureSearch.jsx
   'Search a page or action…': 'Shakisha paji cyangwa igikorwa…',
   'Pages and actions': "Amapaji n'ibikorwa",
@@ -292,6 +297,10 @@ export default {
   'The two new passwords do not match.': "Amagambo y'ibanga abiri mashya ntahuye.",
   'Save new password': "Kubika ijambo ry'ibanga rishya",
   'Log out instead': 'Gusohoka',
+  // features/auth/DemoButtons.jsx
+  'Just looking? Open the demo as:': 'Urashaka kureba gusa? Fungura demo nka:',
+  'No account needed. You see what this role sees, but you cannot change anything.':
+    'Nta konti ikenewe. Ubona ibyo ufite izi nshingano abona, ariko nta cyo ushobora guhindura.',
   // features/auth/ForgotPasswordPage.jsx
   'Check your email': 'Reba imeri yawe',
   'The link works once, for 30 minutes. Nothing after a few minutes? Look in your spam folder, or ask your system administrator.':
