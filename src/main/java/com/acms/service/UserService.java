@@ -277,7 +277,8 @@ public class UserService extends BaseService {
                 user.getDistrict() == null ? null : user.getDistrict().getId(),
                 user.getFarmer() == null ? null : user.getFarmer().getId(),
                 user.getPicture() == null ? null : user.getPicture().getId(),
-                user.isMustChangePassword() ? List.of() : PermissionMatrix.permissionsOf(user.getRole()));
+                user.isMustChangePassword() ? List.of() : PermissionMatrix.permissionsOf(user.getRole()),
+                false);
     }
 
     @Transactional(readOnly = true)

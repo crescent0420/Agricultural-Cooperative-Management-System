@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
+import { DemoNotice } from './DemoNotice'
 import { LazyOutlet } from './LazyOutlet'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
@@ -80,6 +81,7 @@ export function AppShell() {
 
         <div className="flex min-w-0 flex-1 flex-col lg:min-h-[calc(100dvh-3.75rem)]">
           <main id="main" className="mx-auto w-full max-w-7xl flex-1 scroll-mt-15 px-4 py-6 sm:px-6 lg:px-8">
+            <DemoNotice />
             <LazyOutlet />
           </main>
         </div>

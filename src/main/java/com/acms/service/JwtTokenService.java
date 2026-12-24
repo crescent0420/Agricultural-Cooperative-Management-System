@@ -17,11 +17,22 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class JwtTokenService extends BaseService {
 
+    /** true in the token of a visitor who opened the demo: it can only read (DemoReadOnlyFilter). */
+    public static final String DEMO_CLAIM = "demo";
+
     private final JwtEncoder jwtEncoder;
     private final JwtProperties jwtProperties;
     private final AppUserRepository appUserRepository;
 
     public IssuedToken issueToken(Long userId) {
+        return issueToken(userId, false);
+    }
+
+    public IssuedToken issueDemoToken(Long userId) {
+        return issueToken(userId, true);
+    }
+
+    private IssuedToken issueToken(Long userId, boolean demo) {
         AppUser user = appUserRepository.findById(userId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("User not found."));
@@ -38,6 +49,7 @@ public class JwtTokenService extends BaseService {
                 .expiresAt(expiresAt)
                 .id(UUID.randomUUID().toString())
                 .claim("token_version", user.getTokenVersion())
+                .claim(DEMO_CLAIM, demo)
                 .build();
 
         String token = jwtEncoder.encode(

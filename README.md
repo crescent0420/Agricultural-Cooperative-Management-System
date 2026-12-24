@@ -71,6 +71,7 @@ Copy-Item .env.example .env      # then edit .env
 | `DB_OPTIONS`, `DB_POOL_SIZE` | no (none, 10) | For a hosted database: extra connection settings, and the most connections open at once |
 | `APP_BASE_URL` | no | Address of the web app; the email verification link opens its `/verify-email` page. Default `http://localhost:5173` (`npm run dev`) |
 | `APP_DEMO_SEED` | no (`false`) | `true` = add the demo accounts and data at start-up, **only on an empty system** (section 6) |
+| `DEMO_LOGIN` | no (`false`) | `true` = the login page shows **Open the demo as** buttons: visitors look around as a demo account, without a password, and cannot change anything. Never together with real farmers' data: the demo roles see every farmer. |
 | `DEMO_SEED_PASSWORD` | only with `APP_DEMO_SEED=true` | Password of every demo account, at least 12 characters. Never written to the log. |
 
 Generate a random `ACMS_JWT_SECRET`:
@@ -205,6 +206,9 @@ To try it: log in as `demo.farmer` and enrol in *Climbing beans*, confirm Jean's
 Claudine's result as `demo.agronomist`. The data is created through the normal services, so it follows every business
 rule. An existing demo database does not get the seasons: create a new empty one.
 
+With `DEMO_LOGIN=true` the login page also opens five of these roles (not the administrator) with one press, to look
+only. The live site uses this.
+
 The 5 provinces and 30 districts of Rwanda are always present
 (read from `src/main/resources/seed/rwanda-districts.csv` at every start-up). Put `DB_NAME` back to your own database after the demonstration.
 
@@ -215,7 +219,7 @@ The 5 provinces and 30 districts of Rwanda are always present
 Every pull request runs all the tests below by itself on GitHub (`.github/workflows/tests.yml`): backend, web app and
 end-to-end, each in its own job with its own empty database. The result is at the bottom of the pull request.
 
-### Backend (210 tests)
+### Backend (213 tests)
 
 ```powershell
 .\mvnw clean test
@@ -236,6 +240,7 @@ them empty tables. Emails are replaced by a mock, so nothing is sent.
 | `EmailChangeTest` | A user changes their own email address: nothing changes until the link is opened; an address in use is refused both times; a new password makes the link useless; one email per 2 minutes |
 | `UsernameChangeTest` | A user changes their own username: the open session goes on, the next login needs the new one, a username in use is refused, the current password is needed |
 | `RoleRequestTest` | A user asks for another role: nothing changes until an administrator approves; a denial needs a reason; one waiting request even with five at the same moment (concurrency); nobody decides about their own |
+| `DemoLoginTest` | A visitor opens the demo without a password and reads what the role reads; every change is refused; closed for the administrator, for an account with a real address and when `DEMO_LOGIN` is off |
 | `ProfilePictureTest` | Own picture and a user's picture by the administrator; only a real JPEG of at most 512 pixels is stored; nobody else can see or change it; no old picture stays in the database |
 | `KigaliTimeTest` | "Today" is today in Kigali, whatever the time zone of the server |
 | `AccountScopeTest` | Field Officers and District Agronomists have exactly one district; a farmer has at most one login, even with five requests at the same moment (concurrency); the database refuses both too |
@@ -272,7 +277,7 @@ npm run test:run     # component tests; no backend needed
 npm run lint
 ```
 
-The 57 end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
+The 58 end-to-end tests (`npm run e2e`) drive a real browser against the real backend on a separate database. Their
 set-up is in [`frontend/e2e/README.md`](frontend/e2e/README.md).
 
 ---

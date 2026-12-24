@@ -46,6 +46,7 @@ import static com.acms.security.Permission.TRAINING_RECORD_READ;
 import static com.acms.security.Permission.USER_MANAGE;
 
 import com.acms.security.DatabaseBackedJwtConverter;
+import com.acms.security.DemoReadOnlyFilter;
 import com.acms.security.Permission;
 import com.acms.security.SecurityErrorHandlers;
 import com.acms.service.AppUserDetailsService;
@@ -62,6 +63,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -113,9 +115,9 @@ public class SecurityConfig {
 
                 // ---- Public ----
                 .requestMatchers(HttpMethod.POST,
-                    "/api/auth/login", "/api/auth/register",
+                    "/api/auth/login", "/api/auth/demo", "/api/auth/register",
                     "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/auth/verify-email").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/auth/verify-email", "/api/auth/demo").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/error").permitAll()
 
@@ -233,7 +235,9 @@ public class SecurityConfig {
             .oauth2ResourceServer(oauth2 -> oauth2
                 .authenticationEntryPoint(errorHandlers.authenticationEntryPoint())
                 .accessDeniedHandler(errorHandlers.accessDeniedHandler())
-                .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter)));
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter)))
+            // After the token was read: a demo visitor can look, never change.
+            .addFilterAfter(new DemoReadOnlyFilter(errorHandlers), BearerTokenAuthenticationFilter.class);
 
         return http.build();
     }

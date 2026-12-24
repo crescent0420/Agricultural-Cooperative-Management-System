@@ -56,5 +56,6 @@ export const ROLE_LABELS = {
  * @property {boolean} mustChangePassword
  * @property {number | null} districtId
  * @property {number | null} farmerId
+ * @property {boolean} demo  A visitor of the demo, who can look but not change anything.
  * @property {Permission[]} permissions  Empty while the one-time password must still be changed.
  */

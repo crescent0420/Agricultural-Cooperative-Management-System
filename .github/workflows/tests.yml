@@ -94,7 +94,7 @@ jobs:
       - name: Start the backend with the demo data
         run: |
           sh mvnw -B -ntp -q package -DskipTests
-          APP_DEMO_SEED=true java -jar target/ACMS-*.jar > backend.log 2>&1 &
+          APP_DEMO_SEED=true DEMO_LOGIN=true java -jar target/ACMS-*.jar > backend.log 2>&1 &
           # Ready when it answers at all; the tests check the demo accounts themselves.
           curl -s -o /dev/null --retry 60 --retry-delay 2 --retry-connrefused http://localhost:8081/api/auth/me
       - run: npm ci

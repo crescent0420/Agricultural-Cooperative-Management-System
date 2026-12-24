@@ -5,6 +5,16 @@ export function login(username, password) {
   return apiPost('/auth/login', { username, password })
 }
 
+/** GET /api/auth/demo (public): the roles a visitor can open in the demo; empty when the demo is off. */
+export async function getDemoRoles() {
+  return (await apiGet('/auth/demo')) ?? []
+}
+
+/** POST /api/auth/demo (public): logs in as the demo account of that role. The token can only read. */
+export function openDemo(role) {
+  return apiPost('/auth/demo', { role })
+}
+
 /** GET /api/auth/me: who the token belongs to, with role, district, farmer link and permissions. */
 export function getCurrentUser() {
   return apiGet('/auth/me')

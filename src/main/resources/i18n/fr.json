@@ -348,6 +348,8 @@
   "Your request for this role was denied: {0}.": "Votre demande pour ce rôle a été refusée : {0}.",
   "Reason: {0}": "Motif : {0}",
   "Your request for another role in ACMS": "Votre demande d'un autre rôle dans ACMS",
+  "The demo is not open for this role.": "La démo n'est pas ouverte pour ce rôle.",
+  "This is a demo: you can look at everything, but not change anything.": "Ceci est une démo : vous pouvez tout regarder, mais rien modifier.",
   "FARMER": "Agriculteur",
   "FIELD_OFFICER": "Agent de terrain",
   "DISTRICT_AGRONOMIST": "Agronome de district",

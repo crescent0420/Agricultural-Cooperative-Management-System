@@ -12,6 +12,11 @@ export default {
   // components/layout/AppShell.jsx
   'Skip to content': 'Aller au contenu',
   'Close menu': 'Fermer le menu',
+  // components/layout/DemoNotice.jsx
+  Demo: 'Démo',
+  'Demo, as {role}: you can look at everything, but not change anything.':
+    'Démo, en tant que {role} : vous pouvez tout regarder, mais rien modifier.',
+  'Leave the demo': 'Quitter la démo',
   // components/layout/FeatureSearch.jsx
   'Search a page or action…': 'Rechercher une page ou une action…',
   'Pages and actions': 'Pages et actions',
@@ -294,6 +299,10 @@ export default {
   'The two new passwords do not match.': 'Les deux nouveaux mots de passe ne sont pas identiques.',
   'Save new password': 'Enregistrer le nouveau mot de passe',
   'Log out instead': 'Se déconnecter plutôt',
+  // features/auth/DemoButtons.jsx
+  'Just looking? Open the demo as:': "Juste un coup d'œil ? Ouvrez la démo en tant que :",
+  'No account needed. You see what this role sees, but you cannot change anything.':
+    'Aucun compte nécessaire. Vous voyez ce que voit ce rôle, mais vous ne pouvez rien modifier.',
   // features/auth/ForgotPasswordPage.jsx
   'Check your email': 'Consultez vos e-mails',
   'The link works once, for 30 minutes. Nothing after a few minutes? Look in your spam folder, or ask your system administrator.':
