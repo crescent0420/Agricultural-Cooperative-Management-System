@@ -145,10 +145,12 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 * A farmer with no contribution recorded for the season cannot enrol, because the Union cannot tell whether they paid.
 * ACMS is not connected to a bank or mobile-money provider. The Finance Officer confirms each payment by hand.
 * A suspended farmer keeps their enrolments but cannot get a permit.
-* The web app is in English only, and there is no mobile app.
+* There is no mobile app: the web app adapts to phones.
+* The language is remembered in the browser, not in the account.
 
 ## 7. Planned, not built yet
 
 | Need | Today |
 |---|---|
-| Tests run automatically on every pull request | Tests are run by hand |
+| Payments confirmed by a mobile-money provider | The Finance Officer confirms each payment by hand |
+| The language saved in the account | It is remembered in each browser |
