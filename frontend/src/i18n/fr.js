@@ -403,7 +403,7 @@ export default {
   Actions: 'Actions',
   'Confirm {transactionReference}': 'Confirmer {transactionReference}',
   Confirm: 'Confirmer',
-  'Mark {transactionReference} failed': 'Marquer {transactionReference} comme échoué',
+  'Mark failed: {transactionReference}': 'Marquer comme échoué : {transactionReference}',
   'Mark failed': 'Marquer comme échoué',
   '{membershipNumber} · input contribution': '{membershipNumber} · cotisation pour les intrants',
   'Adjust amount': 'Ajuster le montant',
@@ -601,7 +601,7 @@ export default {
   // features/enrolment/MyEnrolmentsPage.jsx
   Programme: 'Programme',
   'Reason: {cancellationReason}': 'Motif : {cancellationReason}',
-  'Get the permit for {programmeName}': 'Obtenir le permis pour {programmeName}',
+  'Get permit for {programmeName}': 'Obtenir le permis pour {programmeName}',
   'Cancel {programmeName}': 'Annuler {programmeName}',
   'The crop programmes you are enrolled in, season by season.':
     'Les programmes de culture où vous êtes inscrit, saison par saison.',

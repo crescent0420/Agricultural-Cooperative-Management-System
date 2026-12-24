@@ -396,7 +396,7 @@ test.describe('3-6. One farmer through a season: enrolment, payments, results, p
   test('6. the permit is refused until 100% is paid, then issued once; the store verifies it', async ({ page }) => {
     const getPermit = async () => {
       await page.goto('/my/enrolments')
-      await page.getByRole('button', { name: `Get the permit for ${s.programme.name}` }).click()
+      await page.getByRole('button', { name: `Get permit for ${s.programme.name}` }).click()
       return page.getByRole('dialog')
     }
     await logIn(page, s.account.username, s.account.password)
