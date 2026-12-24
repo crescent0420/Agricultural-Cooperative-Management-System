@@ -15,6 +15,8 @@ import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
 import { t } from '../../i18n/i18n'
 import { ChangeEmailDialog } from './ChangeEmailDialog'
+import { ChangeUsernameDialog } from './ChangeUsernameDialog'
+import { RoleRequestPanel } from './RoleRequestPanel'
 import { chooseTheme, useChosenTheme } from '../../theme/theme'
 
 function Section({ title, description, children }) {
@@ -80,7 +82,8 @@ export function AccountPage() {
   const { user, refreshUser } = useAuth()
   const roleLine = useRoleLine(user)
   const theme = useChosenTheme()
-  const [changingEmail, setChangingEmail] = useState(false)
+  const { success } = useToast()
+  const [dialog, setDialog] = useState(null) // 'username' | 'email'
   const [emailNotice, setEmailNotice] = useState(null)
   const isLinkedFarmer = user.farmerId !== null
 
@@ -123,19 +126,42 @@ export function AccountPage() {
               <Alert tone="success">{emailNotice}</Alert>
             </div>
           )}
-          <Button variant="secondary" className="mt-4" onClick={() => setChangingEmail(true)}>
-            {t('Change email address')}
-          </Button>
-          <p className="mt-4 text-sm text-muted">{t('To change your username or role, ask a System Administrator.')}</p>
-          {changingEmail && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setDialog('username')}>
+              {t('Change username')}
+            </Button>
+            <Button variant="secondary" onClick={() => setDialog('email')}>
+              {t('Change email address')}
+            </Button>
+          </div>
+          {dialog === 'username' && (
+            <ChangeUsernameDialog
+              onClose={() => setDialog(null)}
+              onChanged={async ({ username }) => {
+                await refreshUser()
+                setDialog(null)
+                success(t('Your username is now {username}.', { username }))
+              }}
+            />
+          )}
+          {dialog === 'email' && (
             <ChangeEmailDialog
-              onClose={() => setChangingEmail(false)}
+              onClose={() => setDialog(null)}
               onSent={(message) => {
-                setChangingEmail(false)
+                setDialog(null)
                 setEmailNotice(message)
               }}
             />
           )}
+        </Section>
+
+        <Section
+          title={t('Your role')}
+          description={t('Your role decides what you can do: {role}. An administrator must approve another one.', {
+            role: roleLine,
+          })}
+        >
+          <RoleRequestPanel />
         </Section>
 
         <Section title={t('Password')} description={t('Use a password that you do not use anywhere else.')}>

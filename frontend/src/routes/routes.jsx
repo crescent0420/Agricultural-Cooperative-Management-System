@@ -60,6 +60,7 @@ import {
   TrainingsTab,
   UserPage,
   UsersListPage,
+  RoleRequestsPage,
   VerifyPermitPage,
 } from './lazyPages'
 
@@ -146,6 +147,7 @@ const moduleRoutes = [
   { path: '/admin/users', element: guarded(['USER_MANAGE'], <UsersListPage />) },
   { path: '/admin/users/new', element: guarded(['USER_MANAGE'], <NewUserPage />) },
   { path: '/admin/users/:id', element: guarded(['USER_MANAGE'], <UserPage />) },
+  { path: '/admin/role-requests', element: guarded(['USER_MANAGE'], <RoleRequestsPage />) },
   { path: '/admin/audit-log', element: guarded(['AUDIT_LOG_READ'], <AuditLogPage />) },
   { path: '/permissions', element: guarded(['PERMISSION_MATRIX_READ'], <PermissionMatrixPage />) },
   { path: '/my/profile', element: guarded(['PROFILE_READ_OWN'], <MyProfilePage />) },

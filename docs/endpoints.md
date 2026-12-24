@@ -1,6 +1,6 @@
 # ACMS endpoint table
 
-Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 104 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
+Generated from the controllers (`@GetMapping`... ), the URL rules in `SecurityConfig` and the `PermissionMatrix`: the roles column is exactly what the application enforces. 111 endpoints. Interactive documentation of every request and response body: Swagger UI at `/swagger-ui.html`.
 
 **Every answer** uses the envelope `{success, message, data | error, timestamp}` (see the README).
 
@@ -35,6 +35,13 @@ Lists marked *(paged)* accept `page`, `size`, `sortBy`, `direction` and answer a
 | PUT | `/api/users/{id}/picture` | Set a user's profile picture | Admin | 200 | 400 not a JPEG / damaged / over 512 pixels, 404, 413 too large |
 | DELETE | `/api/users/{id}/picture` | Remove a user's profile picture | Admin | 200 | 404 |
 | POST | `/api/auth/me/email` | Ask to change your own email address; it changes when the link sent to the new address is opened | any logged-in user, after replacing the one-time password | 200 | 400 wrong current password / not an email address, 409 address in use, 429 a link was sent less than 2 minutes ago |
+| POST | `/api/auth/me/username` | Change your own username; the next login needs the new one | any logged-in user, after replacing the one-time password | 200 | 400 wrong current password / not a valid username / the password contains it, 409 username in use |
+| GET | `/api/auth/me/role-request` | Your newest request for another role, with the decision | any logged-in user | 200 | — |
+| POST | `/api/auth/me/role-request` | Ask the administrators for another role, with a reason; one request waits at a time | any logged-in user, after replacing the one-time password | 201 | 400 no reason / district does not fit the role, 404 no such district, 409 a request is already waiting / you already have this role |
+| DELETE | `/api/auth/me/role-request` | Cancel your own waiting request | any logged-in user | 200 | 404 nothing waits |
+| GET | `/api/role-requests` | List role requests, optionally by `status` *(paged)* | Admin | 200 | — |
+| POST | `/api/role-requests/{id}/approve` | Give the user the role they asked for (and its district or farmer); emails the user | Admin | 200 | 400 district/farmer does not fit the role, 404, 409 already decided / own request / farmer already has an account |
+| POST | `/api/role-requests/{id}/deny` | Deny the request with a reason; emails the user | Admin | 200 | 400 no reason, 404, 409 already decided / own request |
 | POST | `/api/auth/change-password` | Replace the (one-time) password; the current token stops working, so log in again | any logged-in user | 204 | 400 wrong current password / weak or unchanged password |
 
 ## Reference data
@@ -266,4 +273,11 @@ For reference, the permission each URL rule requires (see `docs/permission-matri
 | PUT | `/api/users/{id}/picture` | `USER_MANAGE` |
 | DELETE | `/api/users/{id}/picture` | `USER_MANAGE` |
 | POST | `/api/auth/me/email` | `authenticated` |
+| POST | `/api/auth/me/username` | `authenticated` |
+| GET | `/api/auth/me/role-request` | `authenticated` |
+| POST | `/api/auth/me/role-request` | `authenticated` |
+| DELETE | `/api/auth/me/role-request` | `authenticated` |
+| GET | `/api/role-requests` | `USER_MANAGE` |
+| POST | `/api/role-requests/{id}/approve` | `USER_MANAGE` |
+| POST | `/api/role-requests/{id}/deny` | `USER_MANAGE` |
 | POST | `/api/auth/change-password` | `authenticated` |

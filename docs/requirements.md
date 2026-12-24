@@ -69,6 +69,8 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 | BR-28 | An administrator can correct a username or email address, but their own email address only as in BR-30. A new address must be confirmed before the next login, and links sent to the old one stop working. | `AccountDetailsTest` |
 | BR-29 | Users choose their own profile picture; an administrator can also set or remove it. Only those two can see it. It is a JPEG of at most 300 KB and 512 pixels. | `ProfilePictureTest` |
 | BR-30 | Users change their own email address with their password and a link sent to the new address, which works once, for 24 hours. The old address stays until then and is told about the change. The new address must not be in use, neither when asking nor when the link is opened. | `EmailChangeTest` |
+| BR-31 | Users change their own username with their password. It must not be in use, and the next login needs the new one. | `UsernameChangeTest` |
+| BR-32 | Users ask for another role with a reason. Nothing changes until an administrator approves; a denial needs a reason, which the user sees. One request waits at a time, and nobody decides about their own request. | `RoleRequestTest` |
 
 **Farmers**
 
