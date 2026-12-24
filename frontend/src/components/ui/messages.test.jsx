@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Alert } from './Alert'
+import { Pagination } from './Pagination'
 import { Select } from './Select'
 import { TextField } from './TextField'
 
@@ -67,5 +68,28 @@ describe('warnings on attempt (project rule, 7 Nov 2026)', () => {
     select.focus()
     await user.tab()
     expect(screen.getByLabelText('Next')).toHaveFocus()
+  })
+
+  it('an error is named as the error of its field, for screen readers that read nothing else', () => {
+    render(
+      <>
+        <TextField label="Name" hint="As on the ID" error="Enter a name." />
+        <Select label="District" error="Choose a district." />
+        <TextField label="Phone" />
+      </>,
+    )
+    expect(screen.getByLabelText('Name')).toHaveAccessibleErrorMessage(/Enter a name\./)
+    expect(screen.getByLabelText('District')).toHaveAccessibleErrorMessage(/Choose a district\./)
+    expect(screen.getByLabelText('Phone')).not.toHaveAccessibleErrorMessage()
+  })
+
+  it('the number of records is said again when it changes, also when nothing is left', () => {
+    const page = { page: 0, size: 20, totalPages: 3, totalElements: 56, hasNext: true, hasPrevious: false }
+    const { rerender } = render(<Pagination page={page} />)
+    const count = screen.getByText('Page 1 of 3 · 56 records')
+    expect(count).toHaveAttribute('aria-live', 'polite')
+    rerender(<Pagination page={{ ...page, totalPages: 0, totalElements: 0, hasNext: false }} />)
+    expect(count).toHaveTextContent(/^0 records$/)
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
   })
 })

@@ -9,7 +9,7 @@ import { logIn } from './support/ui'
 
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
-const PUBLIC = ['/login', '/register', '/forgot-password']
+const PUBLIC = ['/login', '/register', '/forgot-password', '/demo']
 
 const PAGES = {
   [ACCOUNTS.registrar]: [
@@ -60,6 +60,7 @@ const PAGES = {
     '/admin/users/1',
     '/admin/users/new',
     '/admin/role-requests?status=ALL',
+    '/admin/demo-links',
     '/admin/audit-log',
   ],
 }

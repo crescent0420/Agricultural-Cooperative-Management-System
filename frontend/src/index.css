@@ -102,6 +102,10 @@
   body {
     @apply bg-page font-sans text-ink antialiased;
   }
+  /* Focused by PageTitle when a page opens: read aloud, but not a button, so no ring. Clear of the top bar. */
+  h1[tabindex='-1'] {
+    @apply scroll-mt-24 outline-none;
+  }
   h1,
   h2,
   h3 {

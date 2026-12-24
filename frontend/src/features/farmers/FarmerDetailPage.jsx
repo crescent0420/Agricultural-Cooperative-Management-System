@@ -83,10 +83,8 @@ export function FarmerDetailPage() {
         title={f.fullName}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
-            <span className="font-mono text-sm">{f.membershipNumber}</span>
-            <span aria-hidden="true">·</span>
-            {f.cooperativeName}, {f.districtName}
-            <StatusBadge status={f.status} />
+            <span className="font-mono text-sm">{f.membershipNumber}</span> <span aria-hidden="true">·</span>
+            {f.cooperativeName}, {f.districtName} <StatusBadge status={f.status} />
           </span>
         }
       />

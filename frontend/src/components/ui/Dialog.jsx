@@ -1,8 +1,18 @@
 import { useEffect, useId, useRef } from 'react'
 import { t } from '../../i18n/i18n'
 
+/** Tab goes round inside the dialog: the page behind it cannot be used until it closes. */
+function stayInside(event, panel) {
+  const stops = [...panel.querySelectorAll('a[href], button, input, select, textarea')].filter((e) => !e.disabled)
+  const edge = event.shiftKey ? stops[0] : stops.at(-1)
+  const { activeElement } = document
+  if (activeElement !== edge && activeElement !== panel && panel.contains(activeElement)) return
+  event.preventDefault()
+  ;(event.shiftKey ? stops.at(-1) : stops[0])?.focus()
+}
+
 /**
- * A modal window: darkened background, Esc closes it, focus moves into it when it opens and
+ * A modal window: darkened background, Esc closes it, focus moves into it when it opens, stays inside, and
  * returns to the element that opened it when it closes (URD NFR-08).
  *
  * @param {object} props
@@ -15,6 +25,11 @@ import { t } from '../../i18n/i18n'
 export function Dialog({ open, title, onClose, children, footer }) {
   const titleId = useId()
   const panel = useRef(null)
+  // Pages pass a new onClose at every render; that must not count as opening again, which would move the focus.
+  const close = useRef(onClose)
+  useEffect(() => {
+    close.current = onClose
+  })
 
   useEffect(() => {
     if (!open) return
@@ -22,14 +37,15 @@ export function Dialog({ open, title, onClose, children, footer }) {
     const first = panel.current?.querySelector('input, select, textarea, button:not([data-close])')
     ;(first ?? panel.current)?.focus()
     const onKey = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') close.current()
+      if (event.key === 'Tab') stayInside(event, panel.current)
     }
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
       opener?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
   return (
