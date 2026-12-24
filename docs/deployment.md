@@ -148,7 +148,7 @@ Tick each before calling the deployment done:
 
 ## 7. Test the deployed build
 
-The end-to-end tests (`frontend/e2e`) also run against the deployed images, so what was tested is exactly what
+The 47 end-to-end tests (`frontend/e2e`) also run against the deployed images, so what was tested is exactly what
 runs. They need the demo accounts and must read emails, which production has neither of, so they run on a
 **throw-away copy** of production defined by `compose.test.yaml`: the same images, its own database with the demo
 data, its own Mailpit, on https://localhost:8443. Production on 443 keeps running and is never touched.
@@ -286,8 +286,8 @@ Render's free hours (750 a month) are shared by all free sites of one workspace,
 
 The first start creates the tables and fills them with the demo accounts and data (README, section 6). Log in as
 `demo.admin`. The demo accounts have made-up addresses, so emails to them never arrive; to see an email, create an
-account with your own address. **Never type real farmers' details into the demo**: visitors
-can open it from the login page without a password (to look, not to change). `DEMO_LOGIN=false` closes that door.
+account with your own address. **Never type real farmers' details into the demo**: whoever
+gets a demo link (menu **Demo links**) sees every farmer in the system.
 
 After that, every merge to `main` goes live by itself once GitHub's tests are green.
 

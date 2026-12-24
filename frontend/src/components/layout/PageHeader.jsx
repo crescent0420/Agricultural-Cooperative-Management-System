@@ -19,7 +19,7 @@ export function PageHeader({ title, description, actions, photo }) {
         <h1 className="text-2xl font-bold text-ink md:text-3xl">{title}</h1>
         {description && <p className="mt-1 text-muted">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
   )
 }

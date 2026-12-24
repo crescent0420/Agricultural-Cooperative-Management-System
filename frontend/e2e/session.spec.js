@@ -40,23 +40,48 @@ test('logging out ends the session; pages need a new login', async ({ page }) =>
   await expect(page).toHaveURL(/\/login$/)
 })
 
-test('a visitor opens the demo as Union Registrar: the pages open, a change is refused with the reason', async ({
+test('an administrator makes a demo link; the visitor looks around, changes nothing, and is out when it is turned off', async ({
   page,
+  browser,
 }) => {
-  await page.goto('/login')
-  await page.getByRole('button', { name: 'Union Registrar' }).click()
-  await expect(page.getByText(/^Demo, as Union Registrar:/)).toBeVisible()
+  const label = unique('Interview')
+  await logIn(page, ACCOUNTS.admin)
+  await page.goto('/admin/demo-links')
+  await page.getByRole('button', { name: 'Make a demo link' }).click()
+  const maker = page.getByRole('dialog')
+  await maker.getByLabel('Who is it for?').fill(label)
+  await maker.getByRole('button', { name: 'Make the link' }).click()
+  const { pathname, search } = new URL(await maker.getByLabel(`Link for ${label}`).inputValue())
+  await maker.getByRole('button', { name: 'Close' }).click()
 
-  await page.goto('/reference/trainings')
-  await page.getByRole('button', { name: 'New training' }).click()
-  const dialog = page.getByRole('dialog')
+  const visitor = await (await browser.newContext()).newPage()
+  await visitor.goto('/login')
+  await expect(visitor.getByLabel('Username')).toBeVisible()
+  await expect(visitor.getByText(/demo/i)).toHaveCount(0)
+
+  await visitor.goto(pathname + search)
+  await visitor.getByRole('button', { name: 'Union Registrar' }).click()
+  await expect(visitor.getByText(/^Demo, as Union Registrar:/)).toBeVisible()
+  await visitor.goto('/reference/trainings')
+  await visitor.getByRole('button', { name: 'New training' }).click()
+  const dialog = visitor.getByRole('dialog')
   await dialog.getByLabel('Name').fill(unique('Demo training'))
   await dialog.getByRole('button', { name: 'Create' }).click()
   await expect(dialog.getByRole('alert')).toContainText('This is a demo')
-  await dialog.getByRole('button', { name: 'Cancel' }).click()
 
-  await page.getByRole('button', { name: 'Leave the demo' }).click()
-  await expect(page).toHaveURL(/\/login$/)
+  await page.reload()
+  const row = page.getByRole('row').filter({ hasText: label })
+  await expect(row.getByText('Works')).toBeVisible()
+  await expect(row.getByRole('cell').nth(3)).toContainText(/^1/)
+  await row.getByRole('button', { name: `Turn off the link for ${label}` }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Turn off' }).click()
+  await expect(row.getByText('Turned off')).toBeVisible()
+
+  await visitor.goto('/farmers')
+  await expect(visitor).toHaveURL(/\/login$/)
+  await visitor.goto(pathname + search)
+  await expect(visitor.getByRole('alert')).toContainText('This demo link does not work')
+  await visitor.context().close()
 })
 
 test('choosing Kinyarwanda: the page, the refusal from the backend and the next visit are in Kinyarwanda', async ({

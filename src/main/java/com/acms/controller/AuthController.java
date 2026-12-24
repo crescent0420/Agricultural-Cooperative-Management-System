@@ -7,18 +7,15 @@ import com.acms.dto.ChangeEmailRequest;
 import com.acms.dto.ChangePasswordRequest;
 import com.acms.dto.ChangeUsernameRequest;
 import com.acms.dto.CurrentUserResponse;
-import com.acms.dto.DemoLoginRequest;
 import com.acms.dto.ForgotPasswordRequest;
 import com.acms.dto.LoginRequest;
 import com.acms.dto.LoginResponse;
 import com.acms.dto.RegisterRequest;
 import com.acms.dto.ResetPasswordRequest;
 import com.acms.dto.UpdateAccountRequest;
-import com.acms.enums.Role;
 import com.acms.security.DemoReadOnlyFilter;
 import com.acms.service.AccountOnboardingService;
 import com.acms.service.AuthenticationService;
-import com.acms.service.DemoLoginService;
 import com.acms.service.EmailChangeService;
 import com.acms.service.PasswordResetService;
 import com.acms.service.UserService;
@@ -27,7 +24,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -47,7 +43,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController extends BaseController {
 
     private final AuthenticationService authenticationService;
-    private final DemoLoginService demoLoginService;
     private final AccountOnboardingService onboardingService;
     private final PasswordResetService passwordResetService;
     private final EmailChangeService emailChangeService;
@@ -67,37 +62,6 @@ public class AuthController extends BaseController {
     @PostMapping("/login")
     public ApiResponse<LoginResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         return ok("Logged in", authenticationService.login(request, httpRequest.getRemoteAddr()));
-    }
-
-    @Operation(
-            summary = "Roles a visitor can open in the demo",
-            description = """
-                    The roles of the "Open the demo as" buttons on the login page; an empty list when the demo is off
-                    (`DEMO_LOGIN`).
-
-                    - **Access:** public, no token needed
-                    - **Success:** 200
-                    """)
-    @SecurityRequirements
-    @GetMapping("/demo")
-    public ApiResponse<List<Role>> demoRoles() {
-        return ok(demoLoginService.roles());
-    }
-
-    @Operation(
-            summary = "Open the demo as one role",
-            description = """
-                    Logs a visitor in as the seeded demo account of that role, without a password. The token can only
-                    read: every change answers 403.
-
-                    - **Access:** public, no token needed
-                    - **Success:** 200
-                    - **Errors** (besides 401/403): 400 no such role, 404 the demo is off or not open for this role
-                    """)
-    @SecurityRequirements
-    @PostMapping("/demo")
-    public ApiResponse<LoginResponse> openDemo(@Valid @RequestBody DemoLoginRequest request) {
-        return ok("Logged in", demoLoginService.login(request.role()));
     }
 
     /** Public sign-up: the first account ever is System Administrator, later ones are FARMER. */

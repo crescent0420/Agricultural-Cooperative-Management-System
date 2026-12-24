@@ -64,8 +64,8 @@ export function AuthProvider({ children }) {
   /** Takes what the login form holds: the username, then the password. */
   const login = useCallback(async (...typed) => startSession(await authApi.login(...typed)), [startSession])
 
-  /** A visitor looks around as the demo account of this role (BR-33). */
-  const openDemo = useCallback(async (role) => startSession(await authApi.openDemo(role)), [startSession])
+  /** A visitor with a demo link looks around in this role (BR-33). */
+  const openDemo = useCallback(async (token, role) => startSession(await authApi.openDemo(token, role)), [startSession])
 
   // 'logged-out': the next person to log in on this browser starts on their own Dashboard (RequireAuth).
   const logout = useCallback(() => endSession('logged-out'), [endSession])

@@ -167,6 +167,43 @@ export default {
   Save: 'Kubika',
   "The change applies from {username}'s next request.":
     'Impinduka itangira gukurikizwa ubwo {username} azongera gukoresha sisitemu.',
+  // features/admin/DemoLinksPage.jsx
+  'Demo links': 'Linki za demo',
+  'The demo link has been turned off.': 'Linki ya demo yahagaritswe.',
+  'Show ACMS to somebody without an account. Whoever has the link can look at everything, farmers included, but cannot change anything.':
+    "Ereka ACMS umuntu udafite konti. Ufite linki wese ashobora kureba byose, n'abahinzi barimo, ariko nta cyo ashobora guhindura.",
+  'Make a demo link': 'Gukora linki ya demo',
+  For: 'Igenewe',
+  State: 'Uko imeze',
+  Works: 'Irakora',
+  'Turned off': 'Yahagaritswe',
+  Ended: 'Yararangiye',
+  'Works until': 'Izakora kugeza',
+  Visits: 'Inshuro yafunguwe',
+  'Last: {when}': 'Iheruka: {when}',
+  Made: 'Yakozwe',
+  'Turn off the link for {label}': 'Guhagarika linki ya {label}',
+  'Turn off': 'Guhagarika',
+  'There are no demo links yet.': 'Nta linki ya demo irakorwa.',
+  'Turn off this demo link?': 'Guhagarika iyi linki ya demo?',
+  'The link for {label} stops at once, also for visitors who are looking around now.':
+    'Linki ya {label} ihita ihagarara, no ku bashyitsi barimo kureba ubu.',
+  'Make the link': 'Gukora linki',
+  'Who is it for?': 'Ni iya nde?',
+  'Only administrators see this, for example: Interview on Monday.':
+    "Bibonwa n'abayobozi ba sisitemu gusa, urugero: Ikiganiro cyo ku wa Mbere.",
+  'Say who the link is for.': 'Andika uwo linki igenewe.',
+  'How long does it work?': 'Izamara igihe kingana iki ikora?',
+  '1 day': 'Umunsi 1',
+  '7 days': 'Iminsi 7',
+  '30 days': 'Iminsi 30',
+  'The demo link is ready': 'Linki ya demo yabonetse',
+  'Copy the link': 'Gukoporora linki',
+  'Copy the link now: ACMS does not show it again.': 'Koporora linki nonaha: ACMS ntizongera kuyerekana.',
+  'Link for {label}': 'Linki ya {label}',
+  'Copied. Paste it in a message.': 'Byakoporowe. Bishyire mu butumwa.',
+  'This browser did not allow copying. Select the link and copy it yourself.':
+    'Iyi porogaramu ya interineti ntiyemeye gukoporora. Hitamo linki uyikoporore ubwawe.',
   // features/admin/EditAccountDialog.jsx
   'Edit account': 'Hindura konti',
   'Change your own email address in Profile settings.': "Hindura imeri yawe bwite mu igenamiterere ry'umwirondoro.",
@@ -297,10 +334,13 @@ export default {
   'The two new passwords do not match.': "Amagambo y'ibanga abiri mashya ntahuye.",
   'Save new password': "Kubika ijambo ry'ibanga rishya",
   'Log out instead': 'Gusohoka',
-  // features/auth/DemoButtons.jsx
-  'Just looking? Open the demo as:': 'Urashaka kureba gusa? Fungura demo nka:',
-  'No account needed. You see what this role sees, but you cannot change anything.':
-    'Nta konti ikenewe. Ubona ibyo ufite izi nshingano abona, ariko nta cyo ushobora guhindura.',
+  // features/auth/DemoPage.jsx
+  'This link is incomplete. Open the link exactly as you received it.': 'Iyi linki ntiyuzuye. Yifungure uko wayihawe.',
+  'Look around in ACMS': 'Tembera muri ACMS',
+  'You see what the role you choose sees, but you cannot change anything.':
+    'Ubona ibyo ufite inshingano wahisemo abona, ariko nta cyo ushobora guhindura.',
+  'Opening the demo': 'Gufungura demo',
+  'Look around as:': 'Reba nka:',
   // features/auth/ForgotPasswordPage.jsx
   'Check your email': 'Reba imeri yawe',
   'The link works once, for 30 minutes. Nothing after a few minutes? Look in your spam folder, or ask your system administrator.':
@@ -1261,6 +1301,8 @@ export default {
   'Role request cancelled': "Ubusabe bw'inshingano bwahagaritswe",
   'Role request approved': "Ubusabe bw'inshingano bwemejwe",
   'Role request denied': "Ubusabe bw'inshingano bwanzwe",
+  'Demo link created': 'Hakozwe linki ya demo',
+  'Demo link turned off': 'Linki ya demo yahagaritswe',
   'Profile updated': 'Umwirondoro wahinduwe',
   'User details changed': "Amakuru y'ukoresha sisitemu yahinduwe",
   'Profile picture changed': "Ifoto y'umwirondoro yahinduwe",

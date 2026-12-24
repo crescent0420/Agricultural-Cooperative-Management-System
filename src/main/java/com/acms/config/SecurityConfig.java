@@ -228,6 +228,7 @@ public class SecurityConfig {
                 // ---- Administration ----
                 .requestMatchers("/api/users", "/api/users/**").hasAuthority(can(USER_MANAGE))
                 .requestMatchers("/api/role-requests", "/api/role-requests/**").hasAuthority(can(USER_MANAGE))
+                .requestMatchers("/api/demo-links", "/api/demo-links/**").hasAuthority(can(USER_MANAGE))
                 .requestMatchers("/api/audit-logs", "/api/audit-logs/**").hasAuthority(can(AUDIT_LOG_READ))
 
                 // ---- Do not expose new endpoints by accident ----

@@ -8,7 +8,6 @@ import { Button } from '../../components/ui/Button'
 import { PasswordField } from '../../components/ui/PasswordField'
 import { TextField } from '../../components/ui/TextField'
 import { AuthLayout } from './AuthLayout'
-import { DemoButtons } from './DemoButtons'
 import { t, tx } from '../../i18n/i18n'
 
 /** Where to go after login: the page the user was sent away from, or home. */
@@ -20,7 +19,7 @@ function useReturnPath() {
 
 /** FR-AUTH-01: log in with username and password. */
 export function LoginPage() {
-  const { status, notice, login, openDemo } = useAuth()
+  const { status, notice, login } = useAuth()
   const navigate = useNavigate()
   const returnPath = useReturnPath()
   const [failure, setFailure] = useState(null)
@@ -48,16 +47,6 @@ export function LoginPage() {
       setFailure(apiError)
     }
   })
-
-  const onOpenDemo = async (role) => {
-    setFailure(null)
-    try {
-      await openDemo(role)
-      navigate('/', { replace: true })
-    } catch (error) {
-      setFailure(toApiError(error))
-    }
-  }
 
   return (
     <AuthLayout title={t('Log in')} intro={t('Use the account given to you by the system administrator.')}>
@@ -109,7 +98,6 @@ export function LoginPage() {
             ),
           })}
         </p>
-        <DemoButtons onOpen={onOpenDemo} />
       </div>
     </AuthLayout>
   )

@@ -71,7 +71,7 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 | BR-30 | Users change their own email address with their password and a link sent to the new address, which works once, for 24 hours. The old address stays until then and is told about the change. The new address must not be in use, neither when asking nor when the link is opened. | `EmailChangeTest` |
 | BR-31 | Users change their own username with their password. It must not be in use, and the next login needs the new one. | `UsernameChangeTest` |
 | BR-32 | Users ask for another role with a reason. Nothing changes until an administrator approves; a denial needs a reason, which the user sees. One request waits at a time, and nobody decides about their own request. | `RoleRequestTest` |
-| BR-33 | When the demo is switched on, a visitor can open it as any role except System Administrator, without a password. They see what that role sees and cannot change anything. | `DemoLoginTest` |
+| BR-33 | An administrator can make a demo link that works for 1 to 30 days. Whoever has it can look around as any demo role except System Administrator, and cannot change anything. The link can be turned off, which also ends the visits it opened. | `DemoLinkTest` |
 
 **Farmers**
 
@@ -132,7 +132,7 @@ class that covers the area; [README section 7](../README.md#7-automated-tests) s
 
 | Area | Requirement |
 |---|---|
-| Security | Every request except login, opening the demo, registration, email verification and the API documentation needs a valid token. New endpoints are closed until a permission opens them. |
+| Security | Every request except login, opening the demo with a link, registration, email verification and the API documentation needs a valid token. New endpoints are closed until a permission opens them. |
 | Traceability | Important actions, refused access and failed logins are in the audit log. Payments, corrections and permits cannot be rewritten, not even with direct SQL. |
 | Languages | English, French or Kinyarwanda, chosen in the menu at the top right, in the profile settings or on the login page and remembered in that browser. The first time, the browser's own language is used. Error messages and emails use it too (an email uses the language of the person whose action sends it). Names people type in, such as seasons and programmes, stay as typed. |
 | Usability | Refusals are explained in plain language. The web app works on phones, tablets and computers. |

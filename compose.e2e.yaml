@@ -5,5 +5,4 @@ services:
   app:
     environment:
       DB_NAME: acms_e2e          # the separate test database (scripts\create-demo-database.bat -Name acms_e2e)
-      DEMO_LOGIN: "true"         # the "Open the demo as" buttons
       APP_DEMO_SEED: "true"      # demo accounts on the first start; password = DEMO_SEED_PASSWORD from .env

@@ -25,10 +25,10 @@ public class DemoReadOnlyFilter extends OncePerRequestFilter {
 
     private final SecurityErrorHandlers errorHandlers;
 
-    /** Whether this login came from the "Open the demo as..." buttons. */
+    /** Whether this login came from a demo link. */
     public static boolean isDemo(Authentication authentication) {
         return authentication instanceof JwtAuthenticationToken jwt
-                && Boolean.TRUE.equals(jwt.getToken().getClaims().get(JwtTokenService.DEMO_CLAIM));
+                && jwt.getToken().hasClaim(JwtTokenService.DEMO_LINK_CLAIM);
     }
 
     @Override

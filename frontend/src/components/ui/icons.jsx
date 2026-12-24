@@ -23,6 +23,12 @@ export const ICONS = {
       <path d="M5 21h14" />
     </>
   ),
+  link: (
+    <>
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </>
+  ),
   'clipboard-list': (
     <>
       <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />

@@ -71,26 +71,4 @@ describe('LoginPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be reached')
   })
-
-  it('opens the demo without a password, says so above the page, and leaves it again', async () => {
-    vi.mocked(authApi.getDemoRoles).mockResolvedValue(['FARMER', 'UNION_REGISTRAR'])
-    vi.mocked(authApi.openDemo).mockResolvedValue(loginAnswer())
-    vi.mocked(authApi.getCurrentUser).mockResolvedValue({ ...registrar, demo: true })
-    renderRoute('/login')
-    const user = userEvent.setup()
-
-    await user.click(await screen.findByRole('button', { name: 'Union Registrar' }))
-
-    expect(authApi.openDemo).toHaveBeenCalledWith('UNION_REGISTRAR')
-    expect(await screen.findByText(/^Demo, as Union Registrar: you can look at everything/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Leave the demo' }))
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
-  })
-
-  it('shows no demo when it is off', async () => {
-    vi.mocked(authApi.getDemoRoles).mockResolvedValue([])
-    renderRoute('/login')
-    await vi.waitFor(() => expect(authApi.getDemoRoles).toHaveBeenCalled())
-    expect(screen.queryByText('Just looking? Open the demo as:')).not.toBeInTheDocument()
-  })
 })

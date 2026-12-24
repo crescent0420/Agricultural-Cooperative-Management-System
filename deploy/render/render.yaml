@@ -39,7 +39,5 @@ services:
         sync: false
       - key: APP_DEMO_SEED  # fills the empty database once with the demo accounts and data
         value: "true"
-      - key: DEMO_LOGIN  # "Open the demo as" on the login page, to look only; "false" before real farmers' data comes in
-        value: "true"
       - key: DEMO_SEED_PASSWORD  # at least 12 characters, chosen by you
         sync: false
