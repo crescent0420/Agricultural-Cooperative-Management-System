@@ -5,6 +5,7 @@ import com.acms.common.BaseController;
 import com.acms.config.ApiTags;
 import com.acms.dto.ChangeEmailRequest;
 import com.acms.dto.ChangePasswordRequest;
+import com.acms.dto.ChangeUsernameRequest;
 import com.acms.dto.CurrentUserResponse;
 import com.acms.dto.ForgotPasswordRequest;
 import com.acms.dto.LoginRequest;
@@ -173,6 +174,22 @@ public class AuthController extends BaseController {
     public ApiResponse<Void> changeEmail(@Valid @RequestBody ChangeEmailRequest request,
                                          Authentication authentication) {
         return message(emailChangeService.request(currentUserId(authentication), request));
+    }
+
+    @Operation(
+            summary = "Change your own username",
+            description = """
+                    Changes the username at once; the next login needs the new one. An open session goes on.
+
+                    - **Access:** any logged-in user, after replacing the one-time password
+                    - **Success:** 200
+                    - **Errors** (besides 401/403): 400 wrong current password / not a valid username / the password
+                      contains it, 409 username in use
+                    """)
+    @PostMapping("/me/username")
+    public ApiResponse<CurrentUserResponse> changeUsername(@Valid @RequestBody ChangeUsernameRequest request,
+                                                           Authentication authentication) {
+        return ok(userService.changeOwnUsername(currentUserId(authentication), request));
     }
 
     /**

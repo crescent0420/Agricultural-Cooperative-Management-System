@@ -72,5 +72,6 @@ export const SeasonPage = named(() => import('../features/seasons/SeasonPage'), 
 export const SeasonsListPage = named(() => import('../features/seasons/SeasonsListPage'), 'SeasonsListPage')
 export const TrainingsTab = named(() => import('../features/reference/TrainingsTab'), 'TrainingsTab')
 export const UserPage = named(() => import('../features/admin/UserPage'), 'UserPage')
+export const RoleRequestsPage = named(() => import('../features/admin/RoleRequestsPage'), 'RoleRequestsPage')
 export const UsersListPage = named(() => import('../features/admin/UsersListPage'), 'UsersListPage')
 export const VerifyPermitPage = named(() => import('../features/permits/VerifyPermitPage'), 'VerifyPermitPage')

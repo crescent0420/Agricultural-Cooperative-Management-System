@@ -10,24 +10,34 @@ import { t } from '../../i18n/i18n'
  * Role, then what the role is attached to (FR-ADM-02, 03): a district for Field Officers and Agronomists,
  * the farmer record for a farmer account, nothing for the other roles. Form fields: role, districtId, farmer.
  * Each extra field checks itself only while its role is chosen, so switching roles never leaves a stale error.
+ * Role requests use a part of it: users choose no farmer record, and administrators cannot change the role asked for.
  */
-export function AccountRoleFields({ register, control, errors }) {
+export function AccountRoleFields({ register, control, errors, withRole = true, withFarmer = true }) {
   const role = useWatch({ control, name: 'role' })
   const scope = roleScope(role)
   const districts = useDistrictOptions()
 
   return (
     <>
-      <Select label={t('Role')} error={errors.role?.message} {...register('role', { required: t('Choose a role.') })}>
-        <option value="">{t('Choose a role…')}</option>
-        {ROLES.map((r) => (
-          <option key={r} value={r}>
-            {ROLE_LABELS[r]}
-          </option>
-        ))}
-      </Select>
-      {scope === 'district' && (
+      {withRole && (
+        <Select label={t('Role')} error={errors.role?.message} {...register('role', { required: t('Choose a role.') })}>
+          <option value="">{t('Choose a role…')}</option>
+          {ROLES.map((r) => (
+            <option key={r} value={r}>
+              {ROLE_LABELS[r]}
+            </option>
+          ))}
+        </Select>
+      )}
+      {/* The real field only comes with its districts: a browser cannot select an option that does not exist yet. */}
+      {scope === 'district' && districts.isPending && (
+        <Select key="loading" label={t('District')} disabled>
+          <option>{t('Choose a district…')}</option>
+        </Select>
+      )}
+      {scope === 'district' && !districts.isPending && (
         <Select
+          key="district"
           label={t('District')}
           hint={t("A {role} works only with this district's farmers and offerings.", {
             role: ROLE_LABELS[role],
@@ -45,7 +55,7 @@ export function AccountRoleFields({ register, control, errors }) {
           ))}
         </Select>
       )}
-      {scope === 'farmer' && (
+      {scope === 'farmer' && withFarmer && (
         <Controller
           name="farmer"
           control={control}

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { listAuditLogs } from '../../api/audit'
 import { listContributions } from '../../api/contributions'
 import { listMyOfferings, listOfferings } from '../../api/offerings'
@@ -10,7 +11,9 @@ import {
 } from '../../api/reports'
 import { listUsers } from '../../api/users'
 import { useAuth } from '../../auth/useAuth'
+import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
+import { useWaitingRoleRequests } from '../../hooks/useWaitingRoleRequests'
 import { ROLE_LABELS } from '../../types/auth'
 import { formatAmount, formatCount, formatDate, formatDateTime, formatPercent } from '../../utils/format'
 import { FarmerLink } from '../admin/AccountBadges'
@@ -18,7 +21,7 @@ import { humanize } from '../admin/accountRules'
 import { CardList, DashboardCard, Figure, Figures } from './DashboardCard'
 import { OpenSeasonsCard } from './OpenSeasonsCard'
 import { NEWEST_OFFERINGS, OFFERING_LIMIT, useResultCounts } from './dashboardQueries'
-import { t } from '../../i18n/i18n'
+import { t, tn } from '../../i18n/i18n'
 
 /** Offerings with results of one status waiting, and their total (decision D1). */
 function WaitingResults({ title, offerings, status, linkLabel, empty, what }) {
@@ -301,6 +304,7 @@ export function FinanceDashboard() {
 
 /** System Administrator: number of accounts and the newest ones (decision D3), and the latest audit events. */
 export function AdminDashboard() {
+  const waiting = useWaitingRoleRequests()
   const users = useQuery({
     queryKey: ['users', 'dashboard'],
     queryFn: () => listUsers({ page: 0, size: 5, sortBy: 'createdAt', direction: 'desc' }),
@@ -311,6 +315,16 @@ export function AdminDashboard() {
   })
   return (
     <div className="grid gap-4 md:grid-cols-2">
+      {waiting > 0 && (
+        <div className="md:col-span-2">
+          <Alert tone="warning">
+            {tn(waiting, 'A role request waits for your decision.', '{count} role requests wait for your decision.')}{' '}
+            <Link to="/admin/role-requests" className="font-semibold underline underline-offset-2">
+              {t('Open role requests')}
+            </Link>
+          </Alert>
+        </div>
+      )}
       <DashboardCard title={t('Accounts')} query={users} to="/admin/users" linkLabel={t('Open users')}>
         {(page) => (
           <div className="space-y-3">

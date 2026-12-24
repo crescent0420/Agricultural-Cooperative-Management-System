@@ -121,6 +121,52 @@ test.describe('1. Accounts', () => {
     await expect(page.getByText(newEmail)).toBeVisible()
   })
 
+  test('a user changes their username and gets another role after the Administrator approves', async ({ page }) => {
+    const farmer = await registerFarmer(registrar, place.cooperative.id)
+    const account = await createFarmerAccount(farmer)
+    const username = unique('e2e.renamed').toLowerCase()
+    await logIn(page, account.username, account.password)
+    await page.goto('/account')
+    await page.getByRole('button', { name: 'Change username' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel('New username').fill(username)
+    await dialog.getByLabel('Current password', { exact: true }).fill(account.password)
+    await dialog.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByText(`Your username is now ${username}.`)).toBeVisible()
+
+    const askFor = async (reason) => {
+      await page.getByRole('button', { name: 'Ask for another role' }).click()
+      await dialog.getByLabel('Role', { exact: true }).selectOption({ label: 'Finance Officer' })
+      await dialog.getByLabel('Reason').fill(reason)
+      await dialog.getByRole('button', { name: 'Send the request' }).click()
+      await expect(page.getByText(/You asked for the role Finance Officer/)).toBeVisible()
+      await logOut(page)
+      await logIn(page, ACCOUNTS.admin)
+      await page.goto('/admin/role-requests')
+    }
+    const row = page.getByRole('row').filter({ hasText: username })
+
+    await askFor('I keep the accounts')
+    await row.getByRole('button', { name: 'Deny' }).click()
+    await dialog.getByLabel('Reason').fill('Finish your training first')
+    await dialog.getByRole('button', { name: 'Deny' }).click()
+    await expect(row).toHaveCount(0)
+    await logOut(page)
+    await logIn(page, username, account.password)
+    await page.goto('/account')
+    await expect(page.getByText("The administrator's reason: Finish your training first")).toBeVisible()
+
+    await askFor('My training is finished')
+    await row.getByRole('button', { name: 'Approve' }).click()
+    await dialog.getByRole('button', { name: 'Approve' }).click()
+    await expect(page.getByText(`${username} is now Finance Officer`)).toBeVisible()
+    await logOut(page)
+    await logIn(page, username, account.password)
+    await expect(
+      page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contributions' }),
+    ).toBeVisible()
+  })
+
   test('the Administrator links a self-registered account to its farmer record', async ({ page }) => {
     const farmer = await registerFarmer(registrar, place.cooperative.id)
     const username = unique('e2e.self').toLowerCase()

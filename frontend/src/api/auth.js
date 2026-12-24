@@ -23,6 +23,11 @@ export function requestEmailChange(newEmail, currentPassword) {
   return apiPostForMessage('/auth/me/email', { newEmail, currentPassword })
 }
 
+/** POST /api/auth/me/username: 400 wrong password, 409 username in use. Returns the updated user. */
+export function changeUsername(username, currentPassword) {
+  return apiPost('/auth/me/username', { username, currentPassword })
+}
+
 /** POST /api/auth/change-password: 204. The current token stops working afterwards. */
 export function changePassword(currentPassword, newPassword) {
   return apiPost('/auth/change-password', { currentPassword, newPassword })

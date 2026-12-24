@@ -1,11 +1,26 @@
 import { NavLink } from 'react-router'
 import { useAuth } from '../../auth/useAuth'
+import { useWaitingRoleRequests } from '../../hooks/useWaitingRoleRequests'
 import { visibleMenu } from '../../navigation/visibleMenu'
 import { Icon } from '../ui/Icon'
 import { t } from '../../i18n/i18n'
 
 const ROW =
   'flex w-full items-center gap-2.5 rounded-lg text-left text-sm font-medium text-ink hover:bg-active focus-visible:outline-2 focus-visible:outline-ink min-h-11 lg:min-h-9.5'
+
+/** The number of role requests that wait, at their menu item. */
+function WaitingRequests({ small }) {
+  const count = useWaitingRoleRequests()
+  if (count === 0) return null
+  return (
+    <span
+      className={`rounded-full bg-brand-700 text-center text-xs font-semibold text-white ${small ? 'absolute top-0.5 right-0.5 min-w-4 px-1' : 'ml-auto min-w-5 px-1.5 py-0.5'}`}
+    >
+      <span aria-hidden="true">{count}</span>
+      <span className="sr-only">{t('{count} waiting', { count })}</span>
+    </span>
+  )
+}
 
 /**
  * The menu for the logged-in user (URD FR-NAV-01). Only the pages: everything about the account is in UserMenu.
@@ -41,10 +56,11 @@ export function Sidebar({ onNavigate, small = false, onResize }) {
                     end={item.to === '/'}
                     onClick={onNavigate}
                     title={small ? item.label : undefined}
-                    className={({ isActive }) => `${row} ${isActive ? 'bg-active' : ''}`}
+                    className={({ isActive }) => `relative ${row} ${isActive ? 'bg-active' : ''}`}
                   >
                     <Icon name={item.icon} className={small ? 'size-6' : 'size-5'} />
-                    <span className={words}>{item.label}</span>
+                    <span className={words}>{item.label}</span>{' '}
+                    {item.to === '/admin/role-requests' && <WaitingRequests small={small} />}
                   </NavLink>
                 </li>
               ))}
